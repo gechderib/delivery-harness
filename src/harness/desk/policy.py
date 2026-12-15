@@ -1,7 +1,7 @@
 """Policy values as versioned config. The rules (R1-R12) live in engine.py; the NUMBERS live here, so a policy
 change is a new version of this config, not a code change. Source of v1: the Week 2 brief and the people's answers.
 Source of v2: the holiday change order. Amounts are US cents."""
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass, replace
 from datetime import date, datetime
 from zoneinfo import ZoneInfo
 
@@ -54,3 +54,13 @@ POLICY_V1 = Policy(version=1)
 POLICY_V2 = Policy(version=2, approval_limit=15000, credit_bonus_pct=10, holiday_window_days=45,
                    holiday_from=date(2026, 11, 15), holiday_to=date(2026, 12, 31))
 POLICIES = {1: POLICY_V1, 2: POLICY_V2}
+
+
+def policy_to_dict(p: Policy) -> dict:
+    d = asdict(p)
+    return {k: (v.isoformat() if isinstance(v, date) else v) for k, v in d.items()}
+
+
+def policy_from_dict(d: dict) -> Policy:
+    d = {k: (date.fromisoformat(v) if k in ("holiday_from", "holiday_to") and v else v) for k, v in d.items()}
+    return Policy(**d)

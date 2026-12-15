@@ -17,7 +17,7 @@ services:
     environment:
       DATABASE_URL: postgresql+asyncpg://harness:harness@postgres:5432/harness
       REDIS_URL: redis://redis:6379/0
-    volumes: ["./records:/app/records"]
+    volumes: ["./records:/app/records", "./conversations:/app/conversations", "./molds:/app/molds"]
     command: ["uv", "run", "--no-dev", "python", "-m", "harness.relay"]
     depends_on:
       postgres: {condition: service_healthy}

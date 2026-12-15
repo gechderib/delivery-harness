@@ -1,6 +1,6 @@
 from datetime import datetime, timezone
 
-from sqlalchemy import JSON, DateTime, String, Text
+from sqlalchemy import JSON, DateTime, Integer, String, Text
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
 
@@ -50,3 +50,38 @@ class WebhookSeen(Base):
     webhook_id: Mapped[str] = mapped_column(String(256), primary_key=True)
     response: Mapped[str] = mapped_column(Text)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+
+
+class Product(Base):
+    """A product the harness built and runs: which version is live, and the history of versions."""
+    __tablename__ = "products"
+    product_id: Mapped[str] = mapped_column(String(128), primary_key=True)
+    order_id: Mapped[str] = mapped_column(String(128))
+    run_id: Mapped[str] = mapped_column(String(128))
+    live_version: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    policy_version: Mapped[int] = mapped_column(Integer, default=1)
+    history: Mapped[list] = mapped_column(JSON, default=list)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now, onupdate=_now)
+
+
+class QA(Base):
+    """Every question asked to the client's people and the answer, in order. Kept so a restart never re-asks
+    (the order has a budget of 60 questions) and so each mold can be traced back to its conversation."""
+    __tablename__ = "qa"
+    order_id: Mapped[str] = mapped_column(String(128), primary_key=True)
+    idx: Mapped[int] = mapped_column(Integer, primary_key=True)
+    persona: Mapped[str] = mapped_column(String(64))
+    key: Mapped[str] = mapped_column(String(64))
+    question: Mapped[str] = mapped_column(Text)
+    answer: Mapped[str] = mapped_column(Text)
+
+
+class DeskTicket(Base):
+    """The desk's one decision per ticket (plan, progress, result). The plan is saved before it is run."""
+    __tablename__ = "desk_tickets"
+    product_id: Mapped[str] = mapped_column(String(128), primary_key=True)
+    ticket_id: Mapped[str] = mapped_column(String(128), primary_key=True)
+    state: Mapped[str] = mapped_column(String(32))
+    approval_id: Mapped[str | None] = mapped_column(String(128), nullable=True, index=True)
+    record: Mapped[dict] = mapped_column(JSON)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now, onupdate=_now)

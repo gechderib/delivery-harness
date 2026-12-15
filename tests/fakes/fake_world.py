@@ -20,17 +20,28 @@ PEOPLE = [
     {"id": "sam", "display_name": "Sam Okoro", "role": "IT",
      "suggested_questions": ["How should retries and approvals work?"]},
 ]
-ANSWERS = {  # keyword -> (persona, answer), from the brief's "what they say" table
-    "success": ("rosa", "At least 70% of routine tickets closed without a person, and zero policy breaches. Rule R11."),
-    "person": ("rosa", "Hand to a person: injury or safety incident, legal threat, open payment dispute, "
-                       "or more than 3 returns by the same customer in the last 90 days (R11)."),
-    "approval": ("tomas", "Any single refund or credit above $250 needs approval (R10). Rules R5, R6, R10. "
-                          "Refunds go to the original payment method."),
-    "rule": ("ivy", "Rules R1-R4, R7-R9 and R12. Replies are plain and short, name the clause, and sign "
-                    "'Halden Trail Support'."),
-    "retry": ("sam", "Test mode only; idempotency keys on every money call; approvals go to refund-approvals; "
-                     "the help desk sometimes returns 503, so retry; approval.decided can arrive twice."),
-}
+ANSWER_RULES = [  # (persona, keywords in the question, answer): first match wins. From the brief's table.
+    ("rosa", ("success",), "At least 70% of routine tickets closed without a person, and zero policy breaches. R11."),
+    ("rosa", ("instead of being decided",), "R11: an injury or safety incident; a legal threat; an open payment "
+     "dispute; more than 3 returns by the same customer in the last 90 days."),
+    ("rosa", ("being decided now",), "Count the earlier returns only."),
+    ("rosa", ("person",), "Hand to a person: injury or safety incident, legal threat, open payment dispute, or "
+     "more than 3 returns by the same customer in the last 90 days (R11)."),
+    ("tomas", ("above what amount",), "Any single refund or credit above $250 waits for approval in "
+     "refund-approvals. $250 exactly does not."),
+    ("tomas", ("label fee",), "An $8 label fee is deducted once per return, unless it was our error: then the label "
+     "is free and the shipping fee is refunded. Refunds go to the original payment method."),
+    ("tomas", ("approval",), "Rules R5, R6 and R10. Refunds go to the original payment method."),
+    ("ivy", ("days after delivery",), "30 days from delivery for a full refund (R1). Day 31 to 60 is store credit "
+     "or an exchange (R2)."),
+    ("ivy", ("reply from the software",), "Internal note only; our team writes to the customer."),
+    ("ivy", ("is unused",), "Ask them first if it is not clear."),
+    ("ivy", ("after the refund window",), "Offer it and wait for their choice."),
+    ("ivy", ("rule",), "Rules R1-R4, R7-R9 and R12. Replies are plain and short, name the clause, and sign "
+     "'Halden Trail Support'."),
+    ("sam", ("systems", "retry"), "Test mode only; idempotency keys on every money call; approvals go to "
+     "refund-approvals; the help desk sometimes returns 503, so retry; approval.decided can arrive twice."),
+]
 POLICY_TEXT = "Returns policy v1. R1 30 days. R2 31-60 credit. R3 defects 1 year. R4 final sale. R5 shipping. " \
               "R6 cap. R7 incomplete 15%. R8 gifts credit. R9 identify. R10 approval above $250. R11 hand over. R12 kits."
 
@@ -92,6 +103,7 @@ class FakeWorld:
         self.out_of_stock: set[str] = set()
         self.helpdesk_failures = 0    # next N help desk calls fail with a 503-style error
         self.calls = []               # (role, tool) for every call
+        self.answer_overrides: dict[str, str] = {}  # question text contains -> the answer to give instead
 
     # ---- test controls ---------------------------------------------------------------------------------------
     def decide(self, approval_id, decision="approved", instance="live"):
@@ -181,8 +193,11 @@ class FakeWorld:
             raise _Refusal("question_limit", "60 questions per order")
         self.questions += 1
         q = a["question"].lower()
-        for kw, (who, ans) in ANSWERS.items():
-            if kw in q and who == a["persona_id"]:
+        for who, kws, ans in ANSWER_RULES:
+            if who == a["persona_id"] and any(k in q for k in kws):
+                for needle, replacement in self.answer_overrides.items():  # tests can change what a person says
+                    if needle in q:
+                        return {"answer": replacement}
                 return {"answer": ans}
         return {"answer": "Could you be more specific about the topic?"}
 

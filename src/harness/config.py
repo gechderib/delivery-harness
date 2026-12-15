@@ -10,8 +10,8 @@ class Settings(BaseSettings):
     port: int = 8000
     harness_name: str = "verified-delivery-harness"
     harness_repo_url: str = ""
-    database_url: str = "postgresql+asyncpg://harness:harness@localhost:5432/harness"
-    redis_url: str = "redis://localhost:6379/0"
+    database_url: str = "postgresql+asyncpg://harness:harness@localhost:5433/harness"
+    redis_url: str = "redis://localhost:6380/0"
 
     simhours_signing_secret: str = ""  # whsec_..., HTTPS transport only
     simhours_relay_key: str = ""  # swrelay.v1..., Relay transport only
@@ -27,6 +27,8 @@ class Settings(BaseSettings):
     public_base_url: str = ""  # our public https address, used in release records
 
     # Guardrails: defaults are the safe side.
+    pipeline_enabled: bool = True   # run orders in the background (off in tests that only check the front door)
+    deliver_timeout_s: float = 50.0
     test_mode_only: bool = True
     run_budget_usd: float = 5.0
     approval_limit_usd: float = 250.0

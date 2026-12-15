@@ -7,7 +7,9 @@ Safety rules this file exists to keep:
   * One decision per ticket, ever: a ticket re-sent under a new request_id gets the stored answer.
   * Money above the approval limit waits for an approval.decided event; a duplicate event does nothing.
 """
+import asyncio
 import logging
+from collections import defaultdict
 from typing import Protocol
 
 from ..world import WorldClient, WorldError, idem_key
@@ -56,6 +58,7 @@ class Desk:
     def __init__(self, world: WorldClient, store: DecisionStore | None = None, policy: Policy = POLICY_V1,
                  approval_channel: str = "refund-approvals"):
         self.world, self.store, self.policy, self.channel = world, store or MemoryStore(), policy, approval_channel
+        self._locks: dict[str, asyncio.Lock] = defaultdict(asyncio.Lock)  # one worker per ticket at a time
 
     def set_policy(self, policy: Policy) -> None:
         """A change order: tickets decided from now on follow the new version; decided ones keep their decision."""
@@ -64,6 +67,10 @@ class Desk:
     # ---- a ticket arrives ------------------------------------------------------------------------------------
     async def handle_ticket(self, payload: dict, virtual_now: str) -> dict:
         tid = payload["ticket_id"]
+        async with self._locks[tid]:
+            return await self._handle_ticket(tid, payload, virtual_now)
+
+    async def _handle_ticket(self, tid: str, payload: dict, virtual_now: str) -> dict:
         rec = await self.store.get(tid)
         if rec is None:
             facts = await self._facts(payload, virtual_now)
@@ -136,7 +143,11 @@ class Desk:
                 case "note":
                     await w.helpdesk_note(a["ticket_id"], a["text"], k)
                 case "reply":
-                    await w.helpdesk_reply(a["ticket_id"], a["text"], k)
+                    try:
+                        await w.helpdesk_reply(a["ticket_id"], a["text"], k)
+                    except WorldError as err:
+                        if err.code != "ticket_merged":  # a merged ticket takes no reply: nothing to do
+                            raise
                 case "status":
                     await w.helpdesk_set_status(a["ticket_id"], a["status"], k)
                 case "label":
@@ -158,6 +169,10 @@ class Desk:
         tid = await self.store.ticket_for_approval(data["approval_id"])
         if tid is None:
             return {"status": "unknown_approval"}
+        async with self._locks[tid]:
+            return await self._handle_approval(tid, data)
+
+    async def _handle_approval(self, tid: str, data: dict) -> dict:
         rec = await self.store.get(tid)
         if rec["state"] == "done":
             return {"status": "duplicate"}

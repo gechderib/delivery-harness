@@ -53,6 +53,7 @@ class McpClient:
                                                 "Accept": "application/json, text/event-stream"})
         self._id = 0
         self._session: str | None = None
+        self._started = False
 
     async def _post(self, method: str, params: dict | None = None, notify: bool = False) -> dict | None:
         msg = {"jsonrpc": "2.0", "method": method, "params": params or {}}
@@ -78,9 +79,12 @@ class McpClient:
         return r.json()
 
     async def start(self) -> None:
+        if self._started:
+            return
         await self._post("initialize", {"protocolVersion": "2025-03-26", "capabilities": {},
                                         "clientInfo": {"name": "verified-delivery-harness", "version": "0.1.0"}})
         await self._post("notifications/initialized", notify=True)
+        self._started = True
 
     async def list_tools(self) -> list[dict]:
         d = await self._post("tools/list")

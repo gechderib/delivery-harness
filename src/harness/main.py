@@ -19,6 +19,7 @@ from .security import AuthError, verify
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     app.state.door, _, engine = await make_door(get_settings())
+    await app.state.door.runtime.load()
     yield
     await engine.dispose()
 

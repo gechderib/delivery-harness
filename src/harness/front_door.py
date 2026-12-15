@@ -68,9 +68,10 @@ def _parse(model, args: dict):
 
 
 class FrontDoor:
-    def __init__(self, settings: Settings, sessions: async_sessionmaker[AsyncSession]):
+    def __init__(self, settings: Settings, sessions: async_sessionmaker[AsyncSession], runtime=None):
         self.settings = settings
         self.sessions = sessions
+        self.runtime = runtime  # builds products and routes live traffic; None = contract only
 
     async def describe(self, _args: dict) -> dict:
         s = self.settings
@@ -101,6 +102,11 @@ class FrontDoor:
             ).on_conflict_do_nothing(index_elements=["order_id"]))
             await db.commit()
             row = await db.get(Order, o.order_id)
+            first_time = row.state == "queued" and row.stage == "received"
+            if first_time and self.runtime is not None:
+                row.stage = "scheduled"
+                await db.commit()
+                self.runtime.start_order(row.order_id, row.kind)
             return {"accepted": True, "product_id": row.product_id,
                     "message": f"order {row.order_id} accepted ({row.state})"}
 
@@ -115,20 +121,24 @@ class FrontDoor:
 
     async def deliver(self, args: dict) -> dict:
         d = _parse(DeliverIn, args)
+        # Never hold a database connection while the world is being called: a burst of slow deliveries would
+        # drain the pool and later deliveries would time out. Short sessions only.
         async with self.sessions() as db:
             existing = await db.get(Delivery, (d.product_id, d.request_id))
-            if existing is not None:  # repeat: first result, no new effect
-                return _clean(existing.result)
-            # Step 6 routes this to the product's live version. Until one exists we say so honestly.
-            result = {"request_id": d.request_id, "status": "rejected",
-                      "served_by_version": None, "summary": "no live version for this product"}  # summary <= 2000 chars
+        if existing is not None:  # repeat: first result, no new effect
+            return _clean(existing.result)
+        if self.runtime is not None:
+            result = await self.runtime.deliver(d.product_id, d.request_id, d.kind, d.virtual_now, d.payload)
+        else:
+            result = {"request_id": d.request_id, "status": "rejected", "summary": "no live version for this product"}
+        async with self.sessions() as db:
             await db.execute(pg_insert(Delivery).values(
                 product_id=d.product_id, request_id=d.request_id, kind=d.kind,
-                virtual_now=d.virtual_now, result=result, served_by_version=None,
-            ).on_conflict_do_nothing())
+                virtual_now=d.virtual_now, result=result, served_by_version=result.get("served_by_version"),
+            ).on_conflict_do_nothing())  # two copies of one request race here: the first stored answer wins
             await db.commit()
             stored = await db.get(Delivery, (d.product_id, d.request_id))
-            return _clean(stored.result)
+        return _clean(stored.result)
 
     def tools(self) -> dict:
         return {"describe": self.describe, "submit_order": self.submit_order,

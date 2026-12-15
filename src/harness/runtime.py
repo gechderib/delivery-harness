@@ -1,14 +1,207 @@
-"""Builds the shared pieces (DB engine, sessions, FrontDoor) for any process: HTTP server or relay worker."""
+"""The running harness: which version of each product is live, the traffic channel that feeds it, and the
+background pipeline that builds it. Shared by the HTTP front door and the relay worker."""
+import asyncio
+import logging
+from dataclasses import dataclass
+from datetime import datetime, timezone
+
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 
+from . import pipeline
 from .config import Settings
+from .desk.executor import Desk
+from .desk.policy import Policy, policy_from_dict, policy_to_dict
 from .front_door import FrontDoor
-from .models import Base
+from .models import Base, Order, Product
+from .store import PgDecisionStore
+from .world import WorldClient, WorldError, is_real_world_url
+
+log = logging.getLogger("harness.runtime")
+OPEN_STATES = ("queued", "discovering", "building", "testing", "deploying")
 
 
-async def make_door(settings: Settings):
-    engine = create_async_engine(settings.database_url)
+@dataclass
+class LiveVersion:
+    version: str
+    policy: Policy
+    desk: Desk
+    world: WorldClient
+
+
+def default_world_factory(url: str, token: str, tag: str) -> WorldClient:
+    # the live app needs patience for the help desk's short outages: ~30 s of retries
+    return WorldClient(url, token, retries=6, backoff=0.5, log_path=f"records/world_log/{tag}.jsonl")
+
+
+class Runtime:
+    def __init__(self, settings: Settings, sessions, world_factory=default_world_factory,
+                 mold_dir: str = "molds"):
+        self.settings, self.sessions, self._factory, self.mold_dir = settings, sessions, world_factory, mold_dir
+        self.live: dict[str, LiveVersion] = {}
+        self._stores: dict[str, PgDecisionStore] = {}
+        self._tasks: set[asyncio.Task] = set()
+
+    # ---- helpers ---------------------------------------------------------------------------------------------
+    def world(self, world: dict, role: str, tag: str) -> WorldClient:
+        return self._factory(world["mcp_url"], world["factory_token" if role == "factory" else "app_token"], tag)
+
+    async def order(self, order_id: str) -> dict:
+        async with self.sessions() as db:
+            o = await db.get(Order, order_id)
+            return {"order_id": o.order_id, "run_id": o.run_id, "kind": o.kind, "product_id": o.product_id,
+                    "client_name": o.client_name, "request_text": o.request_text, "world": dict(o.world),
+                    "virtual_now": o.virtual_now}
+
+    async def set_state(self, order_id: str, state: str, stage: str, note: str = "", release: dict | None = None):
+        async with self.sessions() as db:
+            o = await db.get(Order, order_id)
+            o.state, o.stage, o.note = state, stage, note or stage
+            if release is not None:
+                o.release = release
+            await db.commit()
+
+    async def history(self, product_id: str) -> list:
+        async with self.sessions() as db:
+            p = await db.get(Product, product_id)
+            return list(p.history) if p else []
+
+    # ---- building and switching versions ---------------------------------------------------------------------
+    async def build(self, order: dict, policy: Policy, version: str, world: dict, tag: str) -> LiveVersion:
+        pid = order["product_id"]
+        store = self._stores.setdefault(pid, PgDecisionStore(self.sessions, pid))  # shared: decided stays decided
+        app = self._factory(world["mcp_url"], world["app_token"], f"{tag}-app")
+        return LiveVersion(version, policy, Desk(app, store, policy), app)
+
+    async def _save(self, order: dict, lv: LiveVersion, order_id: str) -> None:
+        entry = {"version": lv.version, "policy_version": lv.policy.version, "policy": policy_to_dict(lv.policy),
+                 "order_id": order_id, "at": datetime.now(timezone.utc).isoformat()}
+        async with self.sessions() as db:
+            p = await db.get(Product, order["product_id"])
+            if p is None:
+                p = Product(product_id=order["product_id"], order_id=order["order_id"], run_id=order["run_id"],
+                            history=[])
+                db.add(p)
+            p.live_version, p.policy_version, p.history = lv.version, lv.policy.version, list(p.history or []) + [entry]
+            await db.commit()
+
+    async def install(self, order: dict, policy: Policy, version: str, world: dict, tag: str) -> LiveVersion:
+        """First release: the version is registered live before mark_build_complete starts the shift."""
+        lv = await self.build(order, policy, version, world, tag)
+        self.live[order["product_id"]] = lv
+        await self._save(order, lv, order["order_id"])
+        return lv
+
+    async def switch(self, product_id: str, new: LiveVersion, order_id: str) -> None:
+        """Blue-green: one assignment moves new traffic to the new version. A delivery already running keeps its
+        version to the end; none waits for the switch."""
+        order = await self.order(order_id)
+        self.live[product_id] = new
+        await self._save({**order, "product_id": product_id}, new, order_id)
+
+    # ---- orders in the background ----------------------------------------------------------------------------
+    def start_order(self, order_id: str, kind: str) -> None:
+        if not self.settings.pipeline_enabled:
+            return
+        run = pipeline.run_new_product if kind == "new_product" else pipeline.run_change
+        t = asyncio.create_task(self._guard(run, order_id))
+        self._tasks.add(t)
+        t.add_done_callback(self._tasks.discard)
+
+    async def _guard(self, run, order_id: str) -> None:
+        try:
+            await run(self, order_id)
+        except Exception as e:  # the order fails visibly; a live version keeps serving
+            log.exception("order %s failed", order_id)
+            await self.set_state(order_id, "failed", "failed", f"{type(e).__name__}: {str(e)[:300]}")
+
+    async def idle(self) -> None:
+        while self._tasks:
+            await asyncio.gather(*list(self._tasks), return_exceptions=True)
+
+    async def load(self) -> None:
+        """After a restart: bring live versions back and finish what was in flight."""
+        async with self.sessions() as db:
+            products = (await db.execute(select(Product).where(Product.live_version.is_not(None)))).scalars().all()
+            for p in products:
+                latest = (await db.execute(select(Order).where(Order.product_id == p.product_id)
+                                           .order_by(Order.created_at.desc()))).scalars().first()
+                entry = p.history[-1]
+                if not is_real_world_url(latest.world["mcp_url"]):
+                    continue
+                order = {"product_id": p.product_id, "order_id": p.order_id, "run_id": p.run_id}
+                self.live[p.product_id] = await self.build(order, policy_from_dict(entry["policy"]),
+                                                           p.live_version, dict(latest.world), "restored")
+            open_orders = (await db.execute(select(Order).where(Order.state.in_(OPEN_STATES)))).scalars().all()
+            todo = [(o.order_id, o.kind) for o in open_orders if is_real_world_url(o.world["mcp_url"])]
+        for oid, kind in todo:
+            self.start_order(oid, kind)
+        for pid, lv in self.live.items():
+            for tid in await self._stores[pid].unfinished():
+                asyncio.create_task(self._finish(lv, tid))
+
+    async def _finish(self, lv: LiveVersion, tid: str) -> None:
+        try:
+            await lv.desk.handle_ticket({"ticket_id": tid}, "")
+        except Exception:
+            log.exception("could not resume ticket %s", tid)
+
+    # ---- the traffic channel ---------------------------------------------------------------------------------
+    async def deliver(self, product_id: str, request_id: str, kind: str, virtual_now: str | None,
+                      payload: dict) -> dict:
+        lv = self.live.get(product_id)  # read once: this delivery stays on this version to the end
+        if lv is None:
+            return {"request_id": request_id, "status": "rejected", "summary": "no live version for this product"}
+        out = {"request_id": request_id, "served_by_version": lv.version}
+        if kind == "ticket.created":
+            r = await self._ticket(lv, payload, virtual_now or "")
+            return {**out, **r}
+        if kind.startswith("schedule."):
+            return {**out, "status": "handled", "summary": f"{kind}: this product has no scheduled work"}
+        return {**out, "status": "rejected", "summary": f"unsupported delivery kind {kind}"}
+
+    async def _ticket(self, lv: LiveVersion, payload: dict, virtual_now: str) -> dict:
+        task = asyncio.create_task(self._process(lv, payload, virtual_now))  # runs on even if we stop waiting
+        self._tasks.add(task)
+        task.add_done_callback(self._tasks.discard)
+        try:
+            return await asyncio.wait_for(asyncio.shield(task), self.settings.deliver_timeout_s)
+        except asyncio.TimeoutError:
+            return {"status": "deferred", "summary": "still processing"}
+
+    async def _process(self, lv: LiveVersion, payload: dict, virtual_now: str) -> dict:
+        for attempt in range(8):  # the help desk has short outages; the decision is saved, so retrying is safe
+            try:
+                return await lv.desk.handle_ticket(payload, virtual_now)
+            except WorldError as e:
+                if not e.retryable:
+                    log.error("ticket %s: %s", payload.get("ticket_id"), e)
+                    return {"status": "deferred", "summary": f"could not finish: {e.code or 'world error'}"}
+                await asyncio.sleep(min(2 ** attempt, 8) * (0 if self.settings.app_env == "test" else 1))
+            except Exception:
+                log.exception("ticket %s failed", payload.get("ticket_id"))
+                return {"status": "deferred", "summary": "internal error; decision not taken"}
+        return {"status": "deferred", "summary": "services unavailable; will retry"}
+
+    async def webhook(self, body: dict) -> dict:
+        """world -> app events (over relay: kind=webhook). approval.decided can arrive twice."""
+        kind, data = body.get("type"), body.get("data") or {}
+        if kind == "approval.decided":
+            for lv in self.live.values():
+                r = await lv.desk.handle_approval(data)
+                if r["status"] != "unknown_approval":
+                    return r
+            return {"status": "unknown_approval"}
+        if kind == "refund.settled":
+            return {"status": "recorded"}
+        return {"status": "ignored", "type": kind}
+
+
+async def make_door(settings: Settings, world_factory=default_world_factory):
+    engine = create_async_engine(settings.database_url, pool_size=20, max_overflow=30)
     async with engine.begin() as conn:
         await conn.run_sync(Base.metadata.create_all)
     sessions = async_sessionmaker(engine, expire_on_commit=False)
-    return FrontDoor(settings, sessions), sessions, engine
+    runtime = Runtime(settings, sessions, world_factory)
+    door = FrontDoor(settings, sessions, runtime)
+    return door, sessions, engine

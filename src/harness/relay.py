@@ -55,6 +55,23 @@ class RelayClient(McpClient):
     error_cls = RelayError
 
 
+def _webhook_body(item: dict) -> dict | None:
+    """The webhook's {type, data}. Where it sits in the item is not documented: look in the likely places."""
+    for src in (item, item.get("payload") or {}, item.get("args") or {}):
+        for k in ("body", "payload", "data", "event"):
+            v = src.get(k) if isinstance(src, dict) else None
+            if isinstance(v, str):
+                try:
+                    v = json.loads(v)
+                except ValueError:
+                    continue
+            if isinstance(v, dict) and "type" in v:
+                return v
+        if isinstance(src, dict) and "type" in src and "data" in src:
+            return src
+    return None
+
+
 class RelayWorker:
     def __init__(self, client: RelayClient, door: FrontDoor, sessions, wait_s: int = 20, max_concurrency: int = 4):
         self.client, self.door, self.sessions, self.wait_s = client, door, sessions, wait_s
@@ -130,13 +147,16 @@ class RelayWorker:
         SAMPLES_DIR.mkdir(parents=True, exist_ok=True)
         (SAMPLES_DIR / f"{kind}.json").write_text(json.dumps(redact(item), indent=2))
 
-    async def _compute(self, kind: str, tool: str | None, args: dict) -> dict:
+    async def _compute(self, kind: str, tool: str | None, args: dict, item_body: dict | None = None) -> dict:
         if kind == "health":
             return await self.door.describe({})
         if kind == "probe":
             return {"ok": True}
-        if kind == "webhook":  # step 6 routes these to the live version; for now acknowledge receipt
-            return {"received": True}
+        if kind == "webhook":
+            body = item_body or {}
+            if self.door.runtime is None:
+                return {"received": True}
+            return {"received": True, **await self.door.runtime.webhook(body)}
         if kind == "call":
             fn = self.door.tools().get(tool or "")
             if fn is None:
@@ -165,7 +185,7 @@ class RelayWorker:
         if seen is not None:  # re-offered item: first answer, nothing runs again
             reply = json.loads(seen.response)
         else:
-            out = await self._compute(kind, tool, args)
+            out = await self._compute(kind, tool, args, _webhook_body(item))
             if "__error__" in out:
                 reply = {"error": out["__error__"]}
             else:
@@ -187,6 +207,7 @@ async def main() -> None:
     if not (s.simhours_relay_key and s.simhours_relay_url):
         raise SystemExit("SIMHOURS_RELAY_KEY and SIMHOURS_RELAY_URL must be set in .env")
     door, sessions, engine = await make_door(s)
+    await door.runtime.load()  # bring live versions back and finish what was in flight
     client = RelayClient(s.simhours_relay_url, s.simhours_relay_key)
     try:
         await RelayWorker(client, door, sessions).run_forever()

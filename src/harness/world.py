@@ -71,6 +71,7 @@ class WorldClient(McpClient):
         for attempt in range(self.retries + 1):
             start = time.time()
             try:
+                await self.start()  # lazy: the live (app) token only works once the shift is open
                 out = await super().call(tool, args)
                 self.calls += 1
                 self._record(tool, args, {"ok": True, "result": out}, (time.time() - start) * 1000)
