@@ -3,24 +3,22 @@ import json
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request, Response
-from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 
 from . import __version__
 from .config import Settings, get_settings
 from .deps import check_postgres, check_redis
 from .front_door import FrontDoor
 from .mcp import handle_message
-from .models import Base
+from .runtime import make_door
+from sqlalchemy.dialects.postgresql import insert as pg_insert
+
+from .models import WebhookSeen
 from .security import AuthError, verify
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    s = get_settings()
-    engine = create_async_engine(s.database_url)
-    async with engine.begin() as conn:
-        await conn.run_sync(Base.metadata.create_all)
-    app.state.door = FrontDoor(s, async_sessionmaker(engine, expire_on_commit=False))
+    app.state.door, _, engine = await make_door(get_settings())
     yield
     await engine.dispose()
 
@@ -43,24 +41,35 @@ def create_app() -> FastAPI:
 
     async def front_door(request: Request) -> Response:
         body = await request.body()
+        h = request.headers
+        wid = h.get("webhook-id")
         try:
-            verify(get_settings().simhours_registration_secret, request.headers.get("authorization"),
-                   request.headers.get("x-simhours-signature"), body)
+            verify(get_settings().simhours_signing_secret, wid, h.get("webhook-timestamp"),
+                   h.get("webhook-signature"), body)
         except AuthError as e:
             return Response(json.dumps({"error": str(e)}), 401, media_type="application/json")
+        door: FrontDoor = request.app.state.door
+        # A retry keeps the webhook-id but gets a new timestamp and signature: answer with the first result.
+        async with door.sessions() as db:
+            seen = await db.get(WebhookSeen, wid)
+        if seen is not None:
+            return Response(seen.response or None, 200 if seen.response else 202, media_type="application/json")
         try:
             payload = json.loads(body)
         except ValueError:
             return Response(json.dumps({"error": "invalid json"}), 400, media_type="application/json")
-        door: FrontDoor = request.app.state.door
         if isinstance(payload, list):
-            replies = [r for m in payload if (r := await handle_message(m, door)) is not None]
-            out = replies or None
+            out = [r for m in payload if (r := await handle_message(m, door)) is not None] or None
         else:
             out = await handle_message(payload, door)
-        if out is None:
-            return Response(status_code=202)
-        return Response(json.dumps(out), media_type="application/json")
+        text = json.dumps(out) if out is not None else ""
+        async with door.sessions() as db:
+            await db.execute(pg_insert(WebhookSeen).values(webhook_id=wid, response=text)
+                             .on_conflict_do_nothing())
+            await db.commit()
+            first = await db.get(WebhookSeen, wid)
+        text = first.response
+        return Response(text or None, 200 if text else 202, media_type="application/json")
 
     app.add_api_route("/mcp", front_door, methods=["POST"])
     app.add_api_route("/", front_door, methods=["POST"], include_in_schema=False)

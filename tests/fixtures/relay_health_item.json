@@ -1,0 +1,11 @@
+{
+  "message_id": "msg_LGmvUuuqaD7POroHaiH1Vm0_",
+  "run_id": null,
+  "kind": "health",
+  "sent_at": "2026-12-15T14:22:32.110000+00:00",
+  "deadline": "2026-12-15T14:22:37.110000+00:00",
+  "deadline_ms": 1797344557110,
+  "delivery": 1,
+  "tool": "describe",
+  "args": {}
+}

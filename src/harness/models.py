@@ -42,3 +42,11 @@ class Delivery(Base):
     result: Mapped[dict] = mapped_column(JSON)
     served_by_version: Mapped[str | None] = mapped_column(String(64), nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+
+
+class WebhookSeen(Base):
+    """First answer per webhook-id. A retry re-sends the same id with a new timestamp/signature."""
+    __tablename__ = "webhook_seen"
+    webhook_id: Mapped[str] = mapped_column(String(256), primary_key=True)
+    response: Mapped[str] = mapped_column(Text)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)

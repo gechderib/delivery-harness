@@ -54,6 +54,11 @@ def product_id_for(client_name: str, order_id: str) -> str:
     return f"{slug}-{hashlib.sha1(order_id.encode()).hexdigest()[:6]}"
 
 
+def _clean(d: dict) -> dict:
+    """Optional output fields are left out when empty: the contract schemas want a string or nothing, never null."""
+    return {k: v for k, v in d.items() if v is not None and v != ""}
+
+
 def _parse(model, args: dict):
     try:
         return model.model_validate(args)
@@ -69,14 +74,14 @@ class FrontDoor:
 
     async def describe(self, _args: dict) -> dict:
         s = self.settings
-        return {
+        return _clean({
             "contract_version": "1",
             "name": s.harness_name,
             "version": __version__,
             "repo_url": s.harness_repo_url,
             "harnesses": [s.coding_harness],
             "models": [s.coding_model],
-        }
+        })
 
     async def submit_order(self, args: dict) -> dict:
         o = _parse(SubmitOrderIn, args)
@@ -105,24 +110,25 @@ class FrontDoor:
             row = await db.get(Order, ref.order_id)
         if row is None:
             raise ToolError(f"unknown order_id {ref.order_id}")
-        return {"state": row.state, "stage": row.stage, "note": row.note, "release": row.release}
+        release = row.release.get("version") if row.release else None  # contract wants a string like "1.0.0"
+        return _clean({"state": row.state, "stage": row.stage, "note": row.note, "release": release})
 
     async def deliver(self, args: dict) -> dict:
         d = _parse(DeliverIn, args)
         async with self.sessions() as db:
             existing = await db.get(Delivery, (d.product_id, d.request_id))
             if existing is not None:  # repeat: first result, no new effect
-                return existing.result
+                return _clean(existing.result)
             # Step 6 routes this to the product's live version. Until one exists we say so honestly.
             result = {"request_id": d.request_id, "status": "rejected",
-                      "served_by_version": None, "summary": "no live version for this product"}
+                      "served_by_version": None, "summary": "no live version for this product"}  # summary <= 2000 chars
             await db.execute(pg_insert(Delivery).values(
                 product_id=d.product_id, request_id=d.request_id, kind=d.kind,
                 virtual_now=d.virtual_now, result=result, served_by_version=None,
             ).on_conflict_do_nothing())
             await db.commit()
             stored = await db.get(Delivery, (d.product_id, d.request_id))
-            return stored.result
+            return _clean(stored.result)
 
     def tools(self) -> dict:
         return {"describe": self.describe, "submit_order": self.submit_order,

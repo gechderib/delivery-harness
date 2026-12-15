@@ -6,3 +6,15 @@ __pycache__/
 .ruff_cache/
 workdir/
 *.egg-info/
+*.pem
+# secrets and private material
+*.pem
+*.key
+.env.*
+!.env.example
+
+# the course documents
+*.docx
+
+# raw relay samples may hold secrets until redacted
+records/relay_samples/

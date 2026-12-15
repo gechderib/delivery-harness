@@ -9,24 +9,26 @@ from harness.main import create_app
 from harness.security import sign
 
 pytestmark = pytest.mark.integration
-SECRET = "test-secret"
+import base64, uuid
+SECRET = "whsec_" + base64.b64encode(b"test-secret").decode()
 
 
 @pytest.fixture
 def client(monkeypatch):
-    monkeypatch.setenv("SIMHOURS_REGISTRATION_SECRET", SECRET)
+    monkeypatch.setenv("SIMHOURS_SIGNING_SECRET", SECRET)
     get_settings.cache_clear()
     with TestClient(create_app()) as c:
         yield c
     get_settings.cache_clear()
 
 
-def rpc(client, method, params=None, id_=1, path="/mcp", secret=SECRET, t=None):
+def rpc(client, method, params=None, id_=1, path="/mcp", secret=SECRET, t=None, wid=None):
     body = json.dumps({"jsonrpc": "2.0", "id": id_, "method": method, "params": params or {}}).encode()
     t = int(time.time()) if t is None else t
+    wid = wid or f"msg_{uuid.uuid4().hex}"
     return client.post(path, content=body, headers={
-        "Authorization": f"Bearer {secret}", "X-SimHours-Signature": sign(secret, body, t),
-        "Content-Type": "application/json"})
+        "webhook-id": wid, "webhook-timestamp": str(t),
+        "webhook-signature": sign(secret, wid, t, body), "Content-Type": "application/json"})
 
 
 def call(client, tool, args, **kw):
@@ -46,6 +48,16 @@ def test_root_and_health_are_open(client):
 
 def test_unsigned_call_is_401(client):
     assert client.post("/mcp", json={"jsonrpc": "2.0", "id": 1, "method": "ping"}).status_code == 401
+
+
+def test_retry_with_same_webhook_id_gets_first_result_not_a_rejection(client):
+    oid = f"ord-{time.time_ns()}"
+    args = {"name": "submit_order", "arguments": ORDER(oid)}
+    first = rpc(client, "tools/call", args, wid="msg_retry_1")
+    # retry: same webhook-id, new timestamp and signature, and even a changed body
+    changed = {"name": "submit_order", "arguments": {**ORDER(oid), "request_text": "DIFFERENT"}}
+    retry = rpc(client, "tools/call", changed, wid="msg_retry_1", t=int(time.time()) + 1)
+    assert retry.status_code == 200 and retry.text == first.text
 
 
 def test_stale_signature_is_401(client):
@@ -113,7 +125,23 @@ def test_extra_world_fields_are_kept(client):
     call(client, "submit_order", o)
 
     async def fetch():
-        async with client.app.state.door.sessions() as db:
-            return (await db.get(Order, oid)).world
+        from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine
+        eng = create_async_engine(get_settings().database_url)
+        try:
+            async with AsyncSession(eng) as db:
+                return (await db.get(Order, oid)).world
+        finally:
+            await eng.dispose()
     w = asyncio.run(fetch())
     assert w["webhook_url"] == "https://w/hook" and w["outbound_secret"] == "whsec_x"
+
+
+def test_optional_fields_are_omitted_never_null(client):
+    oid = f"ord-{time.time_ns()}"
+    call(client, "submit_order", ORDER(oid))
+    st = call(client, "order_status", {"order_id": oid})["structuredContent"]
+    assert "release" not in st and None not in st.values()
+    d = call(client, "deliver", {"product_id": "p", "request_id": f"r-{time.time_ns()}", "kind": "k"})["structuredContent"]
+    assert "served_by_version" not in d and None not in d.values()
+    desc = call(client, "describe", {})["structuredContent"]
+    assert None not in desc.values() and "" not in desc.values()
