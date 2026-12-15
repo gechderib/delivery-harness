@@ -18,3 +18,4 @@ workdir/
 
 # raw relay samples may hold secrets until redacted
 records/relay_samples/
+records/world_log/

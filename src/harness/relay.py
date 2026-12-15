@@ -15,7 +15,6 @@ from datetime import datetime, timezone
 import json
 import logging
 import pathlib
-import re
 import time
 
 import httpx
@@ -23,25 +22,17 @@ from sqlalchemy.dialects.postgresql import insert as pg_insert
 
 from .config import get_settings
 from .front_door import FrontDoor, ToolError
+from .mcp_client import McpClient, McpError, redact  # noqa: F401  (redact is re-exported)
 from .models import WebhookSeen
 from .runtime import make_door
 
 log = logging.getLogger("harness.relay")
 MAX_OUTPUT_BYTES = 64 * 1024
 SAMPLES_DIR = pathlib.Path("records/relay_samples")
-_SECRET_KEY = re.compile(r"token|secret|key|authorization", re.I)
 
 
-class RelayError(Exception):
+class RelayError(McpError):
     pass
-
-
-def redact(o):
-    if isinstance(o, dict):
-        return {k: ("<redacted>" if _SECRET_KEY.search(k) and isinstance(v, str) else redact(v)) for k, v in o.items()}
-    if isinstance(o, list):
-        return [redact(v) for v in o]
-    return o
 
 
 def parse_item(item: dict) -> tuple[str, str, str | None, dict]:
@@ -59,57 +50,9 @@ def parse_item(item: dict) -> tuple[str, str, str | None, dict]:
     return mid, kind, tool, payload if tool is None else {}
 
 
-class RelayClient:
-    """Minimal MCP (Streamable HTTP, JSON-RPC) client for the relay door."""
-
-    def __init__(self, url: str, key: str, transport: httpx.AsyncBaseTransport | None = None, timeout: float = 45):
-        self.url = url
-        self._http = httpx.AsyncClient(transport=transport, timeout=timeout,
-                                       headers={"Authorization": f"Bearer {key}",
-                                                "Accept": "application/json, text/event-stream"})
-        self._id = 0
-        self._session: str | None = None
-
-    async def _post(self, method: str, params: dict | None = None, notify: bool = False) -> dict | None:
-        msg = {"jsonrpc": "2.0", "method": method, "params": params or {}}
-        if not notify:
-            self._id += 1
-            msg["id"] = self._id
-        headers = {"Mcp-Session-Id": self._session} if self._session else {}
-        r = await self._http.post(self.url, json=msg, headers=headers)
-        if r.status_code == 401:
-            raise RelayError("relay key rejected (401)")
-        r.raise_for_status()
-        self._session = r.headers.get("mcp-session-id", self._session)
-        if notify or not r.content:
-            return None
-        if r.headers.get("content-type", "").startswith("text/event-stream"):
-            for line in r.text.splitlines():
-                if line.startswith("data:"):
-                    d = json.loads(line[5:].strip())
-                    if d.get("id") == msg["id"]:
-                        return d
-            raise RelayError("no JSON-RPC answer in event stream")
-        return r.json()
-
-    async def start(self) -> None:
-        await self._post("initialize", {"protocolVersion": "2025-03-26", "capabilities": {},
-                                        "clientInfo": {"name": "verified-delivery-harness", "version": "0.1.0"}})
-        await self._post("notifications/initialized", notify=True)
-
-    async def call(self, tool: str, args: dict) -> dict:
-        d = await self._post("tools/call", {"name": tool, "arguments": args})
-        if "error" in d:
-            raise RelayError(f"{tool}: {d['error'].get('message')}")
-        res = d["result"]
-        if res.get("isError"):
-            raise RelayError(f"{tool}: {res.get('content')}")
-        if "structuredContent" in res:
-            return res["structuredContent"]
-        return json.loads(res["content"][0]["text"])
-
-    async def aclose(self) -> None:
-        await self._http.aclose()
+class RelayClient(McpClient):
+    """The relay door: same MCP plumbing, with the relay key as the bearer."""
+    error_cls = RelayError
 
 
 class RelayWorker:
