@@ -103,6 +103,7 @@ class FakeWorld:
         self.out_of_stock: set[str] = set()
         self.helpdesk_failures = 0    # next N help desk calls fail with a 503-style error
         self.calls = []               # (role, tool) for every call
+        self.timeline: list = []      # ordered live events: money moves and approval decisions (safety checks)
         self.answer_overrides: dict[str, str] = {}  # question text contains -> the answer to give instead
 
     # ---- test controls ---------------------------------------------------------------------------------------
@@ -110,6 +111,8 @@ class FakeWorld:
         svc = getattr(self, instance)
         a = svc["approvals"][approval_id]
         a["status"] = decision
+        if instance == "live":
+            self.timeline.append(("decided", approval_id, decision))
         self.webhooks.append({"type": "approval.decided", "timestamp": self.virtual_now, "data": {
             "approval_id": approval_id, "subject": a["subject"], "amount": a["amount"],
             "decision": decision, "by": "tomas"}})
@@ -145,7 +148,11 @@ class FakeWorld:
             self.helpdesk_failures -= 1
             return self._err(m, "upstream_503", "help desk returned 503")
         try:
-            return self._ok(m, tools[name](svc, args))
+            before = len(svc["money"])
+            out = tools[name](svc, args)
+            if svc is self.live:
+                self.timeline += [("money",) + mv for mv in svc["money"][before:]]
+            return self._ok(m, out)
         except _Refusal as e:
             return self._err(m, e.code, e.message)
 
