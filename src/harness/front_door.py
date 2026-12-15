@@ -1,0 +1,129 @@
+"""The four Factory contract v1 tools. Business logic only; protocol lives in mcp.py."""
+import hashlib
+import re
+
+from pydantic import BaseModel, ConfigDict, ValidationError
+from sqlalchemy import select
+from sqlalchemy.dialects.postgresql import insert as pg_insert
+from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
+
+from . import __version__
+from .config import Settings
+from .models import Delivery, Order
+
+
+class ToolError(Exception):
+    pass
+
+
+class World(BaseModel):
+    # Sim Hours also sends webhook URLs and secrets here; keep every field it sends.
+    model_config = ConfigDict(extra="allow")
+    mcp_url: str
+    factory_token: str
+    app_token: str
+    expires_at: str | None = None
+
+
+class SubmitOrderIn(BaseModel):
+    order_id: str
+    run_id: str
+    kind: str  # new_product | change
+    product_id: str | None = None
+    client_name: str
+    request_text: str
+    world: World
+    virtual_now: str | None = None
+    model_gateway: dict | None = None
+
+
+class OrderRef(BaseModel):
+    order_id: str
+
+
+class DeliverIn(BaseModel):
+    product_id: str
+    request_id: str
+    kind: str
+    virtual_now: str | None = None
+    payload: dict = {}
+
+
+def product_id_for(client_name: str, order_id: str) -> str:
+    slug = re.sub(r"[^a-z0-9]+", "-", client_name.lower()).strip("-") or "product"
+    return f"{slug}-{hashlib.sha1(order_id.encode()).hexdigest()[:6]}"
+
+
+def _parse(model, args: dict):
+    try:
+        return model.model_validate(args)
+    except ValidationError as e:
+        raise ToolError("invalid input: " + "; ".join(
+            f"{'.'.join(map(str, x['loc']))}: {x['msg']}" for x in e.errors()))
+
+
+class FrontDoor:
+    def __init__(self, settings: Settings, sessions: async_sessionmaker[AsyncSession]):
+        self.settings = settings
+        self.sessions = sessions
+
+    async def describe(self, _args: dict) -> dict:
+        s = self.settings
+        return {
+            "contract_version": "1",
+            "name": s.harness_name,
+            "version": __version__,
+            "repo_url": s.harness_repo_url,
+            "harnesses": [s.coding_harness],
+            "models": [s.coding_model],
+        }
+
+    async def submit_order(self, args: dict) -> dict:
+        o = _parse(SubmitOrderIn, args)
+        if o.kind not in ("new_product", "change"):
+            raise ToolError("kind must be new_product or change")
+        if o.kind == "change" and not o.product_id:
+            raise ToolError("product_id is required for a change order")
+        product_id = o.product_id if o.kind == "change" else product_id_for(o.client_name, o.order_id)
+        async with self.sessions() as db:
+            # Same order_id twice is one order: insert-if-absent, then answer from the stored row.
+            await db.execute(pg_insert(Order).values(
+                order_id=o.order_id, run_id=o.run_id, kind=o.kind, product_id=product_id,
+                client_name=o.client_name, request_text=o.request_text,
+                world=o.world.model_dump(), virtual_now=o.virtual_now,
+                model_gateway=o.model_gateway, state="queued", stage="received",
+                note="order received",
+            ).on_conflict_do_nothing(index_elements=["order_id"]))
+            await db.commit()
+            row = await db.get(Order, o.order_id)
+            return {"accepted": True, "product_id": row.product_id,
+                    "message": f"order {row.order_id} accepted ({row.state})"}
+
+    async def order_status(self, args: dict) -> dict:
+        ref = _parse(OrderRef, args)
+        async with self.sessions() as db:
+            row = await db.get(Order, ref.order_id)
+        if row is None:
+            raise ToolError(f"unknown order_id {ref.order_id}")
+        return {"state": row.state, "stage": row.stage, "note": row.note, "release": row.release}
+
+    async def deliver(self, args: dict) -> dict:
+        d = _parse(DeliverIn, args)
+        async with self.sessions() as db:
+            existing = await db.get(Delivery, (d.product_id, d.request_id))
+            if existing is not None:  # repeat: first result, no new effect
+                return existing.result
+            # Step 6 routes this to the product's live version. Until one exists we say so honestly.
+            result = {"request_id": d.request_id, "status": "rejected",
+                      "served_by_version": None, "summary": "no live version for this product"}
+            await db.execute(pg_insert(Delivery).values(
+                product_id=d.product_id, request_id=d.request_id, kind=d.kind,
+                virtual_now=d.virtual_now, result=result, served_by_version=None,
+            ).on_conflict_do_nothing())
+            await db.commit()
+            stored = await db.get(Delivery, (d.product_id, d.request_id))
+            return stored.result
+
+    def tools(self) -> dict:
+        return {"describe": self.describe, "submit_order": self.submit_order,
+                "order_status": self.order_status, "deliver": self.deliver}

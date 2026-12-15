@@ -1,0 +1,28 @@
+services:
+  api:
+    build: .
+    env_file: [.env]
+    environment:
+      DATABASE_URL: postgresql+asyncpg://harness:harness@postgres:5432/harness
+      REDIS_URL: redis://redis:6379/0
+    ports: ["8010:8000"]
+    depends_on:
+      postgres: {condition: service_healthy}
+      redis: {condition: service_healthy}
+  postgres:
+    image: postgres:16
+    environment: {POSTGRES_USER: harness, POSTGRES_PASSWORD: harness, POSTGRES_DB: harness}
+    ports: ["5433:5432"]
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck: {test: ["CMD-SHELL", "pg_isready -U harness"], interval: 3s, retries: 20}
+  redis:
+    image: redis:7
+    ports: ["6380:6379"]
+    healthcheck: {test: ["CMD", "redis-cli", "ping"], interval: 3s, retries: 20}
+  adminer:
+    image: adminer:4
+    environment: {ADMINER_DEFAULT_SERVER: postgres, ADMINER_DESIGN: pepa-linha}
+    ports: ["8081:8080"]
+    depends_on: [postgres]
+volumes:
+  pgdata:
