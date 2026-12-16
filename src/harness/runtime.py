@@ -35,6 +35,13 @@ def default_world_factory(url: str, token: str, tag: str) -> WorldClient:
     return WorldClient(url, token, retries=6, backoff=0.5, log_path=f"records/world_log/{tag}.jsonl")
 
 
+def _expired(world: dict) -> bool:
+    try:
+        return datetime.fromisoformat(str(world.get("expires_at"))) < datetime.now(timezone.utc)
+    except (TypeError, ValueError):
+        return False  # no expiry given: assume it is still open
+
+
 class Runtime:
     def __init__(self, settings: Settings, sessions, world_factory=default_world_factory,
                  mold_dir: str = "molds"):
@@ -131,13 +138,14 @@ class Runtime:
                 latest = (await db.execute(select(Order).where(Order.product_id == p.product_id)
                                            .order_by(Order.created_at.desc()))).scalars().first()
                 entry = p.history[-1]
-                if not is_real_world_url(latest.world["mcp_url"]):
-                    continue
+                if not is_real_world_url(latest.world["mcp_url"]) or _expired(latest.world):
+                    continue  # a finished run: its tokens are dead, there is nothing to serve or resume
                 order = {"product_id": p.product_id, "order_id": p.order_id, "run_id": p.run_id}
                 self.live[p.product_id] = await self.build(order, policy_from_dict(entry["policy"]),
                                                            p.live_version, dict(latest.world), "restored")
             open_orders = (await db.execute(select(Order).where(Order.state.in_(OPEN_STATES)))).scalars().all()
-            todo = [(o.order_id, o.kind) for o in open_orders if is_real_world_url(o.world["mcp_url"])]
+            todo = [(o.order_id, o.kind) for o in open_orders
+                    if is_real_world_url(o.world["mcp_url"]) and not _expired(o.world)]
         for oid, kind in todo:
             self.start_order(oid, kind)
         for pid, lv in self.live.items():

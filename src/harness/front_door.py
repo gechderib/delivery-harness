@@ -8,13 +8,13 @@ import time
 from datetime import datetime, timezone
 
 from pydantic import BaseModel, ConfigDict, ValidationError
-from sqlalchemy import select
+from sqlalchemy import delete
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from . import __version__
 from .config import Settings
-from .models import Delivery, Order
+from .models import QA, Delivery, Order
 
 
 log = logging.getLogger("harness.front_door")
@@ -57,9 +57,11 @@ class DeliverIn(BaseModel):
     payload: dict = {}
 
 
-def product_id_for(client_name: str, order_id: str) -> str:
+def product_id_for(client_name: str, order_id: str, run_id: str = "") -> str:
+    """One product per order PER RUN. Sim Hours reuses order ids from one run to the next (seen: check-order-1
+    twice), and a product carries its decisions and deliveries, so two runs must never share one."""
     slug = re.sub(r"[^a-z0-9]+", "-", client_name.lower()).strip("-") or "product"
-    return f"{slug}-{hashlib.sha1(order_id.encode()).hexdigest()[:6]}"
+    return f"{slug}-{hashlib.sha1(f'{run_id}:{order_id}'.encode()).hexdigest()[:8]}"
 
 
 def _clean(d: dict) -> dict:
@@ -98,7 +100,7 @@ class FrontDoor:
             raise ToolError("kind must be new_product or change")
         if o.kind == "change" and not o.product_id:
             raise ToolError("product_id is required for a change order")
-        product_id = o.product_id if o.kind == "change" else product_id_for(o.client_name, o.order_id)
+        product_id = o.product_id if o.kind == "change" else product_id_for(o.client_name, o.order_id, o.run_id)
         async with self.sessions() as db:
             # Same order_id twice is one order: insert-if-absent, then answer from the stored row.
             await db.execute(pg_insert(Order).values(
@@ -110,6 +112,16 @@ class FrontDoor:
             ).on_conflict_do_nothing(index_elements=["order_id"]))
             await db.commit()
             row = await db.get(Order, o.order_id)
+            if row.run_id != o.run_id:
+                # The same order id in ANOTHER run is a new order, not a repeat: start again from nothing.
+                # (Idempotency is on order_id within a run; nothing of the earlier run may answer for this one.)
+                log.info("order %s seen again in a new run: starting fresh", o.order_id)
+                row.run_id, row.kind, row.product_id, row.client_name = o.run_id, o.kind, product_id, o.client_name
+                row.request_text, row.world, row.virtual_now = o.request_text, o.world.model_dump(), o.virtual_now
+                row.model_gateway, row.state, row.stage, row.note, row.release = (
+                    o.model_gateway, "queued", "received", "order received", None)
+                await db.execute(delete(QA).where(QA.order_id == o.order_id))  # ask this run's people again
+                await db.commit()
             first_time = row.state == "queued" and row.stage == "received"
             if first_time and self.runtime is not None:
                 row.stage = "scheduled"

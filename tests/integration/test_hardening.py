@@ -137,7 +137,7 @@ def test_a_number_is_taken_from_an_answer_only_when_it_is_clear():
 
 async def test_people_are_asked_one_question_per_rule_and_their_own_suggestions(env):
     await go_live(env)
-    rows = [json.loads(l) for l in pathlib.Path(f"conversations/o{env.uid}.jsonl").read_text().splitlines()]
+    rows = [json.loads(l) for l in next(pathlib.Path("conversations").glob("*.jsonl")).read_text().splitlines()]
     keys = {r["key"] for r in rows}
     assert {"defects", "final_sale", "gifts", "kits", "identification", "cap", "errors"} <= keys
     assert any(k.startswith("s_") for k in keys) and len(rows) <= 40 and all(r["question"] for r in rows)
@@ -153,7 +153,7 @@ async def test_a_person_who_cannot_be_asked_does_not_stop_the_build(env, monkeyp
         return real(svc, a)
     monkeypatch.setattr(env.fake, "t_ask", no_sam)
     pid = await go_live(env)
-    rows = pathlib.Path(f"conversations/o{env.uid}.jsonl").read_text()
+    rows = next(pathlib.Path("conversations").glob("*.jsonl")).read_text()
     assert pid in env.rt.live and env.fake.release is not None and '"sam"' not in rows and '"ivy"' in rows
 
 
@@ -172,3 +172,23 @@ def test_the_change_order_is_read_in_other_wordings():
                                        "Late-return credit gets 10% extra. The approval threshold is now $150.", 2026)
     assert (p.holiday_window_days, p.holiday_from, p.holiday_to) == (45, date(2026, 11, 15), date(2026, 12, 31))
     assert p.credit_bonus_pct == 10 and p.approval_limit == 15000 and len(found) == 3
+
+
+# ---- the same order id in a second run (seen on the real contract check: check-order-1 twice) ---------------------
+async def test_the_same_order_id_in_a_new_run_is_a_new_order_with_its_own_product(env):
+    first = await go_live(env)
+    assert (await deliver(env, first, "T1"))["summary"] == "refund $172.00"
+    asked = env.fake.questions
+
+    env.fake.__init__()                                        # a fresh world, as a new run gives
+    again = {**order_args(env), "run_id": "run-2"}
+    out = await env.door.submit_order(again)
+    await env.rt.idle()
+    second = out["product_id"]
+    assert second != first and second in env.rt.live and env.fake.release["product_id"] == second
+    assert env.fake.questions > 0 and asked > 0                # this run's people were asked again
+    r = await deliver(env, second, "T1")                       # same ticket id, new run: decided afresh, paid once
+    assert r["status"] == "handled" and env.fake.live["money"] == [("refund", "O1", "L1", 17200)]
+    assert (await env.door.submit_order(again))["product_id"] == second    # a repeat inside the run is still one order
+    await env.rt.idle()
+    assert env.fake.live["money"] == [("refund", "O1", "L1", 17200)]

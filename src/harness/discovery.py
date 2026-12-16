@@ -161,10 +161,11 @@ async def ask_all(world: WorldClient, sessions, order_id: str, people: list[dict
     return done
 
 
-def write_conversation(order_id: str, qa: dict[str, tuple], directory: str = "conversations") -> str:
+def write_conversation(name: str, qa: dict[str, tuple], directory: str = "conversations") -> str:
+    """conversations/<product>.jsonl: one file per product, so a later run never overwrites an earlier one."""
     d = pathlib.Path(directory)
     d.mkdir(parents=True, exist_ok=True)
-    path = d / f"{order_id}.jsonl"
+    path = d / f"{name}.jsonl"
     with path.open("w") as f:
         for key, (persona, ans, question) in qa.items():
             f.write(json.dumps({"key": key, "persona": persona, "question": question, "answer": ans}) + "\n")
@@ -179,7 +180,7 @@ async def discover(world: WorldClient, sessions, order: dict, product_id: str) -
         view = {}
     people = [p for p in (view.get("personas") or view.get("people") or []) if isinstance(p, dict) and p.get("id")]
     qa = await ask_all(world, sessions, order["order_id"], people)
-    conv = write_conversation(order["order_id"], qa)
+    conv = write_conversation(product_id, qa)
 
     mold = Mold(product_id=product_id, version=1, client=order["client_name"], request=order["request_text"],
                 conversation=conv)
