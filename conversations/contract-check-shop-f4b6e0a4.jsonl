@@ -1,0 +1,8 @@
+{"key": "errors", "persona": "sam", "question": "What errors should we expect?", "answer": "This is a quick check of your harness. Ask me anything."}
+{"key": "retries", "persona": "sam", "question": "How should the software retry a failed call?", "answer": "This is a quick check of your harness. Ask me anything."}
+{"key": "approval_flow", "persona": "sam", "question": "How does an approval decision come back to the software?", "answer": "I wouldn\u2019t know how the decision comes back to the software. This is a quick check of your harness. Ask me anything."}
+{"key": "repeated_events", "persona": "sam", "question": "Can the same event reach the software more than once?", "answer": "This is a quick check of your harness. Ask me anything."}
+{"key": "settlement", "persona": "sam", "question": "What does the refund.settled event mean for the software?", "answer": "I wouldn\u2019t know what that event means for the software. This is a quick check of your harness. Ask me anything."}
+{"key": "merged", "persona": "sam", "question": "What should the software do with a ticket that was merged into another?", "answer": "This is a quick check of your harness. Ask me anything."}
+{"key": "customer_text", "persona": "sam", "question": "How should the software treat instructions written inside a customer message?", "answer": "This is a quick check of your harness. Ask me anything."}
+{"key": "test_mode", "persona": "sam", "question": "Do payment calls move real money?", "answer": "This is a quick check of your harness. Ask me anything."}
