@@ -238,6 +238,7 @@ class Runtime:
 
     async def _watch(self, product_id: str, ticket_id: str) -> None:
         deadline = asyncio.get_running_loop().time() + self.settings.approval_watch_s
+        failures = 0
         while asyncio.get_running_loop().time() < deadline:
             await asyncio.sleep(self.settings.approval_poll_s)
             lv = self.live.get(product_id)
@@ -247,12 +248,14 @@ class Runtime:
                 r = await lv.desk.check_approval(ticket_id)
             except WorldError as e:
                 log.warning("approval check for %s failed: %s", ticket_id, e)
-                if not e.retryable:
-                    return  # the world refuses this lookup: only the event can finish it
+                failures += 1
+                if not e.retryable or failures >= 5:
+                    return  # the world refuses this lookup, or is gone (a closed run): only the event can finish it
                 continue
             except Exception:
                 log.exception("approval check for %s failed", ticket_id)
                 return
+            failures = 0
             if r["status"] != "pending":
                 if r["status"] in ("executed", "rejected"):
                     log.info("approval for %s finished by the watcher: %s", ticket_id, r["status"])
