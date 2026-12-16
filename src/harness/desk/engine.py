@@ -77,14 +77,18 @@ def _stem(w: str) -> str:
     return w[:-1] if len(w) > 3 and w.endswith("s") else w
 
 
-def resolve_items(order: dict, words) -> list[Item]:
+def resolve_items(order: dict, words, kept=()) -> list[Item]:
     ws = set(words) | {_stem(w) for w in words}
+    keeping = set(kept) | {_stem(w) for w in kept}
     lines = [l for l in order["lines"] if l["line_id"] != "SHIP"]
     found: list[Item] = []
     for l in lines:
         parts = l.get("kit_parts") or []
         hit = [p for p in parts if {_stem(t) for t in re.findall(r"[a-z]+", f"{p['sku']} {p.get('name', '')}".lower())
                                     if len(t) >= 3} & ws]
+        back = [p for p in hit if not {_stem(t) for t in re.findall(r"[a-z]+", f"{p['sku']} {p.get('name', '')}".lower())
+                                       if len(t) >= 3} & keeping]
+        hit = back or hit  # a part the customer says they are keeping is not part of the return
         if parts and hit:
             found += [Item(l, p) for p in hit] if len(hit) < len(parts) else [Item(l)]
         elif any(len(t) >= 3 and _stem(t) in ws for t in re.findall(r"[a-z]+", l["name"].lower())):
@@ -158,7 +162,7 @@ def decide(f: Facts, p: Policy) -> Plan:
             _note(tid, "Handed to a person (R11): " + "; ".join(why) + ". No refund decision taken.", "handover"),
             _status(tid, "with_person")], p, "handed to a person (R11): " + "; ".join(why))
 
-    items = resolve_items(order, intent.words)
+    items = resolve_items(order, intent.words, intent.kept)
     if not items:
         return _plan("ask", [], inject + [
             _reply(tid, "Which item would you like to return? Please tell us the item name or order line.", [],
@@ -234,6 +238,8 @@ def decide(f: Facts, p: Policy) -> Plan:
         labels = [s for s in refund_steps if s.op == "label"]
         repl = [Step("replacement", {"order_id": order["order_id"], "line_id": i.line["line_id"],
                                      "key": idem_key("replacement", tid, i.line["line_id"])}) for i in items]
+        # The brief's solved case 4 is "replacement with a free label; if declined, refund item + shipping":
+        # shipping goes back with the refund only, not with a replacement.
         return _plan("resolve", ["R3", "R5"], inject + labels + repl + [
             _reply(tid, f"Sorry about the problem. We're sending a replacement for {names}, and the return label "
                         f"is free. If you would rather have a refund, just reply and tell us.", ["R3", "R5"],

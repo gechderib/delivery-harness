@@ -108,10 +108,10 @@ async def test_practice_changes_never_touch_live_and_reset_restores():
     fake = FakeWorld()
     c = await started(fake)
     await c.payments_refund("O1", "L1", 17200, "test", "k1")
-    assert (await c.payments_get_order("O1"))["lines"][0]["refunded"] == 17200
+    assert (await c.payments_get_order("O1"))["order"]["lines"]["L1"]["refunded"] == 17200
     assert fake.live["money"] == []
     await c.practice_reset()
-    assert (await c.payments_get_order("O1"))["lines"][0]["refunded"] == 0
+    assert (await c.payments_get_order("O1"))["order"]["lines"]["L1"]["refunded"] == 0
 
 
 # ---- money safety ----------------------------------------------------------------------------------------------

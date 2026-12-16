@@ -61,17 +61,29 @@ def _int(v, default: int = 0) -> int:
         return default
 
 
+def _rows(v) -> list[tuple[str, dict]]:
+    """A collection the world gives either as a list or as an object keyed by id (Halden Trail's order lines are
+    `{"L1": {...}}`) -> [(key, row)]. An entry that is not an object (a bare name) becomes an empty row under
+    its own text as the key, so nothing here can raise on shape."""
+    if isinstance(v, dict):
+        return [(str(k), x if isinstance(x, dict) else {}) for k, x in v.items()]
+    if isinstance(v, list):
+        return [("", x) if isinstance(x, dict) else (str(x), {}) for x in v]
+    return []
+
+
 def normalize_order(raw: dict) -> dict:
     """payments_get_order in the one shape the engine reads. The field names follow the tool's description; this
     is the single place that tolerates small differences (a wrapper object, a missing `remaining`, a date with a
     time, kit parts under another name), so an unexpected shape cannot crash every ticket."""
     o = raw.get("order") if isinstance(raw.get("order"), dict) else raw
     lines = []
-    for l in o.get("lines") or o.get("items") or []:
+    for key, l in _rows(o.get("lines") or o.get("items")):
         paid = _int(l.get("paid"))
         refunded, credited = _int(l.get("refunded")), _int(l.get("credited"))
-        parts = l.get("kit_parts") or l.get("parts") or l.get("kit") or []
-        parts = [{"sku": str(p.get("sku") or p.get("name") or ""), "name": str(p.get("name") or p.get("sku") or ""),
+        l = {**l, "line_id": l.get("line_id") or l.get("id") or key}
+        parts = [p if p else {"sku": k} for k, p in _rows(l.get("kit_parts") or l.get("parts") or l.get("kit"))]
+        parts = [{"sku": str(p.get("sku") or p.get("part_id") or p.get("name") or ""), "name": str(p.get("name") or p.get("sku") or ""),
                   "list_price": _int(p.get("list_price"))} for p in parts if isinstance(p, dict)]
         lines.append({**l, "line_id": str(l.get("line_id") or l.get("id") or ""), "sku": str(l.get("sku") or ""),
                       "name": str(l.get("name") or l.get("sku") or "item"), "paid": paid,

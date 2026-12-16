@@ -206,3 +206,39 @@ async def test_a_restart_after_a_second_run_starts_cleanly_and_serves_only_that_
     r = await door2.deliver({"product_id": second, "request_id": "after-restart", "kind": "ticket.created",
                              "virtual_now": DEC14, "payload": {"ticket_id": "T1", "order_id": "O1"}})
     assert r["status"] == "handled" and env.fake.live["money"] == [("refund", "O1", "L1", 17200)]
+
+
+def test_real_halden_order_shape_is_read():
+    """Attempt 1 failed every ticket here: the real order keys its lines by id (records/world_log)."""
+    from harness.desk.executor import normalize_order
+    real = {"order": {"id": "HO-109", "customer": "cust-109", "email": "h@example.com", "delivered_on": "2026-12-02",
+                      "gift": False, "dispute_open": False, "lines": {
+        "L1": {"line_id": "L1", "sku": "cook-kit", "name": "Cook kit", "qty": 1, "paid": 12000, "list_price": 14000,
+               "final_sale": False, "parts": [{"part_id": "pot", "name": "Pot", "list_price": 8000},
+                                              {"part_id": "pan", "name": "Pan", "list_price": 6000}],
+               "refunded": 0, "credited": 0, "remaining": 12000},
+        "SHIP": {"line_id": "SHIP", "sku": "shipping", "name": "Shipping", "qty": 1, "paid": 595, "list_price": 595,
+                 "final_sale": False, "parts": [], "refunded": 0, "credited": 0, "remaining": 595}}}}
+    o = normalize_order(real)
+    assert o["order_id"] == "HO-109" and [l["line_id"] for l in o["lines"]] == ["L1", "SHIP"]
+    assert o["lines"][0]["paid"] == 12000 and o["lines"][0]["kit_parts"] == [
+        {"sku": "pot", "name": "Pot", "list_price": 8000}, {"sku": "pan", "name": "Pan", "list_price": 6000}]
+    assert normalize_order({"order": {"id": "X", "delivered_on": "2026-12-02", "lines": ["L1"]}})["lines"][0][
+        "line_id"] == "L1"  # a shape we cannot read must not raise
+
+
+def test_real_shift_wordings_are_read():
+    """Ticket texts from attempt 1 that the reader got wrong when replayed offline."""
+    from harness.desk.engine import resolve_items
+    from harness.desk.intent import interpret
+    for text in ("The sole of my approach shoes (HO-115) split along the side after normal hiking.",
+                 "The tent stakes from HO-127 arrived bent, half of them are unusable.",
+                 "The clearance wool socks from HO-130 got a hole on the first short walk."):
+        assert interpret(text).defect, text
+    for text in ("Returning the whole tent, unused.", "Returning the water bottle from HO-110, unused."):
+        assert not interpret(text).defect, text
+    i = interpret("I'm sending back the pan from the cook kit (HO-109), never used. Keeping the pot.")
+    kit = {"line_id": "L1", "name": "Cook kit", "kit_parts": [{"sku": "pot", "name": "Pot", "list_price": 8000},
+                                                               {"sku": "pan", "name": "Pan", "list_price": 6000}]}
+    found = resolve_items({"lines": [kit]}, i.words, i.kept)
+    assert [f.part["sku"] for f in found] == ["pan"]

@@ -273,7 +273,16 @@ class FakeWorld:
         o = svc["orders"].get(a["order_id"])
         if not o:
             raise _Refusal("not_found", a["order_id"])
-        return copy.deepcopy(o)
+        # the real shape (records/world_log/halden-order-1-app.jsonl): wrapped in `order`, `id` not `order_id`,
+        # lines keyed by line id, kit parts under `parts` with a `part_id`
+        o = copy.deepcopy(o)
+        lines = {}
+        for ln in o.pop("lines"):
+            ln["parts"] = [{"part_id": str(p.get("sku", "")).lower(), "name": p.get("name", ""),
+                            "list_price": p["list_price"]} for p in ln.pop("kit_parts", [])]
+            lines[ln["line_id"]] = {**ln, "qty": 1}
+        o["id"] = o.pop("order_id")
+        return {"order": {**o, "lines": lines}}
 
     def t_find(self, svc, a):
         ids = [o["order_id"] for o in svc["orders"].values() if a["query"] in (o["customer"], o["email"])]

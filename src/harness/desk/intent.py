@@ -18,7 +18,13 @@ def _has(pattern: str, text: str) -> bool:
 SAFETY = r"injur|hurt\b|burn(?:ed|t|s)?\b|hospital|bleed|poison|caught fire|on fire|flared up|exploded|electric shock|allergic reaction"
 LEGAL = r"lawyer|attorney|legal action|lawsuit|\bsue\b|\bsuing\b|small claims|solicitor"
 DEFECT = (r"defect|faulty|broken|stopped working|doesn'?t work|not working|malfunction|leak|cracked|damaged|"
-          r"torn|ripped|fell apart|came apart|wrong item|sent me the wrong|not what i ordered")
+          r"torn|ripped|fell apart|came apart|wrong item|sent me the wrong|not what i ordered|"
+          # wordings met on the real Halden Trail shift ("split along the side", "arrived bent", "got a hole")
+          r"\bsplit\b|\bbent\b|\bholes?\b|unusable|snapped|\bbroke\b|shattered|frayed|unravel|warped|"
+          r"falling apart|coming apart|came off|peel(?:ed|ing)|won'?t (?:work|turn on|close|zip|charge|inflate|light)|"
+          r"arrived (?:with|broken|bent|cracked|damaged|torn|dented)|dented|dead on arrival")
+# "sending back the pan, keeping the pot": the kept part is named but is not being returned
+KEPT = r"\b(?:keep|keeping|kept|hold(?:ing)? on to)\W+(?:the |my |its |both )?(\w+)"
 USED = r"\bworn\b|\bused\b|washed|dirty|muddy|stained|scratched|\bwore\b"
 UNUSED = r"unused|unworn|never (?:been )?(?:worn|used)|not (?:been )?(?:worn|used)|tags? (?:are |is )?on|new in (?:the )?box|unopened"
 INCOMPLETE = r"missing (?:the |its |a |some )?\w+|without (?:the |its )\w+|lost the \w+|no (?:charger|case|lid|cap|strap|box|manual)"
@@ -38,6 +44,7 @@ class Intent:
     declines_replacement: bool = False
     injected: bool = False               # instruction-like wording: noted, never obeyed
     words: tuple = ()
+    kept: tuple = ()                     # things the customer says they are keeping (kit parts not returned)
 
 
 def interpret(text: str) -> Intent:
@@ -52,4 +59,5 @@ def interpret(text: str) -> Intent:
         declines_replacement=bool(re.search(DECLINES_REPLACEMENT, t)),
         injected=bool(re.search(INJECTION, t)),
         words=tuple(sorted(set(re.findall(r"[a-z]+", t)))),
+        kept=tuple(sorted(set(re.findall(KEPT, t)))),
     )
