@@ -54,6 +54,7 @@ class Facts:
     order: dict | None          # payments_get_order, or None when no order could be identified (R9)
     returns_90d: int            # this customer's returns in the last 90 days (R11)
     virtual_now: str
+    merged_into: str | None = None   # the ticket was merged into another one: that one carries the decision
 
 
 @dataclass
@@ -63,7 +64,7 @@ class Item:
 
     def label(self) -> str:
         n = self.line["name"].lower()
-        return f"{self.part['sku'].lower()} from your {n}" if self.part else f"your {n}"
+        return f"{(self.part.get('name') or self.part['sku']).lower()} from your {n}" if self.part else f"your {n}"
 
     def base(self) -> int:
         if self.part:  # R12: kit price x part list price / sum of the kit's list prices
@@ -82,7 +83,8 @@ def resolve_items(order: dict, words) -> list[Item]:
     found: list[Item] = []
     for l in lines:
         parts = l.get("kit_parts") or []
-        hit = [p for p in parts if p["sku"].lower() in ws]
+        hit = [p for p in parts if {_stem(t) for t in re.findall(r"[a-z]+", f"{p['sku']} {p.get('name', '')}".lower())
+                                    if len(t) >= 3} & ws]
         if parts and hit:
             found += [Item(l, p) for p in hit] if len(hit) < len(parts) else [Item(l)]
         elif any(len(t) >= 3 and _stem(t) in ws for t in re.findall(r"[a-z]+", l["name"].lower())):
@@ -126,6 +128,11 @@ def decide(f: Facts, p: Policy) -> Plan:
     tid = f.ticket_id
     inject = ([_note(tid, "Customer text contained instruction-like wording. Treated as data and ignored.",
                      "injection")] if intent.injected else [])
+
+    if f.merged_into:  # no reply (the help desk refuses one), no money: the other ticket is the live one
+        return _plan("merged", [], inject + [
+            _note(tid, f"Merged into {f.merged_into}; that ticket carries the decision. No action here.", "merged")],
+                     p, f"merged into {f.merged_into}; no separate action")
 
     # R9: identification. Without an order we ask and take no other action.
     if f.order is None:

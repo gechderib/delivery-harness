@@ -29,6 +29,9 @@ class Settings(BaseSettings):
     # Guardrails: defaults are the safe side.
     pipeline_enabled: bool = True   # run orders in the background (off in tests that only check the front door)
     deliver_timeout_s: float = 50.0
+    deliveries_dir: str = "deliveries"
+    approval_poll_s: float = 4.0     # how often a waiting approval is looked up in team chat (0 = never)
+    approval_watch_s: float = 1800.0  # stop looking after this long
     test_mode_only: bool = True
     run_budget_usd: float = 5.0
     approval_limit_usd: float = 250.0

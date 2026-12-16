@@ -75,7 +75,9 @@ def _webhook_body(item: dict) -> dict | None:
 class RelayWorker:
     def __init__(self, client: RelayClient, door: FrontDoor, sessions, wait_s: int = 20, max_concurrency: int = 4):
         self.client, self.door, self.sessions, self.wait_s = client, door, sessions, wait_s
-        self._sem = asyncio.Semaphore(max(max_concurrency, 8))
+        # Handlers at once. Well above the 4 polls: during a help-desk outage several deliveries wait on retries,
+        # and they must not hold back the deliveries, health checks and approval events behind them.
+        self._sem = asyncio.Semaphore(max(max_concurrency, 32))
         self._tasks: set[asyncio.Task] = set()
         self._sampled: set[str] = set()
 

@@ -1,6 +1,11 @@
 """The four Factory contract v1 tools. Business logic only; protocol lives in mcp.py."""
 import hashlib
+import json
+import logging
+import pathlib
 import re
+import time
+from datetime import datetime, timezone
 
 from pydantic import BaseModel, ConfigDict, ValidationError
 from sqlalchemy import select
@@ -10,6 +15,9 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 from . import __version__
 from .config import Settings
 from .models import Delivery, Order
+
+
+log = logging.getLogger("harness.front_door")
 
 
 class ToolError(Exception):
@@ -127,18 +135,35 @@ class FrontDoor:
             existing = await db.get(Delivery, (d.product_id, d.request_id))
         if existing is not None:  # repeat: first result, no new effect
             return _clean(existing.result)
+        started = time.monotonic()
         if self.runtime is not None:
             result = await self.runtime.deliver(d.product_id, d.request_id, d.kind, d.virtual_now, d.payload)
         else:
             result = {"request_id": d.request_id, "status": "rejected", "summary": "no live version for this product"}
         async with self.sessions() as db:
-            await db.execute(pg_insert(Delivery).values(
+            ins = await db.execute(pg_insert(Delivery).values(
                 product_id=d.product_id, request_id=d.request_id, kind=d.kind,
                 virtual_now=d.virtual_now, result=result, served_by_version=result.get("served_by_version"),
             ).on_conflict_do_nothing())  # two copies of one request race here: the first stored answer wins
             await db.commit()
             stored = await db.get(Delivery, (d.product_id, d.request_id))
+        if ins.rowcount:
+            self._record_delivery(d, stored.result, time.monotonic() - started)
         return _clean(stored.result)
+
+    def _record_delivery(self, d: DeliverIn, result: dict, seconds: float) -> None:
+        """deliveries/<product>.jsonl: one line per delivery served (request id, version, status, time)."""
+        try:
+            folder = pathlib.Path(self.settings.deliveries_dir)
+            folder.mkdir(parents=True, exist_ok=True)
+            with (folder / f"{d.product_id}.jsonl").open("a") as f:
+                f.write(json.dumps({
+                    "at": datetime.now(timezone.utc).isoformat(timespec="seconds"), "request_id": d.request_id,
+                    "kind": d.kind, "ticket_id": d.payload.get("ticket_id"), "virtual_now": d.virtual_now,
+                    "served_by_version": result.get("served_by_version"), "status": result.get("status"),
+                    "summary": result.get("summary"), "seconds": round(seconds, 3)}) + "\n")
+        except OSError as e:  # a record that cannot be written must never cost a delivery
+            log.warning("delivery record not written: %s", e)
 
     def tools(self) -> dict:
         return {"describe": self.describe, "submit_order": self.submit_order,

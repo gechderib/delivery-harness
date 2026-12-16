@@ -23,14 +23,32 @@ log = logging.getLogger("harness.world")
 RETRYABLE_STATUS = {429, 500, 502, 503, 504}
 
 
+# Refusals: the world understood the call and said no. Retrying cannot change the answer.
+FINAL = ("not_found", "unknown", "exceeds_remaining", "out_of_stock", "ticket_merged", "merged", "not_allowed",
+         "phase_closed", "invalid", "unauthorized", "forbidden", "too_long", "question_limit", "build_not_complete",
+         "synthetic_url", "validation", "required", "-326")
+
+
 class WorldError(McpError):
+    def is_a(self, *names: str) -> bool:
+        """True if this error is one of the named refusals. The code is checked first; when the world gave no
+        code, the message is searched, because the exact error shape is not documented."""
+        code = (self.code or "").lower()
+        if code:
+            return any(n in code for n in names)
+        return any(n in str(self).lower() for n in names)
+
     @property
     def retryable(self) -> bool:
-        """A service blip (help desk 503, timeout) is worth retrying; a rule refusal (exceeds_remaining) is not.
-        The real error code for the outage is not documented, so we also match on text."""
+        """A service blip (help desk 503, timeout, an error we do not recognise) is worth retrying: every
+        mutating call carries an idempotency key, so a retry cannot act twice. A refusal is final."""
         text = f"{self.code or ''} {self}".lower()
-        return (self.status in RETRYABLE_STATUS or "503" in text or "unavailable" in text
-                or "timeout" in text or "temporar" in text)
+        if self.status in RETRYABLE_STATUS or "503" in text or "unavailable" in text or "timeout" in text \
+                or "temporar" in text:
+            return True
+        if self.status in (401, 403):
+            return False
+        return not any(n in (self.code or str(self)).lower() for n in FINAL)
 
 
 def idem_key(*parts) -> str:

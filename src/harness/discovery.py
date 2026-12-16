@@ -44,6 +44,25 @@ QUESTIONS = [
     Q("success", "operations", "rosa", "How do you measure success for this returns desk?"),
     Q("systems", "it", "sam", "What should the software know about the systems: test mode, retries, approvals and "
       "repeated events?"),
+    # one specific question per rule: people answer what they are asked, and vague questions get vague answers
+    Q("defects", "support", "ivy", "What is the rule for a defective or damaged item: how long is it covered, is "
+      "a replacement offered first, and what happens if the replacement is out of stock or the customer declines it?"),
+    Q("final_sale", "support", "ivy", "Can final-sale or clearance items be returned? Is there any exception?"),
+    Q("incomplete", "support", "ivy", "What deduction applies when an item is returned without parts it was sold "
+      "with?"),
+    Q("gifts", "support", "ivy", "How should a return from a gift recipient be handled: a refund, or store credit "
+      "only, and to whom?"),
+    Q("identification", "support", "ivy", "What identifies the order for a return, and what should the software do "
+      "when the customer gives no order number and their email matches no order?"),
+    Q("kits", "support", "ivy", "How is the refund worked out when a customer returns one part of a kit?"),
+    Q("reply_style", "support", "ivy", "How should replies to customers be written: tone, length, which policy "
+      "clause to name, and how to sign?"),
+    Q("cap", "finance", "tomas", "What is the most a refund or credit can be when part of the order line was "
+      "already refunded, and do refunds go to the original payment method?"),
+    Q("approval_flow", "it", "sam", "Which team chat channel do refund approvals go to, how does the decision come "
+      "back to the software, and can the same decision arrive more than once?"),
+    Q("errors", "it", "sam", "Which services fail sometimes, for example the help desk returning 503, and what "
+      "should the software do when that happens?"),
     # decisions the brief leaves open (each becomes a marked default, with the answer kept for a person to read)
     Q("d_handover_reply", "support", "ivy", "When a ticket goes to your team, should the customer get a reply from "
       "the software, or only an internal note?"),
@@ -70,57 +89,95 @@ DEFAULTS = [  # id -> (decision, reason, question key)
 
 
 def _pick(people: list[dict], role: str, fallback: str) -> str | None:
-    ids = {p["id"] for p in people}
+    ids = {p.get("id") for p in people}
     for p in people:
         if re.search(rf"\b{re.escape(role)}\b", (p.get("role") or "").lower()):
             return p["id"]
-    return fallback if fallback in ids else None
+    return fallback if (fallback in ids or not people) else None
 
 
-def _extract(q: Q, answer: str):
-    m = re.search(q.pattern, answer, re.I) if q.pattern else None
-    if not m:
-        return None
-    num = float(m.group(1).replace(",", ""))
-    return round(num * 100) if q.cents else int(num)
+def _numbers(q: Q, answer: str) -> list[int]:
+    out = []
+    for m in re.finditer(q.pattern, answer, re.I):
+        num = float(m.group(1).replace(",", ""))
+        out.append(round(num * 100) if q.cents else int(num))
+    return out
 
 
-async def ask_all(world: WorldClient, sessions, order_id: str, people: list[dict]) -> dict[str, tuple[str, str]]:
-    """Ask every question once. A restart reuses saved answers instead of spending the question budget again."""
+def _extract(q: Q, answer: str, brief_value=None):
+    """-> (value, how). A person's answer often holds several numbers ("$8 label, $6.95 shipping"). The value is
+    taken only when it is clear: the brief's value is among them (confirmed), or there is exactly one number
+    (the person says something different). Several numbers and none the brief's: not guessed."""
+    if not q.pattern or not answer:
+        return None, "no answer"
+    nums = _numbers(q, answer)
+    if brief_value is not None and brief_value in nums:
+        return brief_value, "same"
+    if len(set(nums)) == 1:
+        return nums[0], "differs"
+    return None, ("ambiguous" if nums else "no number")
+
+
+async def _ask(world: WorldClient, sessions, order_id: str, idx: int, persona: str, key: str, text: str,
+               done: dict) -> bool:
+    """One question, saved at once. A refusal (budget, unknown person) is recorded as unanswered and never stops
+    the build: the brief already holds the policy."""
+    try:
+        ans = (await world.ask_person(persona, text)).get("answer", "")
+    except Exception as e:
+        log.warning("ask_person %s/%s failed: %s", persona, key, e)
+        return False
+    async with sessions() as db:
+        db.add(QA(order_id=order_id, idx=idx, persona=persona, key=key, question=text[:500], answer=ans))
+        await db.commit()
+    done[key] = (persona, ans, text[:500])
+    return True
+
+
+async def ask_all(world: WorldClient, sessions, order_id: str, people: list[dict],
+                  max_questions: int = 40) -> dict[str, tuple]:
+    """Ask every question once: ours first, then the questions each person suggests (view lists them), up to
+    max_questions. A restart reuses saved answers instead of spending the question budget again."""
     async with sessions() as db:
         rows = (await db.execute(select(QA).where(QA.order_id == order_id).order_by(QA.idx))).scalars().all()
-    done = {r.key: (r.persona, r.answer) for r in rows}
+    done = {r.key: (r.persona, r.answer, r.question) for r in rows}
     idx = len(rows)
-    for q in QUESTIONS:
-        if q.key in done or idx >= MAX_QUESTIONS:
+    cap = min(max_questions, MAX_QUESTIONS)
+    todo = [(q.key, _pick(people, q.role, q.fallback), q.text) for q in QUESTIONS]
+    ours = {q.text.lower() for q in QUESTIONS}
+    for p in people:
+        for n, text in enumerate(p.get("suggested_questions") or []):
+            if isinstance(text, str) and text.strip() and text.lower() not in ours:
+                todo.append((f"s_{p.get('id')}_{n}", p.get("id"), text.strip()))
+    for key, persona, text in todo:
+        if key in done or idx >= cap:
             continue
-        persona = _pick(people, q.role, q.fallback)
         if persona is None:
-            log.warning("nobody to ask for %s", q.key)
+            log.warning("nobody to ask for %s", key)
             continue
-        ans = (await world.ask_person(persona, q.text)).get("answer", "")
-        async with sessions() as db:
-            db.add(QA(order_id=order_id, idx=idx, persona=persona, key=q.key, question=q.text, answer=ans))
-            await db.commit()
-        done[q.key] = (persona, ans)
-        idx += 1
+        if await _ask(world, sessions, order_id, idx, persona, key, text, done):
+            idx += 1
     return done
 
 
-def write_conversation(order_id: str, qa: dict[str, tuple[str, str]], directory: str = "conversations") -> str:
+def write_conversation(order_id: str, qa: dict[str, tuple], directory: str = "conversations") -> str:
     d = pathlib.Path(directory)
     d.mkdir(parents=True, exist_ok=True)
     path = d / f"{order_id}.jsonl"
-    texts = {q.key: q.text for q in QUESTIONS}
     with path.open("w") as f:
-        for key, (persona, ans) in qa.items():
-            f.write(json.dumps({"key": key, "persona": persona, "question": texts[key], "answer": ans}) + "\n")
+        for key, (persona, ans, question) in qa.items():
+            f.write(json.dumps({"key": key, "persona": persona, "question": question, "answer": ans}) + "\n")
     return str(path)
 
 
 async def discover(world: WorldClient, sessions, order: dict, product_id: str) -> Mold:
-    view = await world.view()
-    qa = await ask_all(world, sessions, order["order_id"], view.get("people", []))
+    try:
+        view = await world.view()
+    except Exception as e:  # without the list of people we still ask the ones the brief names
+        log.warning("view failed: %s", e)
+        view = {}
+    people = [p for p in (view.get("people") or []) if isinstance(p, dict) and p.get("id")]
+    qa = await ask_all(world, sessions, order["order_id"], people)
     conv = write_conversation(order["order_id"], qa)
 
     mold = Mold(product_id=product_id, version=1, client=order["client_name"], request=order["request_text"],
@@ -129,15 +186,15 @@ async def discover(world: WorldClient, sessions, order: dict, product_id: str) -
         if not q.param:
             continue
         brief_value = getattr(POLICY_V1, q.param)
-        persona, ans = qa.get(q.key, (None, ""))
-        got = _extract(q, ans) if ans else None
+        persona, ans = qa.get(q.key, (None, "", ""))[:2]
+        got, how = _extract(q, ans, brief_value)
         if got is None:
-            mold.params[q.param] = Param(brief_value, "brief", f"not confirmed by {persona or 'anyone'}")
+            mold.params[q.param] = Param(brief_value, "brief", f"not confirmed by {persona or 'anyone'} ({how})")
         else:
-            note = "" if got == brief_value else f"differs from the brief value {brief_value}"
+            note = "" if how == "same" else f"differs from the brief value {brief_value}"
             mold.params[q.param] = Param(got, f"confirmed:{persona}", note)
     for did, decision, reason, key in DEFAULTS:
-        persona, ans = qa.get(key, (None, ""))
+        persona, ans = qa.get(key, (None, "", ""))[:2]
         mold.defaults.append(Default(did, decision, reason, persona, ans,
                                      "asked; answer recorded, default kept: needs a person's read" if ans
                                      else "not asked: default kept"))

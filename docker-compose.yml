@@ -17,12 +17,14 @@ services:
     environment:
       DATABASE_URL: postgresql+asyncpg://harness:harness@postgres:5432/harness
       REDIS_URL: redis://redis:6379/0
-    volumes: ["./records:/app/records", "./conversations:/app/conversations", "./molds:/app/molds"]
+    volumes: ["./records:/app/records", "./conversations:/app/conversations", "./molds:/app/molds",
+              "./deliveries:/app/deliveries"]
     command: ["uv", "run", "--no-dev", "python", "-m", "harness.relay"]
     depends_on:
       postgres: {condition: service_healthy}
   postgres:
     image: postgres:16
+    restart: unless-stopped   # the relay worker restarts by itself, so its database must come back too
     environment: {POSTGRES_USER: harness, POSTGRES_PASSWORD: harness, POSTGRES_DB: harness}
     ports: ["5433:5432"]
     volumes: [pgdata:/var/lib/postgresql/data]

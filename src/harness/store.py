@@ -33,9 +33,10 @@ class PgDecisionStore:
                 DeskTicket.product_id == self.product_id, DeskTicket.approval_id == approval_id))
             return r.scalar_one_or_none()
 
-    async def unfinished(self) -> list[str]:
-        """Tickets whose plan was saved but not finished (a crash): resumed at startup."""
+    async def unfinished(self, state: str = "planned") -> list[str]:
+        """Tickets whose plan was saved but not finished (a crash): resumed at startup. With
+        state='awaiting_approval': tickets still waiting for a person's decision."""
         async with self.sessions() as db:
             r = await db.execute(select(DeskTicket.ticket_id).where(
-                DeskTicket.product_id == self.product_id, DeskTicket.state == "planned"))
+                DeskTicket.product_id == self.product_id, DeskTicket.state == state))
             return list(r.scalars())
