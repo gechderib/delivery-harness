@@ -124,6 +124,11 @@ def _with_approval(plan: Plan, p: Policy) -> Plan:
     if total > p.approval_limit:  # R10: above the limit waits; exactly the limit does not
         plan.approval_amount = total
         plan.rules = _rules(plan.rules + ["R10"])
+        # The reply goes out after the approval, and must name R10 with the other clauses (brief, worked case E2:
+        # "replies to the customer naming R1, R5 and R10"). On run 2 it named only R1 and R5.
+        for s in plan.steps:
+            if s.op == "reply":
+                s.args["text"] = re.sub(r"\(Policy [^)]*\.\)", f"(Policy {', '.join(plan.rules)}.)", s.args["text"])
     return plan
 
 

@@ -269,3 +269,18 @@ async def test_a_crash_in_the_practice_rehearsal_holds_the_order_and_a_restart_r
     await rt2.idle()
     assert env.fake.release is not None and out["product_id"] in rt2.live
     assert env.fake.questions == asked                       # answers were kept: no question asked twice
+
+
+def test_a_reply_after_approval_names_R10():
+    from harness.desk.engine import Facts, decide
+    from harness.desk.policy import POLICY_V1
+    order = {"order_id": "O2", "customer": "c2", "delivered_on": "2026-11-28", "gift": False, "dispute_open": False,
+             "lines": [{"line_id": "L1", "sku": "tent", "name": "Two-person tent", "paid": 42000, "list_price": 42000,
+                        "final_sale": False, "kit_parts": [], "refunded": 0, "credited": 0, "remaining": 42000}]}
+    p = decide(Facts("T2", "c2", "Returning the tent, never used. Please refund.", order, 0,
+                     "2026-12-14T09:00:00-05:00"), POLICY_V1)
+    reply = next(s for s in p.steps if s.op == "reply").args["text"]
+    assert p.approval_amount == 41200 and "(Policy R1, R5, R10.)" in reply, reply
+    small = decide(Facts("T1", "c2", "Returning the tent, never used.", {**order, "lines": [
+        {**order["lines"][0], "paid": 18000, "remaining": 18000}]}, 0, "2026-12-14T09:00:00-05:00"), POLICY_V1)
+    assert "(Policy R1, R5.)" in next(s for s in small.steps if s.op == "reply").args["text"]
