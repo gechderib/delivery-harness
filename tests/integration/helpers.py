@@ -23,7 +23,7 @@ class Env:
 async def make_env(tmp_path, monkeypatch, fake=None):
     db_url = get_settings().database_url      # read .env BEFORE leaving the project folder
     monkeypatch.chdir(tmp_path)               # molds/, conversations/ and records/ go to a scratch folder
-    s = Settings(pipeline_enabled=True, app_env="test", database_url=db_url, approval_poll_s=0, deliveries_dir="deliveries")
+    s = Settings(pipeline_enabled=True, app_env="test", database_url=db_url, approval_poll_s=0, deliveries_dir="deliveries", practice_tickets="T1,T4,T7,T9,NOPE")
     eng = create_async_engine(s.database_url, pool_size=20, max_overflow=30)
     async with eng.begin() as c:  # a clean slate: other tests' leftover orders must not be resumed by load()
         await c.run_sync(Base.metadata.drop_all)

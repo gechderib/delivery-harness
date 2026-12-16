@@ -242,3 +242,30 @@ def test_real_shift_wordings_are_read():
                                                                {"sku": "pan", "name": "Pan", "list_price": 6000}]}
     found = resolve_items({"lines": [kit]}, i.words, i.kept)
     assert [f.part["sku"] for f in found] == ["pan"]
+
+
+async def test_practice_rehearsal_runs_before_go_live_and_leaves_practice_clean(env):
+    await go_live(env)
+    assert env.fake.release is not None                      # the shift was started
+    assert env.fake.practice["money"] == [] and env.fake.live["money"] == []   # rehearsal reset; live untouched
+
+
+async def test_a_crash_in_the_practice_rehearsal_holds_the_order_and_a_restart_resumes_it(env, monkeypatch):
+    """Attempt 1 lost every ticket to an unreadable order shape. The same bug now stops the order BEFORE
+    mark_build_complete, so the shift does not start until it is fixed."""
+    from harness.desk import executor
+    good = executor.normalize_order
+    monkeypatch.setattr(executor, "normalize_order", lambda raw: raw["lines"][0])   # the planted shape bug
+    out = await env.door.submit_order(order_args(env))
+    await env.rt.idle()
+    assert env.fake.release is None                          # build NOT reported: no shift, nothing lost
+    st = await env.door.order_status({"order_id": order_args(env)["order_id"]})
+    assert "HELD" in st["note"] and st["state"] == "testing", st
+    asked = env.fake.questions
+
+    monkeypatch.setattr(executor, "normalize_order", good)   # the fix, then a restart of the worker
+    rt2, door2 = env.make_runtime()
+    await rt2.load()
+    await rt2.idle()
+    assert env.fake.release is not None and out["product_id"] in rt2.live
+    assert env.fake.questions == asked                       # answers were kept: no question asked twice

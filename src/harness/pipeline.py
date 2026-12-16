@@ -2,6 +2,7 @@
 
 State names are the contract's: queued, discovering, building, testing, deploying, live, failed.
 A failure leaves the previous live version serving; it never takes the product down."""
+import asyncio
 import logging
 import os
 import re
@@ -12,7 +13,7 @@ from dataclasses import replace
 from .desk.policy import Policy
 from .desk.selftest import run as selftest
 from .discovery import discover
-from .world import is_real_world_url
+from .world import WorldError, is_real_world_url
 
 log = logging.getLogger("harness.pipeline")
 VERSION = "1.0.0"
@@ -67,6 +68,30 @@ def _release(product_id: str, version: str, notes: str) -> dict:
     return rel  # no repo_url / webhook_url / endpoints: relay transport, and no product repo yet
 
 
+async def rehearse_on_practice(factory, policy, virtual_now: str, ticket_ids: str) -> list[str]:
+    """Run the real desk on the practice copy, with the factory token, before anything is live. Every answer is
+    written to records/world_log, so the real shape of each tool is seen before the shift. Returns the crashes
+    (our bugs). A refusal from the world (unknown ticket, out of stock) is a normal answer, not a crash."""
+    from .desk.executor import Desk  # a throwaway desk: its decisions live in memory and are never served
+    desk, crashed, done = Desk(factory, None, policy), [], 0
+    for tid in [t.strip() for t in ticket_ids.split(",") if t.strip()]:
+        try:
+            r = await asyncio.wait_for(desk.handle_ticket({"ticket_id": tid, "order_id": ""}, virtual_now), 45)
+            done += 1
+            log.info("practice %s -> %s: %s", tid, r.get("status"), str(r.get("summary"))[:120])
+        except (WorldError, asyncio.TimeoutError) as e:
+            log.info("practice %s skipped: %s", tid, str(e)[:160])
+        except Exception as e:
+            log.exception("practice %s crashed", tid)
+            crashed.append(f"{tid}: {type(e).__name__}: {str(e)[:120]}")
+    log.info("practice rehearsal: %d tickets decided, %d crashed", done, len(crashed))
+    try:
+        await factory.practice_reset()
+    except Exception as e:
+        log.warning("practice reset after rehearsal failed: %s", e)
+    return crashed
+
+
 async def run_new_product(rt, order_id: str) -> None:
     order = await rt.order(order_id)
     ws, pid = order["world"], order["product_id"]
@@ -89,6 +114,16 @@ async def run_new_product(rt, order_id: str) -> None:
         await factory.policy_list()
     except Exception as e:
         log.warning("practice check skipped: %s", e)
+    crashed = await rehearse_on_practice(factory, policy, order.get("virtual_now") or "",
+                                         rt.settings.practice_tickets)
+    if crashed:
+        # The gate. A crash here is our own bug (an answer in a shape we cannot read), and it would repeat on every
+        # live ticket. The order phase has no fixed pace, so we stop BEFORE mark_build_complete: the shift does
+        # not start, and after a fix and a restart this order resumes from here with its answers kept.
+        note = "HELD before go-live: practice rehearsal crashed on " + "; ".join(crashed)
+        log.error(note)
+        await rt.set_state(order_id, "testing", "testing", note[:300])
+        return
 
     await rt.set_state(order_id, "deploying", "starting the desk and registering the live version")
     await rt.install(order, policy, VERSION, ws, order_id)

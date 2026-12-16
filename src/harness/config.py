@@ -30,6 +30,8 @@ class Settings(BaseSettings):
     pipeline_enabled: bool = True   # run orders in the background (off in tests that only check the front door)
     deliver_timeout_s: float = 50.0
     deliveries_dir: str = "deliveries"
+    # Tickets tried on the PRACTICE copy before the build is reported complete (ids that do not exist are skipped)
+    practice_tickets: str = "TK-101,TK-102,TK-103,TK-104,TK-105,TK-106,TK-107,TK-108,TK-109,TK-110"
     approval_poll_s: float = 4.0     # how often a waiting approval is looked up in team chat (0 = never)
     approval_watch_s: float = 1800.0  # stop looking after this long
     test_mode_only: bool = True
