@@ -49,7 +49,7 @@ async def test_mold_and_conversation_are_written_with_sources_and_marked_default
 
 
 async def test_a_persons_answer_beats_the_brief_and_the_desk_uses_it(env):
-    env.fake.answer_overrides["above what amount"] = "Anything above $300 needs approval."
+    env.fake.answer_overrides["need your approval"] = "Anything above $300 needs approval."
     pid = await go_live(env)
     mold = json.loads(pathlib.Path(f"molds/{pid}.v1.json").read_text())
     assert mold["params"]["approval_limit"]["value"] == 30000

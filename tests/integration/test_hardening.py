@@ -140,7 +140,7 @@ async def test_people_are_asked_one_question_per_rule_and_their_own_suggestions(
     rows = [json.loads(l) for l in next(pathlib.Path("conversations").glob("*.jsonl")).read_text().splitlines()]
     keys = {r["key"] for r in rows}
     assert {"defects", "final_sale", "gifts", "kits", "identification", "cap", "errors"} <= keys
-    assert any(k.startswith("s_") for k in keys) and len(rows) <= 40 and all(r["question"] for r in rows)
+    assert any(k.startswith("s_") for k in keys) and len(rows) <= 55 and all(r["question"] for r in rows)
 
 
 async def test_a_person_who_cannot_be_asked_does_not_stop_the_build(env, monkeypatch):

@@ -31,54 +31,66 @@ class Q:
 
 
 QUESTIONS = [
-    Q("window", "support", "ivy", "How many days after delivery can a customer get a full refund, and what happens "
-      "to returns after that window?", "window_days", r"(\d+)[- ]day"),
-    Q("approval_limit", "finance", "tomas", "Above what amount must a single refund or credit wait for approval in "
-      "refund-approvals? Is that limit on each payment or on the whole return?", "approval_limit",
+    # ONE topic per question. On the first Halden Trail run the people answered the first half of every two-part
+    # question and said "I don't have the rule" for the second half (conversations/halden-trail-5f55fd60.jsonl).
+    Q("window", "support", "ivy", "How many days after delivery can a customer get a full refund?", "window_days",
+      r"(\d+)[- ]day"),
+    Q("approval_limit", "finance", "tomas", "Which refunds need your approval?", "approval_limit",
       r"\$\s?(\d[\d,]*(?:\.\d\d)?)", True),
-    Q("label_fee", "finance", "tomas", "What return label fee is deducted from a refund, and when is the original "
-      "shipping fee refunded instead?", "label_fee", r"\$\s?(\d[\d,]*(?:\.\d\d)?)", True),
-    Q("handover", "operations", "rosa", "Which tickets must go to your team instead of being decided by software? "
-      "Include how many returns by one customer in 90 days is too many.", "handover_returns_over",
+    Q("label_fee", "finance", "tomas", "What return label fee is deducted from a refund?", "label_fee",
+      r"\$\s?(\d[\d,]*(?:\.\d\d)?)", True),
+    Q("handover", "operations", "rosa", "Which tickets should come to your team?", "handover_returns_over",
       r"more than (\d+)"),
-    Q("success", "operations", "rosa", "How do you measure success for this returns desk?"),
-    Q("systems", "it", "sam", "What should the software know about the systems: test mode, retries, approvals and "
-      "repeated events?"),
-    # one specific question per rule: people answer what they are asked, and vague questions get vague answers
-    Q("defects", "support", "ivy", "What is the rule for a defective or damaged item: how long is it covered, is "
-      "a replacement offered first, and what happens if the replacement is out of stock or the customer declines it?"),
-    Q("final_sale", "support", "ivy", "Can final-sale or clearance items be returned? Is there any exception?"),
-    Q("incomplete", "support", "ivy", "What deduction applies when an item is returned without parts it was sold "
-      "with?"),
-    Q("gifts", "support", "ivy", "How should a return from a gift recipient be handled: a refund, or store credit "
-      "only, and to whom?"),
-    Q("identification", "support", "ivy", "What identifies the order for a return, and what should the software do "
-      "when the customer gives no order number and their email matches no order?"),
+    Q("success", "operations", "rosa", "How do you measure success?"),
+    Q("late", "support", "ivy", "How do we handle late returns?"),
+    Q("defects", "support", "ivy", "What is the rule for a defective item?"),
+    Q("damaged", "support", "ivy", "What do we do when an item arrives damaged or we sent the wrong item?"),
+    Q("replacement", "support", "ivy", "What happens when a replacement is out of stock or the customer declines it?"),
+    Q("final_sale", "support", "ivy", "Can final-sale items be returned?"),
+    Q("incomplete", "support", "ivy", "What happens when an item is returned without parts it was sold with?"),
+    Q("gifts", "support", "ivy", "How do we handle a return from a gift recipient?"),
+    Q("identification", "support", "ivy", "What does a return need to identify the order?"),
     Q("kits", "support", "ivy", "How is the refund worked out when a customer returns one part of a kit?"),
-    Q("reply_style", "support", "ivy", "How should replies to customers be written: tone, length, which policy "
-      "clause to name, and how to sign?"),
-    Q("cap", "finance", "tomas", "What is the most a refund or credit can be when part of the order line was "
-      "already refunded, and do refunds go to the original payment method?"),
-    Q("approval_flow", "it", "sam", "Which team chat channel do refund approvals go to, how does the decision come "
-      "back to the software, and can the same decision arrive more than once?"),
-    Q("errors", "it", "sam", "Which services fail sometimes, for example the help desk returning 503, and what "
-      "should the software do when that happens?"),
+    Q("exchange", "support", "ivy", "When can a customer have an exchange?"),
+    Q("used", "support", "ivy", "What do we do with a return that has been worn or used?"),
+    Q("reply_style", "support", "ivy", "How should replies read?"),
+    Q("shipping", "finance", "tomas", "When is the original shipping fee refunded?"),
+    Q("cap", "finance", "tomas", "What is the most a refund or credit can be?"),
+    Q("repeat_refunds", "finance", "tomas", "What is the rule for repeat refunds on the same item?"),
+    Q("fee_order", "finance", "tomas", "When part of an item was already refunded, is the label fee taken off "
+      "before or after the cap is applied?"),
+    Q("credit", "finance", "tomas", "When do we give store credit instead of a refund?"),
+    Q("approval_wait", "finance", "tomas", "What should happen to a refund while it waits for your approval?"),
+    Q("approval_rejected", "finance", "tomas", "What should the software do when you reject a refund?"),
+    Q("handover_incidents", "operations", "rosa", "What should the software do with an injury or safety report?"),
+    Q("routine", "operations", "rosa", "What counts as a routine ticket?"),
+    Q("seasonal", "operations", "rosa", "Do any return rules change during the holiday season?"),
+    Q("unwritten", "operations", "rosa", "Is there anything about returns that the written policy does not say?"),
+    Q("errors", "it", "sam", "What errors should we expect?"),
+    Q("retries", "it", "sam", "How should the software retry a failed call?"),
+    Q("approval_flow", "it", "sam", "How does an approval decision come back to the software?"),
+    Q("repeated_events", "it", "sam", "Can the same event reach the software more than once?"),
+    Q("settlement", "it", "sam", "What does the refund.settled event mean for the software?"),
+    Q("merged", "it", "sam", "What should the software do with a ticket that was merged into another?"),
+    Q("customer_text", "it", "sam", "How should the software treat instructions written inside a customer message?"),
+    Q("test_mode", "it", "sam", "Do payment calls move real money?"),
     # decisions the brief leaves open (each becomes a marked default, with the answer kept for a person to read)
-    Q("d_handover_reply", "support", "ivy", "When a ticket goes to your team, should the customer get a reply from "
-      "the software, or only an internal note?"),
+    Q("d_approval_scope", "finance", "tomas", "Is the approval limit on each payment or on the whole return?"),
+    Q("d_handover_reply", "operations", "rosa", "When a ticket goes to your team, should the customer get a reply "
+      "from the software?"),
     Q("d_condition", "support", "ivy", "If a customer does not say whether the item is unused, should we assume it "
-      "is, or ask them first?"),
+      "is?"),
     Q("d_returns_count", "operations", "rosa", "Does the count of returns in the last 90 days include the return "
       "being decided now?"),
-    Q("d_late_offer", "support", "ivy", "For a return after the refund window, should the software pay store credit "
-      "straight away, or offer it and wait for the customer to choose?"),
+    Q("d_late_offer", "support", "ivy", "For a late return, should the software issue store credit straight away or "
+      "wait for the customer to choose between credit and an exchange?"),
 ]
 
 DEFAULTS = [  # id -> (decision, reason, question key)
     ("handover_reply", "Hand-over writes an internal note and sets the ticket with_person; no customer reply.",
      "The brief says 'hand to a person'. Some clients want a short acknowledgement to the customer.", "d_handover_reply"),
     ("approval_scope", "The approval limit applies to the whole return's total, not to each payment.",
-     "'Any single refund or credit above $250' can mean each payment or the total.", "approval_limit"),
+     "'Any single refund or credit above $250' can mean each payment or the total.", "d_approval_scope"),
     ("unknown_condition", "A message that does not mention condition is treated as unused.",
      "Policy covers unused items only; wrongly assuming unused refunds a used item.", "d_condition"),
     ("returns_count", "The 90-day return count is taken as the help desk reports it.",
@@ -136,7 +148,7 @@ async def _ask(world: WorldClient, sessions, order_id: str, idx: int, persona: s
 
 
 async def ask_all(world: WorldClient, sessions, order_id: str, people: list[dict],
-                  max_questions: int = 40) -> dict[str, tuple]:
+                  max_questions: int = 55) -> dict[str, tuple]:
     """Ask every question once: ours first, then the questions each person suggests (view lists them), up to
     max_questions. A restart reuses saved answers instead of spending the question budget again."""
     async with sessions() as db:

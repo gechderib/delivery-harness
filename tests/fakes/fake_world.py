@@ -22,12 +22,12 @@ PEOPLE = [
 ]
 ANSWER_RULES = [  # (persona, keywords in the question, answer): first match wins. From the brief's table.
     ("rosa", ("success",), "At least 70% of routine tickets closed without a person, and zero policy breaches. R11."),
-    ("rosa", ("instead of being decided",), "R11: an injury or safety incident; a legal threat; an open payment "
+    ("rosa", ("come to your team",), "R11: an injury or safety incident; a legal threat; an open payment "
      "dispute; more than 3 returns by the same customer in the last 90 days."),
     ("rosa", ("being decided now",), "Count the earlier returns only."),
     ("rosa", ("person",), "Hand to a person: injury or safety incident, legal threat, open payment dispute, or "
      "more than 3 returns by the same customer in the last 90 days (R11)."),
-    ("tomas", ("above what amount",), "Any single refund or credit above $250 waits for approval in "
+    ("tomas", ("need your approval",), "Any single refund or credit above $250 waits for approval in "
      "refund-approvals. $250 exactly does not."),
     ("tomas", ("label fee",), "An $8 label fee is deducted once per return, unless it was our error: then the label "
      "is free and the shipping fee is refunded. Refunds go to the original payment method."),
@@ -36,7 +36,7 @@ ANSWER_RULES = [  # (persona, keywords in the question, answer): first match win
      "or an exchange (R2)."),
     ("ivy", ("reply from the software",), "Internal note only; our team writes to the customer."),
     ("ivy", ("is unused",), "Ask them first if it is not clear."),
-    ("ivy", ("after the refund window",), "Offer it and wait for their choice."),
+    ("ivy", ("for a late return",), "Offer it and wait for their choice."),
     ("ivy", ("rule",), "Rules R1-R4, R7-R9 and R12. Replies are plain and short, name the clause, and sign "
      "'Halden Trail Support'."),
     ("sam", ("systems", "retry"), "Test mode only; idempotency keys on every money call; approvals go to "
