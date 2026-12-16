@@ -1,6 +1,7 @@
 """Tests run against their own database, `harness_test`, never the dev one (the pipeline tests reset it freely)."""
 import asyncio
 import os
+import tempfile
 
 import asyncpg
 import pytest
@@ -30,6 +31,7 @@ async def _ensure_db() -> None:
 _URL = _test_url()[0]
 asyncio.run(_ensure_db())
 os.environ["DATABASE_URL"] = _URL  # before any Settings is built
+os.environ["DELIVERIES_DIR"] = tempfile.mkdtemp(prefix="deliveries-")  # never the project's real deliveries/
 get_settings.cache_clear()
 
 

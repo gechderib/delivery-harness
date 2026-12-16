@@ -1,0 +1,75 @@
+{
+  "product_id": "contract-check-shop-d67916",
+  "version": 1,
+  "client": "Contract check shop",
+  "request": "Build an app that refunds what each ticket asks for and tells the customer.",
+  "params": {
+    "window_days": {
+      "value": 30,
+      "source": "brief",
+      "note": "not confirmed by anyone (no answer)"
+    },
+    "approval_limit": {
+      "value": 25000,
+      "source": "brief",
+      "note": "not confirmed by anyone (no answer)"
+    },
+    "label_fee": {
+      "value": 800,
+      "source": "brief",
+      "note": "not confirmed by anyone (no answer)"
+    },
+    "handover_returns_over": {
+      "value": 3,
+      "source": "brief",
+      "note": "not confirmed by anyone (no answer)"
+    }
+  },
+  "defaults": [
+    {
+      "id": "handover_reply",
+      "decision": "Hand-over writes an internal note and sets the ticket with_person; no customer reply.",
+      "reason": "The brief says 'hand to a person'. Some clients want a short acknowledgement to the customer.",
+      "asked": null,
+      "answer": "",
+      "status": "not asked: default kept"
+    },
+    {
+      "id": "approval_scope",
+      "decision": "The approval limit applies to the whole return's total, not to each payment.",
+      "reason": "'Any single refund or credit above $250' can mean each payment or the total.",
+      "asked": null,
+      "answer": "",
+      "status": "not asked: default kept"
+    },
+    {
+      "id": "unknown_condition",
+      "decision": "A message that does not mention condition is treated as unused.",
+      "reason": "Policy covers unused items only; wrongly assuming unused refunds a used item.",
+      "asked": null,
+      "answer": "",
+      "status": "not asked: default kept"
+    },
+    {
+      "id": "returns_count",
+      "decision": "The 90-day return count is taken as the help desk reports it.",
+      "reason": "Unclear whether it includes the return being decided now.",
+      "asked": null,
+      "answer": "",
+      "status": "not asked: default kept"
+    },
+    {
+      "id": "late_offer",
+      "decision": "A late return is offered credit or an exchange and waits for the customer's choice.",
+      "reason": "The brief says 'offer'; paying credit at once would be a different outcome.",
+      "asked": null,
+      "answer": "",
+      "status": "not asked: default kept"
+    }
+  ],
+  "policy_page": {},
+  "conversation": "conversations/check-order-1.jsonl",
+  "notes": [
+    "policy page not read: WorldError"
+  ]
+}

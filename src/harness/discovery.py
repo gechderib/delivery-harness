@@ -123,7 +123,8 @@ async def _ask(world: WorldClient, sessions, order_id: str, idx: int, persona: s
     """One question, saved at once. A refusal (budget, unknown person) is recorded as unanswered and never stops
     the build: the brief already holds the policy."""
     try:
-        ans = (await world.ask_person(persona, text)).get("answer", "")
+        r = await world.ask_person(persona, text)
+        ans = str(r.get("reply") or r.get("answer") or r.get("text") or "")
     except Exception as e:
         log.warning("ask_person %s/%s failed: %s", persona, key, e)
         return False
@@ -176,7 +177,7 @@ async def discover(world: WorldClient, sessions, order: dict, product_id: str) -
     except Exception as e:  # without the list of people we still ask the ones the brief names
         log.warning("view failed: %s", e)
         view = {}
-    people = [p for p in (view.get("people") or []) if isinstance(p, dict) and p.get("id")]
+    people = [p for p in (view.get("personas") or view.get("people") or []) if isinstance(p, dict) and p.get("id")]
     qa = await ask_all(world, sessions, order["order_id"], people)
     conv = write_conversation(order["order_id"], qa)
 

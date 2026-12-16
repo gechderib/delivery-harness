@@ -38,13 +38,14 @@ def test_idem_key_is_deterministic_and_distinct():
 # ---- discovery -------------------------------------------------------------------------------------------------
 async def test_view_lists_people_and_phase():
     v = await (await started(FakeWorld())).view()
-    assert {p["id"] for p in v["people"]} == {"rosa", "tomas", "ivy", "sam"} and v["phase"] == "order"
+    assert {p["id"] for p in v["personas"]} == {"rosa", "tomas", "ivy", "sam"}
+    assert v["run"]["phase"]["id"] == "order"
 
 
 async def test_ask_person_answers_and_enforces_limits():
     fake = FakeWorld()
     c = await started(fake)
-    assert "70%" in (await c.ask_person("rosa", "How do you measure success?"))["answer"]
+    assert "70%" in (await c.ask_person("rosa", "How do you measure success?"))["reply"]
     with pytest.raises(WorldError) as e:
         await c.ask_person("nobody", "hello")
     assert e.value.code == "persona_unknown"

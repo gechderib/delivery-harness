@@ -101,6 +101,10 @@ async def run_new_product(rt, order_id: str) -> None:
         log.warning("mark_build_complete refused the full release (%s); sending the minimum", e)
         await factory.mark_build_complete(order_id, {"product_id": pid, "version": VERSION})
     await rt.set_state(order_id, "live", "live", release={"version": VERSION, "mold": str(mold_path)})
+    try:  # open the live connection now, so the first delivery does not pay for it
+        await rt.live[pid].world.start()
+    except Exception as e:
+        log.warning("could not open the live connection early: %s", e)
 
 
 async def run_change(rt, order_id: str) -> None:

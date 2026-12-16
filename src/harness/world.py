@@ -51,6 +51,39 @@ class WorldError(McpError):
         return not any(n in (self.code or str(self)).lower() for n in FINAL)
 
 
+_FINE = ("", "ok", "success", "accepted", "replayed", "duplicate", "pending", "queued", "created", "sent")
+
+
+def unwrap(tool: str, out):
+    """The world wraps every answer (seen on a real run):
+        factory tools   {"ok": true, "data": {...}, "error": null, "grade": null}
+        service tools   {"ok": true, "data": {"status": "ok", "replayed": false, "response": {...}, "tool": "..."}}
+    Callers get the inner object. A wrapped failure becomes a WorldError with the world's code."""
+    if not (isinstance(out, dict) and "ok" in out and ("data" in out or "error" in out)):
+        return out
+    if out.get("ok") is False or out.get("error"):
+        raise _wrapped_error(tool, out.get("error"), out)
+    data = out.get("data")
+    if isinstance(data, dict) and "response" in data and ("tool" in data or "status" in data):
+        status = str(data.get("status") or "").lower()
+        resp = data.get("response")
+        if status not in _FINE:
+            raise _wrapped_error(tool, data.get("error") or resp or status, data, status)
+        return resp if isinstance(resp, dict) else {"value": resp}
+    return data if isinstance(data, dict) else {"value": data}
+
+
+def _wrapped_error(tool: str, err, payload, status: str = "") -> "WorldError":
+    code, msg = None, ""
+    if isinstance(err, dict):
+        code = err.get("code") or err.get("error") or err.get("reason")
+        msg = err.get("message") or err.get("detail") or ""
+    elif err:
+        msg = str(err)
+    code = str(code or status or (msg if msg and " " not in msg else "") or "world_error")
+    return WorldError(f"{tool}: {msg or code}", code=code, payload=payload)
+
+
 def idem_key(*parts) -> str:
     """Deterministic key: the same decision always gets the same key, so a retry or a repeated event cannot
     move money twice. Example: idem_key('refund', ticket_id, line_id)."""
@@ -90,10 +123,10 @@ class WorldClient(McpClient):
             start = time.time()
             try:
                 await self.start()  # lazy: the live (app) token only works once the shift is open
-                out = await super().call(tool, args)
+                raw = await super().call(tool, args)
                 self.calls += 1
-                self._record(tool, args, {"ok": True, "result": out}, (time.time() - start) * 1000)
-                return out
+                self._record(tool, args, {"ok": True, "result": raw}, (time.time() - start) * 1000)  # raw, as sent
+                return unwrap(tool, raw)
             except (WorldError, httpx.HTTPError) as e:
                 err = e if isinstance(e, WorldError) else WorldError(f"{tool}: {e}", code="network")
                 self._record(tool, args, {"ok": False, "code": err.code, "error": str(err)},

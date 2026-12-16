@@ -105,12 +105,13 @@ class RelayWorker:
                 backoff = 1.0
                 await asyncio.sleep(0)  # always yield, so handlers run even if a poll answers instantly
             except (httpx.HTTPError, RelayError) as e:
-                log.warning("relay poll failed: %s (retry in %.0fs)", e, backoff)
+                log.warning("relay poll failed: %s %s (retry in %.0fs)", type(e).__name__, e, backoff)
                 await asyncio.sleep(backoff)
                 backoff = min(backoff * 2, 15)
 
-    async def run_forever(self, stop: asyncio.Event | None = None, pollers: int = 4) -> None:
-        """Several polls at once (the guide allows 4) so one slow item never delays the next."""
+    async def run_forever(self, stop: asyncio.Event | None = None, pollers: int = 2) -> None:
+        """Two polls at once, so one slow item never delays the next. The guide allows 4, but every poll holds a
+        connection open for up to 20 s, and acks and replies need room beside them."""
         await self.client.start()
         await asyncio.gather(*(self._poller(stop) for _ in range(pollers)))
         await self.drain()

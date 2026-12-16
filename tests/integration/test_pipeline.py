@@ -69,7 +69,7 @@ async def test_a_restart_never_re_asks_questions(env):
     await env.rt.idle()
     asked = env.fake.questions
     w = WorldClient(env.fake.url, FACTORY, transport=env.fake.transport())
-    await ask_all(w, env.sessions, f"o{env.uid}", (await w.view())["people"])
+    await ask_all(w, env.sessions, f"o{env.uid}", (await w.view())["personas"])
     assert env.fake.questions == asked
 
 

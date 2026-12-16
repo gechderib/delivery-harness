@@ -152,7 +152,11 @@ class FakeWorld:
             out = tools[name](svc, args)
             if svc is self.live:
                 self.timeline += [("money",) + mv for mv in svc["money"][before:]]
-            return self._ok(m, out)
+            # the envelopes of the real world (seen in records/world_log on the first contract-check run)
+            if name in ("view", "ask_person", "practice_reset", "mark_build_complete", "report_change_live"):
+                return self._ok(m, {"ok": True, "data": out, "error": None, "grade": None})
+            return self._ok(m, {"ok": True, "data": {"status": "ok", "replayed": False, "response": out,
+                                                     "tool": name}, "error": None, "grade": None})
         except _Refusal as e:
             return self._err(m, e.code, e.message)
 
@@ -188,8 +192,8 @@ class FakeWorld:
                 "mark_build_complete": self.t_build, "report_change_live": self.t_change_live}
 
     def t_view(self, svc, a):
-        return {"brief": "Halden Trail returns desk (practice).", "people": PEOPLE,
-                "virtual_now": self.virtual_now, "phase": self.phase}
+        return {"scenario": {"id": "halden-trail", "instruction_md": "Halden Trail returns desk (practice)."},
+                "personas": PEOPLE, "run": {"clock_origin": self.virtual_now, "phase": {"id": self.phase}}}
 
     def t_ask(self, svc, a):
         if len(a.get("question", "")) > 500:
@@ -204,9 +208,9 @@ class FakeWorld:
             if who == a["persona_id"] and any(k in q for k in kws):
                 for needle, replacement in self.answer_overrides.items():  # tests can change what a person says
                     if needle in q:
-                        return {"answer": replacement}
-                return {"answer": ans}
-        return {"answer": "Could you be more specific about the topic?"}
+                        return {"persona_id": who, "reply": "At 09:00: " + replacement}
+                return {"persona_id": who, "reply": "At 09:00: " + ans}
+        return {"persona_id": a["persona_id"], "reply": "At 09:00: Could you be more specific about the topic?"}
 
     def t_reset(self, svc, a):
         self.practice = make_services()
@@ -234,8 +238,9 @@ class FakeWorld:
         if not tk:
             raise _Refusal("not_found", a["ticket_id"])
         return {"ticket_id": tk["ticket_id"],
-                "ticket": {k: tk[k] for k in ("customer", "order_id", "channel", "status", "created_on")},
-                "text": tk["text"], "replies": tk["replies"], "merged_into": tk["merged_into"]}
+                "ticket": {"id": tk["ticket_id"], "kind": "message", "text": tk["text"],
+                           **{k: tk[k] for k in ("customer", "order_id", "channel", "status")}},
+                "text": tk["text"], "replies": len(tk["replies"]), "merged_into": tk["merged_into"] or ""}
 
     def t_returns(self, svc, a):
         r = svc["returns"].get(a["customer"], [])

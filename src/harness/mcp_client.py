@@ -48,6 +48,13 @@ class McpClient:
 
     def __init__(self, url: str, token: str, transport: httpx.AsyncBaseTransport | None = None, timeout: float = 45):
         self.url = url
+        # Measured on a real run: a call that had to open a NEW connection took about 5 s, one on an open
+        # connection 0.3 s. So connections are kept open for minutes (httpx closes idle ones after 5 s by default)
+        # and opened over IPv4 only, which skips the IPv6 name lookup that stalls on some networks.
+        if transport is None:
+            transport = httpx.AsyncHTTPTransport(
+                local_address="0.0.0.0", retries=1,
+                limits=httpx.Limits(max_connections=40, max_keepalive_connections=20, keepalive_expiry=300))
         self._http = httpx.AsyncClient(transport=transport, timeout=timeout,
                                        headers={"Authorization": f"Bearer {token}",
                                                 "Accept": "application/json, text/event-stream"})
