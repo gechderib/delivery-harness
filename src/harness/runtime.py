@@ -137,15 +137,20 @@ class Runtime:
             for p in products:
                 latest = (await db.execute(select(Order).where(Order.product_id == p.product_id)
                                            .order_by(Order.created_at.desc()))).scalars().first()
-                entry = p.history[-1]
-                if not is_real_world_url(latest.world["mcp_url"]) or _expired(latest.world):
-                    continue  # a finished run: its tokens are dead, there is nothing to serve or resume
-                order = {"product_id": p.product_id, "order_id": p.order_id, "run_id": p.run_id}
-                self.live[p.product_id] = await self.build(order, policy_from_dict(entry["policy"]),
-                                                           p.live_version, dict(latest.world), "restored")
+                # A product of an earlier run has no order any more (its order id was reused by a later run),
+                # or its tokens are dead: there is nothing to serve or resume. Startup must never fail on it.
+                if latest is None or latest.run_id != p.run_id or not p.history \
+                        or not is_real_world_url(latest.world.get("mcp_url", "")) or _expired(latest.world):
+                    continue
+                try:
+                    order = {"product_id": p.product_id, "order_id": p.order_id, "run_id": p.run_id}
+                    self.live[p.product_id] = await self.build(order, policy_from_dict(p.history[-1]["policy"]),
+                                                               p.live_version, dict(latest.world), "restored")
+                except Exception:
+                    log.exception("could not restore product %s; skipped", p.product_id)
             open_orders = (await db.execute(select(Order).where(Order.state.in_(OPEN_STATES)))).scalars().all()
             todo = [(o.order_id, o.kind) for o in open_orders
-                    if is_real_world_url(o.world["mcp_url"]) and not _expired(o.world)]
+                    if is_real_world_url(o.world.get("mcp_url", "")) and not _expired(o.world)]
         for oid, kind in todo:
             self.start_order(oid, kind)
         for pid, lv in self.live.items():

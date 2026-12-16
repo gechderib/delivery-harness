@@ -192,3 +192,17 @@ async def test_the_same_order_id_in_a_new_run_is_a_new_order_with_its_own_produc
     assert (await env.door.submit_order(again))["product_id"] == second    # a repeat inside the run is still one order
     await env.rt.idle()
     assert env.fake.live["money"] == [("refund", "O1", "L1", 17200)]
+
+
+async def test_a_restart_after_a_second_run_starts_cleanly_and_serves_only_that_run(env):
+    """Seen for real: the first run's product lost its order when the order id was reused, and startup crashed."""
+    first = await go_live(env)
+    env.fake.__init__()
+    second = (await env.door.submit_order({**order_args(env), "run_id": "run-2"}))["product_id"]
+    await env.rt.idle()
+    rt2, door2 = env.make_runtime()
+    await rt2.load()                                           # must not raise
+    assert second in rt2.live and first not in rt2.live
+    r = await door2.deliver({"product_id": second, "request_id": "after-restart", "kind": "ticket.created",
+                             "virtual_now": DEC14, "payload": {"ticket_id": "T1", "order_id": "O1"}})
+    assert r["status"] == "handled" and env.fake.live["money"] == [("refund", "O1", "L1", 17200)]
