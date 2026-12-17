@@ -1,0 +1,169 @@
+{
+  "planted": 12,
+  "caught": 12,
+  "bugs": [
+    {
+      "line": 519,
+      "kind": "arithmetic",
+      "was": "item_amount = item_amount - deduction",
+      "now": "item_amount = item_amount + deduction",
+      "caught": true,
+      "by": [
+        "C1-3",
+        "C1-4",
+        "C1-5",
+        "C3-1",
+        "C3-3"
+      ]
+    },
+    {
+      "line": 449,
+      "kind": "logic",
+      "was": "if not ex_sku:",
+      "now": "if ex_sku:",
+      "caught": true,
+      "by": [
+        "C1-3",
+        "C1-4",
+        "C1-5"
+      ]
+    },
+    {
+      "line": 570,
+      "kind": "comparison",
+      "was": "if payout_type == \"refund\":",
+      "now": "if payout_type != \"refund\":",
+      "caught": true,
+      "by": [
+        "C1-1",
+        "C1-2",
+        "C1-3",
+        "C1-4",
+        "C1-5",
+        "C2-4"
+      ]
+    },
+    {
+      "line": 527,
+      "kind": "logic",
+      "was": "if ship_line is not None:",
+      "now": "if ship_line is None:",
+      "caught": true,
+      "by": [
+        "C1-3",
+        "C1-4",
+        "C1-5",
+        "C2-5",
+        "C2-6",
+        "C3-3"
+      ]
+    },
+    {
+      "line": 138,
+      "kind": "arithmetic",
+      "was": "if (ln.get(\"remaining\") if ln.get(\"remaining\") is not None else (ln.get(\"paid\", 0) - ln.get(\"refunded\", 0) - ln.get(\"cre",
+      "now": "if (ln.get(\"remaining\") if ln.get(\"remaining\") is not None else (ln.get(\"paid\", 0) - ln.get(\"refunded\", 0) + ln.get(\"cre",
+      "caught": true,
+      "by": [
+        "C1-3",
+        "C1-4",
+        "C1-5"
+      ]
+    },
+    {
+      "line": 260,
+      "kind": "logic",
+      "was": "if text and text not in query_candidates:",
+      "now": "if text and text in query_candidates:",
+      "caught": true,
+      "by": [
+        "C1-3",
+        "C1-4",
+        "C1-5"
+      ]
+    },
+    {
+      "line": 353,
+      "kind": "comparison",
+      "was": "if lid == \"SHIP\" or lsku == \"SHIP\" or \"SHIPPING\" in lname:",
+      "now": "if lid == \"SHIP\" or lsku != \"SHIP\" or \"SHIPPING\" in lname:",
+      "caught": true,
+      "by": [
+        "C1-1",
+        "C1-2",
+        "C1-3",
+        "C1-4",
+        "C1-5",
+        "C1-7"
+      ]
+    },
+    {
+      "line": 48,
+      "kind": "logic",
+      "was": "if obj.get(key) is not None and obj.get(key) != \"\":",
+      "now": "if obj.get(key) is None and obj.get(key) != \"\":",
+      "caught": true,
+      "by": [
+        "C1-3",
+        "C1-4",
+        "C1-5"
+      ]
+    },
+    {
+      "line": 571,
+      "kind": "comparison",
+      "was": "if item_amount > 0:",
+      "now": "if item_amount >= 0:",
+      "caught": true,
+      "by": [
+        "C1-3",
+        "C1-4",
+        "C1-5",
+        "C2-8",
+        "C2-9"
+      ]
+    },
+    {
+      "line": 437,
+      "kind": "comparison",
+      "was": "elif facts.get(\"preference\") == \"credit\":",
+      "now": "elif facts.get(\"preference\") != \"credit\":",
+      "caught": true,
+      "by": [
+        "C1-1",
+        "C1-2",
+        "C1-3",
+        "C1-4",
+        "C1-5",
+        "C2-4"
+      ]
+    },
+    {
+      "line": 171,
+      "kind": "comparison",
+      "was": "if kind == \"approval.decided\":",
+      "now": "if kind != \"approval.decided\":",
+      "caught": true,
+      "by": [
+        "C1-1",
+        "C1-2",
+        "C1-3",
+        "C1-4",
+        "C1-5",
+        "C1-7"
+      ]
+    },
+    {
+      "line": 244,
+      "kind": "logic",
+      "was": "if cand and isinstance(cand, dict) and cand.get(\"lines\"):",
+      "now": "if cand or isinstance(cand, dict) and cand.get(\"lines\"):",
+      "caught": true,
+      "by": [
+        "C1-3",
+        "C1-4",
+        "C1-5"
+      ]
+    }
+  ]
+}

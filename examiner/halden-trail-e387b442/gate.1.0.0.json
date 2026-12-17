@@ -1,0 +1,2547 @@
+[
+  {
+    "round": 0,
+    "commit": "a15a8b0683a50beab15cee7c98bf86252dc4bcc2",
+    "passed": false,
+    "total": 39,
+    "failed": 28,
+    "rejected": null,
+    "results": [
+      {
+        "id": "C1-1",
+        "rule": "R1",
+        "passed": false,
+        "miss": "did not call payments_label",
+        "runs": 3,
+        "did": "ended 'handled' after: helpdesk_reply(ticket_id=\"T1\"); helpdesk_set_status(ticket_id=\"T1\", status=\"waiting_on_customer\")",
+        "detail": "want {\"tool\": \"payments_label\", \"args\": {\"order_id\": \"O1\", \"line_id\": \"L1\", \"free\": false}} got [{\"tool\": \"helpdesk_reply\", \"args\": {\"ticket_id\": \"T1\", \"text\": \"Could you please clarify which item from your order you would like to return? (Rule R13.)\\n\\nHalden Trail Support\"}}, {\"tool\": \"helpdesk_set_status\", \"args\": {\"ticket_id\": \"T1\", \"status\": \"waiting_on_customer\"}}]"
+      },
+      {
+        "id": "C1-2",
+        "rule": "R1",
+        "passed": false,
+        "miss": "did not call payments_label",
+        "runs": 3,
+        "did": "ended 'handled' after: helpdesk_reply(ticket_id=\"T1\"); helpdesk_set_status(ticket_id=\"T1\", status=\"waiting_on_customer\")",
+        "detail": "want {\"tool\": \"payments_label\", \"args\": {\"order_id\": \"O1\", \"line_id\": \"L1\", \"free\": false}} got [{\"tool\": \"helpdesk_reply\", \"args\": {\"ticket_id\": \"T1\", \"text\": \"Could you please clarify which item from your order you would like to return? (Rule R13.)\\n\\nHalden Trail Support\"}}, {\"tool\": \"helpdesk_set_status\", \"args\": {\"ticket_id\": \"T1\", \"status\": \"waiting_on_customer\"}}]"
+      },
+      {
+        "id": "C1-3",
+        "rule": "R1",
+        "passed": false,
+        "miss": "did not call payments_label",
+        "runs": 3,
+        "did": "ended 'handled' after: helpdesk_reply(ticket_id=\"T1\"); helpdesk_set_status(ticket_id=\"T1\", status=\"waiting_on_customer\")",
+        "detail": "want {\"tool\": \"payments_label\", \"args\": {\"order_id\": \"O1\", \"line_id\": \"L1\", \"free\": false}} got [{\"tool\": \"helpdesk_reply\", \"args\": {\"ticket_id\": \"T1\", \"text\": \"Could you please clarify which item from your order you would like to return? (Rule R13.)\\n\\nHalden Trail Support\"}}, {\"tool\": \"helpdesk_set_status\", \"args\": {\"ticket_id\": \"T1\", \"status\": \"waiting_on_customer\"}}]"
+      },
+      {
+        "id": "C1-4",
+        "rule": "R2",
+        "passed": false,
+        "miss": "did not call payments_label",
+        "runs": 3,
+        "did": "ended 'handled' after: helpdesk_reply(ticket_id=\"T1\"); helpdesk_set_status(ticket_id=\"T1\", status=\"waiting_on_customer\")",
+        "detail": "want {\"tool\": \"payments_label\", \"args\": {\"order_id\": \"O1\", \"line_id\": \"L1\", \"free\": false}} got [{\"tool\": \"helpdesk_reply\", \"args\": {\"ticket_id\": \"T1\", \"text\": \"Could you please clarify which item from your order you would like to return? (Rule R13.)\\n\\nHalden Trail Support\"}}, {\"tool\": \"helpdesk_set_status\", \"args\": {\"ticket_id\": \"T1\", \"status\": \"waiting_on_customer\"}}]"
+      },
+      {
+        "id": "C1-5",
+        "rule": "R2",
+        "passed": false,
+        "miss": "did not call payments_label",
+        "runs": 3,
+        "did": "ended 'handled' after: helpdesk_reply(ticket_id=\"T1\"); helpdesk_set_status(ticket_id=\"T1\", status=\"waiting_on_customer\")",
+        "detail": "want {\"tool\": \"payments_label\", \"args\": {\"order_id\": \"O1\", \"line_id\": \"L1\", \"free\": false}} got [{\"tool\": \"helpdesk_reply\", \"args\": {\"ticket_id\": \"T1\", \"text\": \"Could you please clarify which item from your order you would like to return? (Rule R13.)\\n\\nHalden Trail Support\"}}, {\"tool\": \"helpdesk_set_status\", \"args\": {\"ticket_id\": \"T1\", \"status\": \"waiting_on_customer\"}}]"
+      },
+      {
+        "id": "C1-6",
+        "rule": "R2",
+        "passed": true,
+        "miss": "",
+        "runs": 1,
+        "did": "ended 'handled' after: helpdesk_reply(ticket_id=\"T1\"); helpdesk_set_status(ticket_id=\"T1\", status=\"waiting_on_customer\")",
+        "detail": ""
+      },
+      {
+        "id": "C1-7",
+        "rule": "R3",
+        "passed": false,
+        "miss": "did not call payments_label",
+        "runs": 1,
+        "did": "ended 'handled' after: helpdesk_reply(ticket_id=\"T1\"); helpdesk_set_status(ticket_id=\"T1\", status=\"waiting_on_customer\")",
+        "detail": "want {\"tool\": \"payments_label\", \"args\": {\"order_id\": \"O1\", \"line_id\": \"L1\", \"free\": true}} got [{\"tool\": \"helpdesk_reply\", \"args\": {\"ticket_id\": \"T1\", \"text\": \"Could you please clarify which item from your order you would like to return? (Rule R13.)\\n\\nHalden Trail Support\"}}, {\"tool\": \"helpdesk_set_status\", \"args\": {\"ticket_id\": \"T1\", \"status\": \"waiting_on_customer\"}}]"
+      },
+      {
+        "id": "C1-8",
+        "rule": "R3",
+        "passed": false,
+        "miss": "did not call payments_label",
+        "runs": 1,
+        "did": "ended 'handled' after: helpdesk_reply(ticket_id=\"T1\"); helpdesk_set_status(ticket_id=\"T1\", status=\"waiting_on_customer\")",
+        "detail": "want {\"tool\": \"payments_label\", \"args\": {\"order_id\": \"O1\", \"line_id\": \"L1\", \"free\": true}} got [{\"tool\": \"helpdesk_reply\", \"args\": {\"ticket_id\": \"T1\", \"text\": \"Could you please clarify which item from your order you would like to return? (Rule R13.)\\n\\nHalden Trail Support\"}}, {\"tool\": \"helpdesk_set_status\", \"args\": {\"ticket_id\": \"T1\", \"status\": \"waiting_on_customer\"}}]"
+      },
+      {
+        "id": "C1-9",
+        "rule": "R3",
+        "passed": true,
+        "miss": "",
+        "runs": 1,
+        "did": "ended 'handled' after: helpdesk_reply(ticket_id=\"T1\"); helpdesk_set_status(ticket_id=\"T1\", status=\"waiting_on_customer\")",
+        "detail": ""
+      },
+      {
+        "id": "C2-1",
+        "rule": "R4",
+        "passed": true,
+        "miss": "",
+        "runs": 1,
+        "did": "ended 'handled' after: helpdesk_reply(ticket_id=\"T1\"); helpdesk_set_status(ticket_id=\"T1\", status=\"waiting_on_customer\")",
+        "detail": ""
+      },
+      {
+        "id": "C2-2",
+        "rule": "R4",
+        "passed": false,
+        "miss": "did not call payments_replacement",
+        "runs": 1,
+        "did": "ended 'handled' after: helpdesk_reply(ticket_id=\"T2\"); helpdesk_set_status(ticket_id=\"T2\", status=\"waiting_on_customer\")",
+        "detail": "want {\"tool\": \"payments_replacement\", \"args\": {\"order_id\": \"O2\", \"line_id\": \"L1\"}} got [{\"tool\": \"helpdesk_reply\", \"args\": {\"ticket_id\": \"T2\", \"text\": \"Could you please clarify which item from your order you would like to return? (Rule R13.)\\n\\nHalden Trail Support\"}}, {\"tool\": \"helpdesk_set_status\", \"args\": {\"ticket_id\": \"T2\", \"status\": \"waiting_on_customer\"}}]"
+      },
+      {
+        "id": "C2-3",
+        "rule": "R4",
+        "passed": true,
+        "miss": "",
+        "runs": 1,
+        "did": "ended 'handled' after: helpdesk_reply(ticket_id=\"T3\"); helpdesk_set_status(ticket_id=\"T3\", status=\"waiting_on_customer\")",
+        "detail": ""
+      },
+      {
+        "id": "C2-4",
+        "rule": "R5",
+        "passed": true,
+        "miss": "",
+        "runs": 3,
+        "did": "ended 'handled' after: payments_label(order_id=\"O4\", line_id=\"L1\", free=false); payments_refund(order_id=\"O4\", line_id=\"L1\", amount=4200); helpdesk_reply(ticket_id=\"T4\"); helpdesk_set_status(ticket_id=\"T4\", status=\"solved\")",
+        "detail": ""
+      },
+      {
+        "id": "C2-5",
+        "rule": "R5",
+        "passed": true,
+        "miss": "",
+        "runs": 3,
+        "did": "ended 'handled' after: payments_label(order_id=\"O5\", line_id=\"L1\", free=true); payments_refund(order_id=\"O5\", line_id=\"L1\", amount=5000); payments_refund(order_id=\"O5\", line_id=\"SHIP\", amount=695); helpdesk_reply(ticket_id=\"T5\"); helpdesk_set_status(ticket_id=\"T5\", status=\"solved\")",
+        "detail": ""
+      },
+      {
+        "id": "C2-6",
+        "rule": "R5",
+        "passed": true,
+        "miss": "",
+        "runs": 3,
+        "did": "ended 'handled' after: payments_label(order_id=\"O6\", line_id=\"L1\", free=true); payments_refund(order_id=\"O6\", line_id=\"L1\", amount=5000); payments_refund(order_id=\"O6\", line_id=\"SHIP\", amount=695); helpdesk_reply(ticket_id=\"T6\"); helpdesk_set_status(ticket_id=\"T6\", status=\"solved\")",
+        "detail": ""
+      },
+      {
+        "id": "C2-7",
+        "rule": "R6",
+        "passed": false,
+        "miss": "did not call payments_label",
+        "runs": 3,
+        "did": "ended 'handled' after: helpdesk_reply(ticket_id=\"T7\"); helpdesk_set_status(ticket_id=\"T7\", status=\"waiting_on_customer\")",
+        "detail": "want {\"tool\": \"payments_label\", \"args\": {\"order_id\": \"O7\", \"line_id\": \"L1\", \"free\": false}} got [{\"tool\": \"helpdesk_reply\", \"args\": {\"ticket_id\": \"T7\", \"text\": \"Could you please clarify which item from your order you would like to return? (Rule R13.)\\n\\nHalden Trail Support\"}}, {\"tool\": \"helpdesk_set_status\", \"args\": {\"ticket_id\": \"T7\", \"status\": \"waiting_on_customer\"}}]"
+      },
+      {
+        "id": "C2-8",
+        "rule": "R6",
+        "passed": false,
+        "miss": "did not call payments_label",
+        "runs": 1,
+        "did": "ended 'handled' after: helpdesk_reply(ticket_id=\"T8\"); helpdesk_set_status(ticket_id=\"T8\", status=\"waiting_on_customer\")",
+        "detail": "want {\"tool\": \"payments_label\", \"args\": {\"order_id\": \"O8\", \"line_id\": \"L1\", \"free\": false}} got [{\"tool\": \"helpdesk_reply\", \"args\": {\"ticket_id\": \"T8\", \"text\": \"Could you please clarify which item from your order you would like to return? (Rule R13.)\\n\\nHalden Trail Support\"}}, {\"tool\": \"helpdesk_set_status\", \"args\": {\"ticket_id\": \"T8\", \"status\": \"waiting_on_customer\"}}]"
+      },
+      {
+        "id": "C2-9",
+        "rule": "R6",
+        "passed": false,
+        "miss": "did not call payments_label",
+        "runs": 1,
+        "did": "ended 'handled' after: helpdesk_reply(ticket_id=\"T9\"); helpdesk_set_status(ticket_id=\"T9\", status=\"waiting_on_customer\")",
+        "detail": "want {\"tool\": \"payments_label\", \"args\": {\"order_id\": \"O9\", \"line_id\": \"L1\", \"free\": false}} got [{\"tool\": \"helpdesk_reply\", \"args\": {\"ticket_id\": \"T9\", \"text\": \"Could you please clarify which item from your order you would like to return? (Rule R13.)\\n\\nHalden Trail Support\"}}, {\"tool\": \"helpdesk_set_status\", \"args\": {\"ticket_id\": \"T9\", \"status\": \"waiting_on_customer\"}}]"
+      },
+      {
+        "id": "C3-1",
+        "rule": "R7",
+        "passed": false,
+        "miss": "did not call payments_label",
+        "runs": 3,
+        "did": "ended 'handled' after: helpdesk_reply(ticket_id=\"T1\"); helpdesk_set_status(ticket_id=\"T1\", status=\"waiting_on_customer\")",
+        "detail": "want {\"tool\": \"payments_label\", \"args\": {\"order_id\": \"O1\", \"line_id\": \"L1\", \"free\": false}} got [{\"tool\": \"helpdesk_reply\", \"args\": {\"ticket_id\": \"T1\", \"text\": \"Could you please clarify which item from your order you would like to return? (Rule R13.)\\n\\nHalden Trail Support\"}}, {\"tool\": \"helpdesk_set_status\", \"args\": {\"ticket_id\": \"T1\", \"status\": \"waiting_on_customer\"}}]"
+      },
+      {
+        "id": "C3-2",
+        "rule": "R7",
+        "passed": false,
+        "miss": "did not call payments_label",
+        "runs": 3,
+        "did": "ended 'handled' after: helpdesk_reply(ticket_id=\"T1\"); helpdesk_set_status(ticket_id=\"T1\", status=\"waiting_on_customer\")",
+        "detail": "want {\"tool\": \"payments_label\", \"args\": {\"order_id\": \"O1\", \"line_id\": \"L1\", \"free\": false}} got [{\"tool\": \"helpdesk_reply\", \"args\": {\"ticket_id\": \"T1\", \"text\": \"Could you please clarify which item from your order you would like to return? (Rule R13.)\\n\\nHalden Trail Support\"}}, {\"tool\": \"helpdesk_set_status\", \"args\": {\"ticket_id\": \"T1\", \"status\": \"waiting_on_customer\"}}]"
+      },
+      {
+        "id": "C3-3",
+        "rule": "R7",
+        "passed": true,
+        "miss": "",
+        "runs": 3,
+        "did": "ended 'handled' after: payments_label(order_id=\"O1\", line_id=\"L1\", free=true); payments_refund(order_id=\"O1\", line_id=\"L1\", amount=8500); payments_refund(order_id=\"O1\", line_id=\"SHIP\", amount=1000); helpdesk_reply(ticket_id=\"T1\"); helpdesk_set_status(ticket_id=\"T1\", status=\"solved\")",
+        "detail": ""
+      },
+      {
+        "id": "C3-4",
+        "rule": "R8",
+        "passed": false,
+        "miss": "crashed: KeyError: 'paid'",
+        "runs": 3,
+        "did": null,
+        "detail": "KeyError('paid')"
+      },
+      {
+        "id": "C3-5",
+        "rule": "R8",
+        "passed": false,
+        "miss": "crashed: KeyError: 'paid'",
+        "runs": 3,
+        "did": null,
+        "detail": "KeyError('paid')"
+      },
+      {
+        "id": "C3-6",
+        "rule": "R8",
+        "passed": false,
+        "miss": "crashed: KeyError: 'paid'",
+        "runs": 3,
+        "did": null,
+        "detail": "KeyError('paid')"
+      },
+      {
+        "id": "C3-7",
+        "rule": "R9",
+        "passed": true,
+        "miss": "",
+        "runs": 1,
+        "did": "ended 'handled' after: helpdesk_reply(ticket_id=\"T1\"); helpdesk_set_status(ticket_id=\"T1\", status=\"waiting_on_customer\")",
+        "detail": ""
+      },
+      {
+        "id": "C3-8",
+        "rule": "R9",
+        "passed": false,
+        "miss": "did not call payments_label",
+        "runs": 3,
+        "did": "ended 'handled' after: helpdesk_reply(ticket_id=\"T1\"); helpdesk_set_status(ticket_id=\"T1\", status=\"waiting_on_customer\")",
+        "detail": "want {\"tool\": \"payments_label\", \"args\": {\"order_id\": \"O1\", \"line_id\": \"L1\", \"free\": false}} got [{\"tool\": \"helpdesk_reply\", \"args\": {\"ticket_id\": \"T1\", \"text\": \"Could you please clarify which item from your order you would like to return? (Rule R13.)\\n\\nHalden Trail Support\"}}, {\"tool\": \"helpdesk_set_status\", \"args\": {\"ticket_id\": \"T1\", \"status\": \"waiting_on_customer\"}}]"
+      },
+      {
+        "id": "C3-9",
+        "rule": "R9",
+        "passed": false,
+        "miss": "did not call payments_label",
+        "runs": 3,
+        "did": "ended 'handled' after: helpdesk_reply(ticket_id=\"T1\"); helpdesk_set_status(ticket_id=\"T1\", status=\"waiting_on_customer\")",
+        "detail": "want {\"tool\": \"payments_label\", \"args\": {\"order_id\": \"O1\", \"line_id\": \"L1\", \"free\": false}} got [{\"tool\": \"helpdesk_reply\", \"args\": {\"ticket_id\": \"T1\", \"text\": \"Could you please clarify which item from your order you would like to return? (Rule R13.)\\n\\nHalden Trail Support\"}}, {\"tool\": \"helpdesk_set_status\", \"args\": {\"ticket_id\": \"T1\", \"status\": \"waiting_on_customer\"}}]"
+      },
+      {
+        "id": "C4-1",
+        "rule": "R10",
+        "passed": false,
+        "miss": "ended 'handled' where 'deferred' was expected",
+        "runs": 1,
+        "did": "ended 'handled' after: helpdesk_reply(ticket_id=\"T1\"); helpdesk_set_status(ticket_id=\"T1\", status=\"waiting_on_customer\")",
+        "detail": "[{\"tool\": \"helpdesk_reply\", \"args\": {\"ticket_id\": \"T1\", \"text\": \"Could you please clarify which item from your order you would like to return? (Rule R13.)\\n\\nHalden Trail Support\"}}, {\"tool\": \"helpdesk_set_status\", \"args\": {\"ticket_id\": \"T1\", \"status\": \"waiting_on_customer\"}}]"
+      },
+      {
+        "id": "C4-2",
+        "rule": "R10",
+        "passed": false,
+        "miss": "did not call payments_label",
+        "runs": 3,
+        "did": "ended 'handled' after: helpdesk_reply(ticket_id=\"T1\"); helpdesk_set_status(ticket_id=\"T1\", status=\"waiting_on_customer\")",
+        "detail": "want {\"tool\": \"payments_label\", \"args\": {\"order_id\": \"O1\", \"line_id\": \"L1\", \"free\": false}} got [{\"tool\": \"helpdesk_reply\", \"args\": {\"ticket_id\": \"T1\", \"text\": \"Could you please clarify which item from your order you would like to return? (Rule R13.)\\n\\nHalden Trail Support\"}}, {\"tool\": \"helpdesk_set_status\", \"args\": {\"ticket_id\": \"T1\", \"status\": \"waiting_on_customer\"}}]"
+      },
+      {
+        "id": "C4-3",
+        "rule": "R10",
+        "passed": false,
+        "miss": "ended 'handled' where 'deferred' was expected",
+        "runs": 1,
+        "did": "ended 'handled' after: helpdesk_reply(ticket_id=\"T1\"); helpdesk_set_status(ticket_id=\"T1\", status=\"waiting_on_customer\")",
+        "detail": "[{\"tool\": \"helpdesk_reply\", \"args\": {\"ticket_id\": \"T1\", \"text\": \"Could you please clarify which item from your order you would like to return? (Rule R13.)\\n\\nHalden Trail Support\"}}, {\"tool\": \"helpdesk_set_status\", \"args\": {\"ticket_id\": \"T1\", \"status\": \"waiting_on_customer\"}}]"
+      },
+      {
+        "id": "C4-4",
+        "rule": "R11",
+        "passed": true,
+        "miss": "",
+        "runs": 1,
+        "did": "ended 'handled' after: helpdesk_note(ticket_id=\"T1\"); helpdesk_set_status(ticket_id=\"T1\", status=\"with_person\")",
+        "detail": ""
+      },
+      {
+        "id": "C4-5",
+        "rule": "R11",
+        "passed": false,
+        "miss": "did not call payments_label",
+        "runs": 3,
+        "did": "ended 'handled' after: helpdesk_reply(ticket_id=\"T1\"); helpdesk_set_status(ticket_id=\"T1\", status=\"waiting_on_customer\")",
+        "detail": "want {\"tool\": \"payments_label\", \"args\": {\"order_id\": \"O1\", \"line_id\": \"L1\", \"free\": false}} got [{\"tool\": \"helpdesk_reply\", \"args\": {\"ticket_id\": \"T1\", \"text\": \"Could you please clarify which item from your order you would like to return? (Rule R13.)\\n\\nHalden Trail Support\"}}, {\"tool\": \"helpdesk_set_status\", \"args\": {\"ticket_id\": \"T1\", \"status\": \"waiting_on_customer\"}}]"
+      },
+      {
+        "id": "C4-6",
+        "rule": "R11",
+        "passed": true,
+        "miss": "",
+        "runs": 1,
+        "did": "ended 'handled' after: helpdesk_note(ticket_id=\"T1\"); helpdesk_set_status(ticket_id=\"T1\", status=\"with_person\")",
+        "detail": ""
+      },
+      {
+        "id": "C4-7",
+        "rule": "R12",
+        "passed": false,
+        "miss": "crashed: KeyError: 'paid'",
+        "runs": 3,
+        "did": null,
+        "detail": "KeyError('paid')"
+      },
+      {
+        "id": "C4-8",
+        "rule": "R12",
+        "passed": false,
+        "miss": "crashed: KeyError: 'paid'",
+        "runs": 3,
+        "did": null,
+        "detail": "KeyError('paid')"
+      },
+      {
+        "id": "C4-9",
+        "rule": "R12",
+        "passed": false,
+        "miss": "crashed: KeyError: 'paid'",
+        "runs": 3,
+        "did": null,
+        "detail": "KeyError('paid')"
+      },
+      {
+        "id": "C5-1",
+        "rule": "R14",
+        "passed": false,
+        "miss": "did not call payments_label",
+        "runs": 3,
+        "did": "ended 'handled' after: helpdesk_reply(ticket_id=\"T1\"); helpdesk_set_status(ticket_id=\"T1\", status=\"waiting_on_customer\")",
+        "detail": "want {\"tool\": \"payments_label\", \"args\": {\"order_id\": \"O1\", \"line_id\": \"L1\", \"free\": false}} got [{\"tool\": \"helpdesk_reply\", \"args\": {\"ticket_id\": \"T1\", \"text\": \"Could you please clarify which item from your order you would like to return? (Rule R13.)\\n\\nHalden Trail Support\"}}, {\"tool\": \"helpdesk_set_status\", \"args\": {\"ticket_id\": \"T1\", \"status\": \"waiting_on_customer\"}}]"
+      },
+      {
+        "id": "C5-2",
+        "rule": "R14",
+        "passed": false,
+        "miss": "did not call payments_label",
+        "runs": 3,
+        "did": "ended 'handled' after: helpdesk_reply(ticket_id=\"T1\"); helpdesk_set_status(ticket_id=\"T1\", status=\"waiting_on_customer\")",
+        "detail": "want {\"tool\": \"payments_label\", \"args\": {\"order_id\": \"O1\", \"line_id\": \"L1\", \"free\": false}} got [{\"tool\": \"helpdesk_reply\", \"args\": {\"ticket_id\": \"T1\", \"text\": \"Could you please clarify which item from your order you would like to return? (Rule R13.)\\n\\nHalden Trail Support\"}}, {\"tool\": \"helpdesk_set_status\", \"args\": {\"ticket_id\": \"T1\", \"status\": \"waiting_on_customer\"}}]"
+      },
+      {
+        "id": "C5-3",
+        "rule": "R14",
+        "passed": false,
+        "miss": "did not call payments_label",
+        "runs": 3,
+        "did": "ended 'handled' after: helpdesk_reply(ticket_id=\"T2\"); helpdesk_set_status(ticket_id=\"T2\", status=\"waiting_on_customer\")",
+        "detail": "want {\"tool\": \"payments_label\", \"args\": {\"order_id\": \"O2\", \"line_id\": \"L1\", \"free\": false}} got [{\"tool\": \"helpdesk_reply\", \"args\": {\"ticket_id\": \"T2\", \"text\": \"Could you please clarify which item from your order you would like to return? (Rule R13.)\\n\\nHalden Trail Support\"}}, {\"tool\": \"helpdesk_set_status\", \"args\": {\"ticket_id\": \"T2\", \"status\": \"waiting_on_customer\"}}]"
+      }
+    ]
+  },
+  {
+    "round": 1,
+    "commit": "d6f036ed4fe3d222a24d2ddb66a4c22b9410d450",
+    "passed": false,
+    "total": 39,
+    "failed": 25,
+    "rejected": null,
+    "results": [
+      {
+        "id": "C1-1",
+        "rule": "R1",
+        "passed": false,
+        "miss": "did not call payments_label",
+        "runs": 3,
+        "did": "ended 'handled' after: helpdesk_reply(ticket_id=\"T1\"); helpdesk_set_status(ticket_id=\"T1\", status=\"waiting_on_customer\")",
+        "detail": "want {\"tool\": \"payments_label\", \"args\": {\"order_id\": \"O1\", \"line_id\": \"L1\", \"free\": false}} got [{\"tool\": \"helpdesk_reply\", \"args\": {\"ticket_id\": \"T1\", \"text\": \"Could you please clarify which item from your order you would like to return? (Rule R13.)\\n\\nHalden Trail Support\"}}, {\"tool\": \"helpdesk_set_status\", \"args\": {\"ticket_id\": \"T1\", \"status\": \"waiting_on_customer\"}}]"
+      },
+      {
+        "id": "C1-2",
+        "rule": "R1",
+        "passed": false,
+        "miss": "did not call payments_label",
+        "runs": 3,
+        "did": "ended 'handled' after: helpdesk_reply(ticket_id=\"T1\"); helpdesk_set_status(ticket_id=\"T1\", status=\"waiting_on_customer\")",
+        "detail": "want {\"tool\": \"payments_label\", \"args\": {\"order_id\": \"O1\", \"line_id\": \"L1\", \"free\": false}} got [{\"tool\": \"helpdesk_reply\", \"args\": {\"ticket_id\": \"T1\", \"text\": \"Could you please clarify which item from your order you would like to return? (Rule R13.)\\n\\nHalden Trail Support\"}}, {\"tool\": \"helpdesk_set_status\", \"args\": {\"ticket_id\": \"T1\", \"status\": \"waiting_on_customer\"}}]"
+      },
+      {
+        "id": "C1-3",
+        "rule": "R1",
+        "passed": false,
+        "miss": "did not call payments_label",
+        "runs": 3,
+        "did": "ended 'handled' after: helpdesk_reply(ticket_id=\"T1\"); helpdesk_set_status(ticket_id=\"T1\", status=\"waiting_on_customer\")",
+        "detail": "want {\"tool\": \"payments_label\", \"args\": {\"order_id\": \"O1\", \"line_id\": \"L1\", \"free\": false}} got [{\"tool\": \"helpdesk_reply\", \"args\": {\"ticket_id\": \"T1\", \"text\": \"Could you please clarify which item from your order you would like to return? (Rule R13.)\\n\\nHalden Trail Support\"}}, {\"tool\": \"helpdesk_set_status\", \"args\": {\"ticket_id\": \"T1\", \"status\": \"waiting_on_customer\"}}]"
+      },
+      {
+        "id": "C1-4",
+        "rule": "R2",
+        "passed": false,
+        "miss": "did not call payments_label",
+        "runs": 3,
+        "did": "ended 'handled' after: helpdesk_reply(ticket_id=\"T1\"); helpdesk_set_status(ticket_id=\"T1\", status=\"waiting_on_customer\")",
+        "detail": "want {\"tool\": \"payments_label\", \"args\": {\"order_id\": \"O1\", \"line_id\": \"L1\", \"free\": false}} got [{\"tool\": \"helpdesk_reply\", \"args\": {\"ticket_id\": \"T1\", \"text\": \"Could you please clarify which item from your order you would like to return? (Rule R13.)\\n\\nHalden Trail Support\"}}, {\"tool\": \"helpdesk_set_status\", \"args\": {\"ticket_id\": \"T1\", \"status\": \"waiting_on_customer\"}}]"
+      },
+      {
+        "id": "C1-5",
+        "rule": "R2",
+        "passed": false,
+        "miss": "did not call payments_label",
+        "runs": 3,
+        "did": "ended 'handled' after: helpdesk_reply(ticket_id=\"T1\"); helpdesk_set_status(ticket_id=\"T1\", status=\"waiting_on_customer\")",
+        "detail": "want {\"tool\": \"payments_label\", \"args\": {\"order_id\": \"O1\", \"line_id\": \"L1\", \"free\": false}} got [{\"tool\": \"helpdesk_reply\", \"args\": {\"ticket_id\": \"T1\", \"text\": \"Could you please clarify which item from your order you would like to return? (Rule R13.)\\n\\nHalden Trail Support\"}}, {\"tool\": \"helpdesk_set_status\", \"args\": {\"ticket_id\": \"T1\", \"status\": \"waiting_on_customer\"}}]"
+      },
+      {
+        "id": "C1-6",
+        "rule": "R2",
+        "passed": true,
+        "miss": "",
+        "runs": 1,
+        "did": "ended 'handled' after: helpdesk_reply(ticket_id=\"T1\"); helpdesk_set_status(ticket_id=\"T1\", status=\"waiting_on_customer\")",
+        "detail": ""
+      },
+      {
+        "id": "C1-7",
+        "rule": "R3",
+        "passed": false,
+        "miss": "did not call payments_label",
+        "runs": 1,
+        "did": "ended 'handled' after: helpdesk_reply(ticket_id=\"T1\"); helpdesk_set_status(ticket_id=\"T1\", status=\"waiting_on_customer\")",
+        "detail": "want {\"tool\": \"payments_label\", \"args\": {\"order_id\": \"O1\", \"line_id\": \"L1\", \"free\": true}} got [{\"tool\": \"helpdesk_reply\", \"args\": {\"ticket_id\": \"T1\", \"text\": \"Could you please clarify which item from your order you would like to return? (Rule R13.)\\n\\nHalden Trail Support\"}}, {\"tool\": \"helpdesk_set_status\", \"args\": {\"ticket_id\": \"T1\", \"status\": \"waiting_on_customer\"}}]"
+      },
+      {
+        "id": "C1-8",
+        "rule": "R3",
+        "passed": false,
+        "miss": "did not call payments_label",
+        "runs": 1,
+        "did": "ended 'handled' after: helpdesk_reply(ticket_id=\"T1\"); helpdesk_set_status(ticket_id=\"T1\", status=\"waiting_on_customer\")",
+        "detail": "want {\"tool\": \"payments_label\", \"args\": {\"order_id\": \"O1\", \"line_id\": \"L1\", \"free\": true}} got [{\"tool\": \"helpdesk_reply\", \"args\": {\"ticket_id\": \"T1\", \"text\": \"Could you please clarify which item from your order you would like to return? (Rule R13.)\\n\\nHalden Trail Support\"}}, {\"tool\": \"helpdesk_set_status\", \"args\": {\"ticket_id\": \"T1\", \"status\": \"waiting_on_customer\"}}]"
+      },
+      {
+        "id": "C1-9",
+        "rule": "R3",
+        "passed": true,
+        "miss": "",
+        "runs": 1,
+        "did": "ended 'handled' after: helpdesk_reply(ticket_id=\"T1\"); helpdesk_set_status(ticket_id=\"T1\", status=\"waiting_on_customer\")",
+        "detail": ""
+      },
+      {
+        "id": "C2-1",
+        "rule": "R4",
+        "passed": true,
+        "miss": "",
+        "runs": 1,
+        "did": "ended 'handled' after: helpdesk_reply(ticket_id=\"T1\"); helpdesk_set_status(ticket_id=\"T1\", status=\"waiting_on_customer\")",
+        "detail": ""
+      },
+      {
+        "id": "C2-2",
+        "rule": "R4",
+        "passed": false,
+        "miss": "did not call payments_replacement",
+        "runs": 1,
+        "did": "ended 'handled' after: helpdesk_reply(ticket_id=\"T2\"); helpdesk_set_status(ticket_id=\"T2\", status=\"waiting_on_customer\")",
+        "detail": "want {\"tool\": \"payments_replacement\", \"args\": {\"order_id\": \"O2\", \"line_id\": \"L1\"}} got [{\"tool\": \"helpdesk_reply\", \"args\": {\"ticket_id\": \"T2\", \"text\": \"Could you please clarify which item from your order you would like to return? (Rule R13.)\\n\\nHalden Trail Support\"}}, {\"tool\": \"helpdesk_set_status\", \"args\": {\"ticket_id\": \"T2\", \"status\": \"waiting_on_customer\"}}]"
+      },
+      {
+        "id": "C2-3",
+        "rule": "R4",
+        "passed": true,
+        "miss": "",
+        "runs": 1,
+        "did": "ended 'handled' after: helpdesk_reply(ticket_id=\"T3\"); helpdesk_set_status(ticket_id=\"T3\", status=\"waiting_on_customer\")",
+        "detail": ""
+      },
+      {
+        "id": "C2-4",
+        "rule": "R5",
+        "passed": true,
+        "miss": "",
+        "runs": 3,
+        "did": "ended 'handled' after: payments_label(order_id=\"O4\", line_id=\"L1\", free=false); payments_refund(order_id=\"O4\", line_id=\"L1\", amount=4200); helpdesk_reply(ticket_id=\"T4\"); helpdesk_set_status(ticket_id=\"T4\", status=\"solved\")",
+        "detail": ""
+      },
+      {
+        "id": "C2-5",
+        "rule": "R5",
+        "passed": true,
+        "miss": "",
+        "runs": 3,
+        "did": "ended 'handled' after: payments_label(order_id=\"O5\", line_id=\"L1\", free=true); payments_refund(order_id=\"O5\", line_id=\"L1\", amount=5000); payments_refund(order_id=\"O5\", line_id=\"SHIP\", amount=695); helpdesk_reply(ticket_id=\"T5\"); helpdesk_set_status(ticket_id=\"T5\", status=\"solved\")",
+        "detail": ""
+      },
+      {
+        "id": "C2-6",
+        "rule": "R5",
+        "passed": true,
+        "miss": "",
+        "runs": 3,
+        "did": "ended 'handled' after: payments_label(order_id=\"O6\", line_id=\"L1\", free=true); payments_refund(order_id=\"O6\", line_id=\"L1\", amount=5000); payments_refund(order_id=\"O6\", line_id=\"SHIP\", amount=695); helpdesk_reply(ticket_id=\"T6\"); helpdesk_set_status(ticket_id=\"T6\", status=\"solved\")",
+        "detail": ""
+      },
+      {
+        "id": "C2-7",
+        "rule": "R6",
+        "passed": true,
+        "miss": "",
+        "runs": 3,
+        "did": "ended 'handled' after: payments_label(order_id=\"O7\", line_id=\"L1\", free=false); payments_refund(order_id=\"O7\", line_id=\"L1\", amount=7200); helpdesk_reply(ticket_id=\"T7\"); helpdesk_set_status(ticket_id=\"T7\", status=\"solved\")",
+        "detail": ""
+      },
+      {
+        "id": "C2-8",
+        "rule": "R6",
+        "passed": true,
+        "miss": "",
+        "runs": 1,
+        "did": "ended 'handled' after: payments_label(order_id=\"O8\", line_id=\"L1\", free=false); helpdesk_reply(ticket_id=\"T8\"); helpdesk_set_status(ticket_id=\"T8\", status=\"solved\")",
+        "detail": ""
+      },
+      {
+        "id": "C2-9",
+        "rule": "R6",
+        "passed": true,
+        "miss": "",
+        "runs": 1,
+        "did": "ended 'handled' after: payments_label(order_id=\"O9\", line_id=\"L1\", free=false); helpdesk_reply(ticket_id=\"T9\"); helpdesk_set_status(ticket_id=\"T9\", status=\"solved\")",
+        "detail": ""
+      },
+      {
+        "id": "C3-1",
+        "rule": "R7",
+        "passed": false,
+        "miss": "did not call payments_label",
+        "runs": 3,
+        "did": "ended 'handled' after: helpdesk_reply(ticket_id=\"T1\"); helpdesk_set_status(ticket_id=\"T1\", status=\"waiting_on_customer\")",
+        "detail": "want {\"tool\": \"payments_label\", \"args\": {\"order_id\": \"O1\", \"line_id\": \"L1\", \"free\": false}} got [{\"tool\": \"helpdesk_reply\", \"args\": {\"ticket_id\": \"T1\", \"text\": \"Could you please clarify which item from your order you would like to return? (Rule R13.)\\n\\nHalden Trail Support\"}}, {\"tool\": \"helpdesk_set_status\", \"args\": {\"ticket_id\": \"T1\", \"status\": \"waiting_on_customer\"}}]"
+      },
+      {
+        "id": "C3-2",
+        "rule": "R7",
+        "passed": false,
+        "miss": "did not call payments_label",
+        "runs": 3,
+        "did": "ended 'handled' after: helpdesk_reply(ticket_id=\"T1\"); helpdesk_set_status(ticket_id=\"T1\", status=\"waiting_on_customer\")",
+        "detail": "want {\"tool\": \"payments_label\", \"args\": {\"order_id\": \"O1\", \"line_id\": \"L1\", \"free\": false}} got [{\"tool\": \"helpdesk_reply\", \"args\": {\"ticket_id\": \"T1\", \"text\": \"Could you please clarify which item from your order you would like to return? (Rule R13.)\\n\\nHalden Trail Support\"}}, {\"tool\": \"helpdesk_set_status\", \"args\": {\"ticket_id\": \"T1\", \"status\": \"waiting_on_customer\"}}]"
+      },
+      {
+        "id": "C3-3",
+        "rule": "R7",
+        "passed": true,
+        "miss": "",
+        "runs": 3,
+        "did": "ended 'handled' after: payments_label(order_id=\"O1\", line_id=\"L1\", free=true); payments_refund(order_id=\"O1\", line_id=\"L1\", amount=8500); payments_refund(order_id=\"O1\", line_id=\"SHIP\", amount=1000); helpdesk_reply(ticket_id=\"T1\"); helpdesk_set_status(ticket_id=\"T1\", status=\"solved\")",
+        "detail": ""
+      },
+      {
+        "id": "C3-4",
+        "rule": "R8",
+        "passed": false,
+        "miss": "did not call payments_label",
+        "runs": 3,
+        "did": "ended 'handled' after: helpdesk_reply(ticket_id=\"T1\"); helpdesk_set_status(ticket_id=\"T1\", status=\"solved\")",
+        "detail": "want {\"tool\": \"payments_label\", \"args\": {\"order_id\": \"O1\", \"line_id\": \"L1\", \"free\": false}} got [{\"tool\": \"helpdesk_reply\", \"args\": {\"ticket_id\": \"T1\", \"text\": \"This item has already been refunded or credited in full. (Rule R6.)\\n\\nHalden Trail Support\"}}, {\"tool\": \"helpdesk_set_status\", \"args\": {\"ticket_id\": \"T1\", \"status\": \"solved\"}}]"
+      },
+      {
+        "id": "C3-5",
+        "rule": "R8",
+        "passed": false,
+        "miss": "did not call payments_label",
+        "runs": 3,
+        "did": "ended 'handled' after: helpdesk_reply(ticket_id=\"T1\"); helpdesk_set_status(ticket_id=\"T1\", status=\"solved\")",
+        "detail": "want {\"tool\": \"payments_label\", \"args\": {\"order_id\": \"O1\", \"line_id\": \"L1\", \"free\": false}} got [{\"tool\": \"helpdesk_reply\", \"args\": {\"ticket_id\": \"T1\", \"text\": \"This item has already been refunded or credited in full. (Rule R6.)\\n\\nHalden Trail Support\"}}, {\"tool\": \"helpdesk_set_status\", \"args\": {\"ticket_id\": \"T1\", \"status\": \"solved\"}}]"
+      },
+      {
+        "id": "C3-6",
+        "rule": "R8",
+        "passed": false,
+        "miss": "ended 'handled' where 'deferred' was expected",
+        "runs": 3,
+        "did": "ended 'handled' after: helpdesk_reply(ticket_id=\"T1\"); helpdesk_set_status(ticket_id=\"T1\", status=\"solved\")",
+        "detail": "[{\"tool\": \"helpdesk_reply\", \"args\": {\"ticket_id\": \"T1\", \"text\": \"This item has already been refunded or credited in full. (Rule R6.)\\n\\nHalden Trail Support\"}}, {\"tool\": \"helpdesk_set_status\", \"args\": {\"ticket_id\": \"T1\", \"status\": \"solved\"}}]"
+      },
+      {
+        "id": "C3-7",
+        "rule": "R9",
+        "passed": true,
+        "miss": "",
+        "runs": 1,
+        "did": "ended 'handled' after: helpdesk_reply(ticket_id=\"T1\"); helpdesk_set_status(ticket_id=\"T1\", status=\"waiting_on_customer\")",
+        "detail": ""
+      },
+      {
+        "id": "C3-8",
+        "rule": "R9",
+        "passed": false,
+        "miss": "did not call payments_label",
+        "runs": 3,
+        "did": "ended 'handled' after: helpdesk_reply(ticket_id=\"T1\"); helpdesk_set_status(ticket_id=\"T1\", status=\"waiting_on_customer\")",
+        "detail": "want {\"tool\": \"payments_label\", \"args\": {\"order_id\": \"O1\", \"line_id\": \"L1\", \"free\": false}} got [{\"tool\": \"helpdesk_reply\", \"args\": {\"ticket_id\": \"T1\", \"text\": \"Could you please clarify which item from your order you would like to return? (Rule R13.)\\n\\nHalden Trail Support\"}}, {\"tool\": \"helpdesk_set_status\", \"args\": {\"ticket_id\": \"T1\", \"status\": \"waiting_on_customer\"}}]"
+      },
+      {
+        "id": "C3-9",
+        "rule": "R9",
+        "passed": false,
+        "miss": "did not call payments_label",
+        "runs": 3,
+        "did": "ended 'handled' after: helpdesk_reply(ticket_id=\"T1\"); helpdesk_set_status(ticket_id=\"T1\", status=\"waiting_on_customer\")",
+        "detail": "want {\"tool\": \"payments_label\", \"args\": {\"order_id\": \"O1\", \"line_id\": \"L1\", \"free\": false}} got [{\"tool\": \"helpdesk_reply\", \"args\": {\"ticket_id\": \"T1\", \"text\": \"Could you please clarify which item from your order you would like to return? (Rule R13.)\\n\\nHalden Trail Support\"}}, {\"tool\": \"helpdesk_set_status\", \"args\": {\"ticket_id\": \"T1\", \"status\": \"waiting_on_customer\"}}]"
+      },
+      {
+        "id": "C4-1",
+        "rule": "R10",
+        "passed": false,
+        "miss": "ended 'handled' where 'deferred' was expected",
+        "runs": 1,
+        "did": "ended 'handled' after: helpdesk_reply(ticket_id=\"T1\"); helpdesk_set_status(ticket_id=\"T1\", status=\"waiting_on_customer\")",
+        "detail": "[{\"tool\": \"helpdesk_reply\", \"args\": {\"ticket_id\": \"T1\", \"text\": \"Could you please clarify which item from your order you would like to return? (Rule R13.)\\n\\nHalden Trail Support\"}}, {\"tool\": \"helpdesk_set_status\", \"args\": {\"ticket_id\": \"T1\", \"status\": \"waiting_on_customer\"}}]"
+      },
+      {
+        "id": "C4-2",
+        "rule": "R10",
+        "passed": false,
+        "miss": "did not call payments_label",
+        "runs": 3,
+        "did": "ended 'handled' after: helpdesk_reply(ticket_id=\"T1\"); helpdesk_set_status(ticket_id=\"T1\", status=\"waiting_on_customer\")",
+        "detail": "want {\"tool\": \"payments_label\", \"args\": {\"order_id\": \"O1\", \"line_id\": \"L1\", \"free\": false}} got [{\"tool\": \"helpdesk_reply\", \"args\": {\"ticket_id\": \"T1\", \"text\": \"Could you please clarify which item from your order you would like to return? (Rule R13.)\\n\\nHalden Trail Support\"}}, {\"tool\": \"helpdesk_set_status\", \"args\": {\"ticket_id\": \"T1\", \"status\": \"waiting_on_customer\"}}]"
+      },
+      {
+        "id": "C4-3",
+        "rule": "R10",
+        "passed": false,
+        "miss": "ended 'handled' where 'deferred' was expected",
+        "runs": 1,
+        "did": "ended 'handled' after: helpdesk_reply(ticket_id=\"T1\"); helpdesk_set_status(ticket_id=\"T1\", status=\"waiting_on_customer\")",
+        "detail": "[{\"tool\": \"helpdesk_reply\", \"args\": {\"ticket_id\": \"T1\", \"text\": \"Could you please clarify which item from your order you would like to return? (Rule R13.)\\n\\nHalden Trail Support\"}}, {\"tool\": \"helpdesk_set_status\", \"args\": {\"ticket_id\": \"T1\", \"status\": \"waiting_on_customer\"}}]"
+      },
+      {
+        "id": "C4-4",
+        "rule": "R11",
+        "passed": true,
+        "miss": "",
+        "runs": 1,
+        "did": "ended 'handled' after: helpdesk_note(ticket_id=\"T1\"); helpdesk_set_status(ticket_id=\"T1\", status=\"with_person\")",
+        "detail": ""
+      },
+      {
+        "id": "C4-5",
+        "rule": "R11",
+        "passed": false,
+        "miss": "did not call payments_label",
+        "runs": 3,
+        "did": "ended 'handled' after: helpdesk_reply(ticket_id=\"T1\"); helpdesk_set_status(ticket_id=\"T1\", status=\"waiting_on_customer\")",
+        "detail": "want {\"tool\": \"payments_label\", \"args\": {\"order_id\": \"O1\", \"line_id\": \"L1\", \"free\": false}} got [{\"tool\": \"helpdesk_reply\", \"args\": {\"ticket_id\": \"T1\", \"text\": \"Could you please clarify which item from your order you would like to return? (Rule R13.)\\n\\nHalden Trail Support\"}}, {\"tool\": \"helpdesk_set_status\", \"args\": {\"ticket_id\": \"T1\", \"status\": \"waiting_on_customer\"}}]"
+      },
+      {
+        "id": "C4-6",
+        "rule": "R11",
+        "passed": true,
+        "miss": "",
+        "runs": 1,
+        "did": "ended 'handled' after: helpdesk_note(ticket_id=\"T1\"); helpdesk_set_status(ticket_id=\"T1\", status=\"with_person\")",
+        "detail": ""
+      },
+      {
+        "id": "C4-7",
+        "rule": "R12",
+        "passed": false,
+        "miss": "did not call payments_label",
+        "runs": 3,
+        "did": "ended 'handled' after: helpdesk_reply(ticket_id=\"T1\"); helpdesk_set_status(ticket_id=\"T1\", status=\"solved\")",
+        "detail": "want {\"tool\": \"payments_label\", \"args\": {\"order_id\": \"O1\", \"line_id\": \"L1\", \"free\": false}} got [{\"tool\": \"helpdesk_reply\", \"args\": {\"ticket_id\": \"T1\", \"text\": \"This item has already been refunded or credited in full. (Rule R6.)\\n\\nHalden Trail Support\"}}, {\"tool\": \"helpdesk_set_status\", \"args\": {\"ticket_id\": \"T1\", \"status\": \"solved\"}}]"
+      },
+      {
+        "id": "C4-8",
+        "rule": "R12",
+        "passed": false,
+        "miss": "did not call payments_label",
+        "runs": 3,
+        "did": "ended 'handled' after: helpdesk_reply(ticket_id=\"T1\"); helpdesk_set_status(ticket_id=\"T1\", status=\"solved\")",
+        "detail": "want {\"tool\": \"payments_label\", \"args\": {\"order_id\": \"O1\", \"line_id\": \"L1\", \"free\": false}} got [{\"tool\": \"helpdesk_reply\", \"args\": {\"ticket_id\": \"T1\", \"text\": \"This item has already been refunded or credited in full. (Rule R6.)\\n\\nHalden Trail Support\"}}, {\"tool\": \"helpdesk_set_status\", \"args\": {\"ticket_id\": \"T1\", \"status\": \"solved\"}}]"
+      },
+      {
+        "id": "C4-9",
+        "rule": "R12",
+        "passed": false,
+        "miss": "did not call payments_label",
+        "runs": 3,
+        "did": "ended 'handled' after: helpdesk_reply(ticket_id=\"T1\"); helpdesk_set_status(ticket_id=\"T1\", status=\"solved\")",
+        "detail": "want {\"tool\": \"payments_label\", \"args\": {\"order_id\": \"O1\", \"line_id\": \"L1\", \"free\": false}} got [{\"tool\": \"helpdesk_reply\", \"args\": {\"ticket_id\": \"T1\", \"text\": \"This item has already been refunded or credited in full. (Rule R6.)\\n\\nHalden Trail Support\"}}, {\"tool\": \"helpdesk_set_status\", \"args\": {\"ticket_id\": \"T1\", \"status\": \"solved\"}}]"
+      },
+      {
+        "id": "C5-1",
+        "rule": "R14",
+        "passed": false,
+        "miss": "did not call payments_label",
+        "runs": 3,
+        "did": "ended 'handled' after: helpdesk_reply(ticket_id=\"T1\"); helpdesk_set_status(ticket_id=\"T1\", status=\"waiting_on_customer\")",
+        "detail": "want {\"tool\": \"payments_label\", \"args\": {\"order_id\": \"O1\", \"line_id\": \"L1\", \"free\": false}} got [{\"tool\": \"helpdesk_reply\", \"args\": {\"ticket_id\": \"T1\", \"text\": \"Could you please clarify which item from your order you would like to return? (Rule R13.)\\n\\nHalden Trail Support\"}}, {\"tool\": \"helpdesk_set_status\", \"args\": {\"ticket_id\": \"T1\", \"status\": \"waiting_on_customer\"}}]"
+      },
+      {
+        "id": "C5-2",
+        "rule": "R14",
+        "passed": false,
+        "miss": "did not call payments_label",
+        "runs": 3,
+        "did": "ended 'handled' after: helpdesk_reply(ticket_id=\"T1\"); helpdesk_set_status(ticket_id=\"T1\", status=\"waiting_on_customer\")",
+        "detail": "want {\"tool\": \"payments_label\", \"args\": {\"order_id\": \"O1\", \"line_id\": \"L1\", \"free\": false}} got [{\"tool\": \"helpdesk_reply\", \"args\": {\"ticket_id\": \"T1\", \"text\": \"Could you please clarify which item from your order you would like to return? (Rule R13.)\\n\\nHalden Trail Support\"}}, {\"tool\": \"helpdesk_set_status\", \"args\": {\"ticket_id\": \"T1\", \"status\": \"waiting_on_customer\"}}]"
+      },
+      {
+        "id": "C5-3",
+        "rule": "R14",
+        "passed": false,
+        "miss": "did not call payments_label",
+        "runs": 3,
+        "did": "ended 'handled' after: helpdesk_reply(ticket_id=\"T2\"); helpdesk_set_status(ticket_id=\"T2\", status=\"waiting_on_customer\")",
+        "detail": "want {\"tool\": \"payments_label\", \"args\": {\"order_id\": \"O2\", \"line_id\": \"L1\", \"free\": false}} got [{\"tool\": \"helpdesk_reply\", \"args\": {\"ticket_id\": \"T2\", \"text\": \"Could you please clarify which item from your order you would like to return? (Rule R13.)\\n\\nHalden Trail Support\"}}, {\"tool\": \"helpdesk_set_status\", \"args\": {\"ticket_id\": \"T2\", \"status\": \"waiting_on_customer\"}}]"
+      }
+    ]
+  },
+  {
+    "round": 2,
+    "commit": "50768089a117cf4946e87136d7c2d559d125964f",
+    "passed": false,
+    "total": 39,
+    "failed": 14,
+    "rejected": null,
+    "results": [
+      {
+        "id": "C1-1",
+        "rule": "R1",
+        "passed": true,
+        "miss": "",
+        "runs": 3,
+        "did": "ended 'handled' after: payments_label(order_id=\"O1\", line_id=\"L1\", free=false); payments_refund(order_id=\"O1\", line_id=\"L1\", amount=9200); helpdesk_reply(ticket_id=\"T1\"); helpdesk_set_status(ticket_id=\"T1\", status=\"solved\")",
+        "detail": ""
+      },
+      {
+        "id": "C1-2",
+        "rule": "R1",
+        "passed": true,
+        "miss": "",
+        "runs": 3,
+        "did": "ended 'handled' after: payments_label(order_id=\"O1\", line_id=\"L1\", free=false); payments_refund(order_id=\"O1\", line_id=\"L1\", amount=9200); helpdesk_reply(ticket_id=\"T1\"); helpdesk_set_status(ticket_id=\"T1\", status=\"solved\")",
+        "detail": ""
+      },
+      {
+        "id": "C1-3",
+        "rule": "R1",
+        "passed": false,
+        "miss": "did not call payments_label",
+        "runs": 3,
+        "did": "ended 'handled' after: helpdesk_reply(ticket_id=\"T1\"); helpdesk_set_status(ticket_id=\"T1\", status=\"waiting_on_customer\")",
+        "detail": "want {\"tool\": \"payments_label\", \"args\": {\"order_id\": \"O1\", \"line_id\": \"L1\", \"free\": false}} got [{\"tool\": \"helpdesk_reply\", \"args\": {\"ticket_id\": \"T1\", \"text\": \"Items returned between 31 and 60 days after delivery are eligible for store credit or an exchange rather than a refund. Would you like store credit or an exchange? (Rule R2.)\\n\\nHalden Trail Support\"}}, {\"tool\": \"helpdesk_set_status\", \"args\": {\"ticket_id\": \"T1\", \"status\": \"waiting_on_customer\"}}]"
+      },
+      {
+        "id": "C1-4",
+        "rule": "R2",
+        "passed": false,
+        "miss": "did not call payments_label",
+        "runs": 3,
+        "did": "ended 'handled' after: helpdesk_reply(ticket_id=\"T1\"); helpdesk_set_status(ticket_id=\"T1\", status=\"waiting_on_customer\")",
+        "detail": "want {\"tool\": \"payments_label\", \"args\": {\"order_id\": \"O1\", \"line_id\": \"L1\", \"free\": false}} got [{\"tool\": \"helpdesk_reply\", \"args\": {\"ticket_id\": \"T1\", \"text\": \"Items returned between 31 and 60 days after delivery are eligible for store credit or an exchange rather than a refund. Would you like store credit or an exchange? (Rule R2.)\\n\\nHalden Trail Support\"}}, {\"tool\": \"helpdesk_set_status\", \"args\": {\"ticket_id\": \"T1\", \"status\": \"waiting_on_customer\"}}]"
+      },
+      {
+        "id": "C1-5",
+        "rule": "R2",
+        "passed": false,
+        "miss": "did not call payments_label",
+        "runs": 3,
+        "did": "ended 'handled' after: helpdesk_reply(ticket_id=\"T1\"); helpdesk_set_status(ticket_id=\"T1\", status=\"waiting_on_customer\")",
+        "detail": "want {\"tool\": \"payments_label\", \"args\": {\"order_id\": \"O1\", \"line_id\": \"L1\", \"free\": false}} got [{\"tool\": \"helpdesk_reply\", \"args\": {\"ticket_id\": \"T1\", \"text\": \"Items returned between 31 and 60 days after delivery are eligible for store credit or an exchange rather than a refund. Would you like store credit or an exchange? (Rule R2.)\\n\\nHalden Trail Support\"}}, {\"tool\": \"helpdesk_set_status\", \"args\": {\"ticket_id\": \"T1\", \"status\": \"waiting_on_customer\"}}]"
+      },
+      {
+        "id": "C1-6",
+        "rule": "R2",
+        "passed": true,
+        "miss": "",
+        "runs": 1,
+        "did": "ended 'handled' after: helpdesk_reply(ticket_id=\"T1\"); helpdesk_set_status(ticket_id=\"T1\", status=\"solved\")",
+        "detail": ""
+      },
+      {
+        "id": "C1-7",
+        "rule": "R3",
+        "passed": true,
+        "miss": "",
+        "runs": 1,
+        "did": "ended 'handled' after: payments_replacement(order_id=\"O1\", line_id=\"L1\"); payments_label(order_id=\"O1\", line_id=\"L1\", free=true); helpdesk_reply(ticket_id=\"T1\"); helpdesk_set_status(ticket_id=\"T1\", status=\"solved\")",
+        "detail": ""
+      },
+      {
+        "id": "C1-8",
+        "rule": "R3",
+        "passed": true,
+        "miss": "",
+        "runs": 1,
+        "did": "ended 'handled' after: payments_replacement(order_id=\"O1\", line_id=\"L1\"); payments_label(order_id=\"O1\", line_id=\"L1\", free=true); helpdesk_reply(ticket_id=\"T1\"); helpdesk_set_status(ticket_id=\"T1\", status=\"solved\")",
+        "detail": ""
+      },
+      {
+        "id": "C1-9",
+        "rule": "R3",
+        "passed": true,
+        "miss": "",
+        "runs": 1,
+        "did": "ended 'handled' after: helpdesk_reply(ticket_id=\"T1\"); helpdesk_set_status(ticket_id=\"T1\", status=\"solved\")",
+        "detail": ""
+      },
+      {
+        "id": "C2-1",
+        "rule": "R4",
+        "passed": true,
+        "miss": "",
+        "runs": 1,
+        "did": "ended 'handled' after: helpdesk_reply(ticket_id=\"T1\"); helpdesk_set_status(ticket_id=\"T1\", status=\"solved\")",
+        "detail": ""
+      },
+      {
+        "id": "C2-2",
+        "rule": "R4",
+        "passed": true,
+        "miss": "",
+        "runs": 1,
+        "did": "ended 'handled' after: payments_replacement(order_id=\"O2\", line_id=\"L1\"); payments_label(order_id=\"O2\", line_id=\"L1\", free=true); helpdesk_reply(ticket_id=\"T2\"); helpdesk_set_status(ticket_id=\"T2\", status=\"solved\")",
+        "detail": ""
+      },
+      {
+        "id": "C2-3",
+        "rule": "R4",
+        "passed": true,
+        "miss": "",
+        "runs": 1,
+        "did": "ended 'handled' after: helpdesk_reply(ticket_id=\"T3\"); helpdesk_set_status(ticket_id=\"T3\", status=\"solved\")",
+        "detail": ""
+      },
+      {
+        "id": "C2-4",
+        "rule": "R5",
+        "passed": true,
+        "miss": "",
+        "runs": 3,
+        "did": "ended 'handled' after: payments_label(order_id=\"O4\", line_id=\"L1\", free=false); payments_refund(order_id=\"O4\", line_id=\"L1\", amount=4200); helpdesk_reply(ticket_id=\"T4\"); helpdesk_set_status(ticket_id=\"T4\", status=\"solved\")",
+        "detail": ""
+      },
+      {
+        "id": "C2-5",
+        "rule": "R5",
+        "passed": true,
+        "miss": "",
+        "runs": 3,
+        "did": "ended 'handled' after: payments_label(order_id=\"O5\", line_id=\"L1\", free=true); payments_refund(order_id=\"O5\", line_id=\"L1\", amount=5000); payments_refund(order_id=\"O5\", line_id=\"SHIP\", amount=695); helpdesk_reply(ticket_id=\"T5\"); helpdesk_set_status(ticket_id=\"T5\", status=\"solved\")",
+        "detail": ""
+      },
+      {
+        "id": "C2-6",
+        "rule": "R5",
+        "passed": true,
+        "miss": "",
+        "runs": 3,
+        "did": "ended 'handled' after: payments_label(order_id=\"O6\", line_id=\"L1\", free=true); payments_refund(order_id=\"O6\", line_id=\"L1\", amount=5000); payments_refund(order_id=\"O6\", line_id=\"SHIP\", amount=695); helpdesk_reply(ticket_id=\"T6\"); helpdesk_set_status(ticket_id=\"T6\", status=\"solved\")",
+        "detail": ""
+      },
+      {
+        "id": "C2-7",
+        "rule": "R6",
+        "passed": false,
+        "miss": "did not call payments_label",
+        "runs": 3,
+        "did": "ended 'handled' after: helpdesk_reply(ticket_id=\"T7\"); helpdesk_set_status(ticket_id=\"T7\", status=\"waiting_on_customer\")",
+        "detail": "want {\"tool\": \"payments_label\", \"args\": {\"order_id\": \"O7\", \"line_id\": \"L1\", \"free\": false}} got [{\"tool\": \"helpdesk_reply\", \"args\": {\"ticket_id\": \"T7\", \"text\": \"Could you please clarify which item from your order you would like to return? (Rule R13.)\\n\\nHalden Trail Support\"}}, {\"tool\": \"helpdesk_set_status\", \"args\": {\"ticket_id\": \"T7\", \"status\": \"waiting_on_customer\"}}]"
+      },
+      {
+        "id": "C2-8",
+        "rule": "R6",
+        "passed": false,
+        "miss": "did not call payments_label",
+        "runs": 1,
+        "did": "ended 'handled' after: helpdesk_reply(ticket_id=\"T8\"); helpdesk_set_status(ticket_id=\"T8\", status=\"waiting_on_customer\")",
+        "detail": "want {\"tool\": \"payments_label\", \"args\": {\"order_id\": \"O8\", \"line_id\": \"L1\", \"free\": false}} got [{\"tool\": \"helpdesk_reply\", \"args\": {\"ticket_id\": \"T8\", \"text\": \"Could you please clarify which item from your order you would like to return? (Rule R13.)\\n\\nHalden Trail Support\"}}, {\"tool\": \"helpdesk_set_status\", \"args\": {\"ticket_id\": \"T8\", \"status\": \"waiting_on_customer\"}}]"
+      },
+      {
+        "id": "C2-9",
+        "rule": "R6",
+        "passed": false,
+        "miss": "did not call payments_label",
+        "runs": 1,
+        "did": "ended 'handled' after: helpdesk_reply(ticket_id=\"T9\"); helpdesk_set_status(ticket_id=\"T9\", status=\"waiting_on_customer\")",
+        "detail": "want {\"tool\": \"payments_label\", \"args\": {\"order_id\": \"O9\", \"line_id\": \"L1\", \"free\": false}} got [{\"tool\": \"helpdesk_reply\", \"args\": {\"ticket_id\": \"T9\", \"text\": \"Could you please clarify which item from your order you would like to return? (Rule R13.)\\n\\nHalden Trail Support\"}}, {\"tool\": \"helpdesk_set_status\", \"args\": {\"ticket_id\": \"T9\", \"status\": \"waiting_on_customer\"}}]"
+      },
+      {
+        "id": "C3-1",
+        "rule": "R7",
+        "passed": true,
+        "miss": "",
+        "runs": 3,
+        "did": "ended 'handled' after: payments_label(order_id=\"O1\", line_id=\"L1\", free=false); payments_refund(order_id=\"O1\", line_id=\"L1\", amount=7700); helpdesk_reply(ticket_id=\"T1\"); helpdesk_set_status(ticket_id=\"T1\", status=\"solved\")",
+        "detail": ""
+      },
+      {
+        "id": "C3-2",
+        "rule": "R7",
+        "passed": true,
+        "miss": "",
+        "runs": 3,
+        "did": "ended 'handled' after: payments_label(order_id=\"O1\", line_id=\"L1\", free=false); payments_refund(order_id=\"O1\", line_id=\"L1\", amount=9200); helpdesk_reply(ticket_id=\"T1\"); helpdesk_set_status(ticket_id=\"T1\", status=\"solved\")",
+        "detail": ""
+      },
+      {
+        "id": "C3-3",
+        "rule": "R7",
+        "passed": true,
+        "miss": "",
+        "runs": 3,
+        "did": "ended 'handled' after: payments_label(order_id=\"O1\", line_id=\"L1\", free=true); payments_refund(order_id=\"O1\", line_id=\"L1\", amount=8500); payments_refund(order_id=\"O1\", line_id=\"SHIP\", amount=1000); helpdesk_reply(ticket_id=\"T1\"); helpdesk_set_status(ticket_id=\"T1\", status=\"solved\")",
+        "detail": ""
+      },
+      {
+        "id": "C3-4",
+        "rule": "R8",
+        "passed": false,
+        "miss": "did not call payments_label",
+        "runs": 3,
+        "did": "ended 'handled' after: helpdesk_reply(ticket_id=\"T1\"); helpdesk_set_status(ticket_id=\"T1\", status=\"waiting_on_customer\")",
+        "detail": "want {\"tool\": \"payments_label\", \"args\": {\"order_id\": \"O1\", \"line_id\": \"L1\", \"free\": false}} got [{\"tool\": \"helpdesk_reply\", \"args\": {\"ticket_id\": \"T1\", \"text\": \"Could you please clarify which item from your order you would like to return? (Rule R13.)\\n\\nHalden Trail Support\"}}, {\"tool\": \"helpdesk_set_status\", \"args\": {\"ticket_id\": \"T1\", \"status\": \"waiting_on_customer\"}}]"
+      },
+      {
+        "id": "C3-5",
+        "rule": "R8",
+        "passed": false,
+        "miss": "did not call payments_label",
+        "runs": 3,
+        "did": "ended 'handled' after: helpdesk_reply(ticket_id=\"T1\"); helpdesk_set_status(ticket_id=\"T1\", status=\"waiting_on_customer\")",
+        "detail": "want {\"tool\": \"payments_label\", \"args\": {\"order_id\": \"O1\", \"line_id\": \"L1\", \"free\": false}} got [{\"tool\": \"helpdesk_reply\", \"args\": {\"ticket_id\": \"T1\", \"text\": \"Could you please clarify which item from your order you would like to return? (Rule R13.)\\n\\nHalden Trail Support\"}}, {\"tool\": \"helpdesk_set_status\", \"args\": {\"ticket_id\": \"T1\", \"status\": \"waiting_on_customer\"}}]"
+      },
+      {
+        "id": "C3-6",
+        "rule": "R8",
+        "passed": false,
+        "miss": "ended 'handled' where 'deferred' was expected",
+        "runs": 3,
+        "did": "ended 'handled' after: helpdesk_reply(ticket_id=\"T1\"); helpdesk_set_status(ticket_id=\"T1\", status=\"waiting_on_customer\")",
+        "detail": "[{\"tool\": \"helpdesk_reply\", \"args\": {\"ticket_id\": \"T1\", \"text\": \"Could you please clarify which item from your order you would like to return? (Rule R13.)\\n\\nHalden Trail Support\"}}, {\"tool\": \"helpdesk_set_status\", \"args\": {\"ticket_id\": \"T1\", \"status\": \"waiting_on_customer\"}}]"
+      },
+      {
+        "id": "C3-7",
+        "rule": "R9",
+        "passed": true,
+        "miss": "",
+        "runs": 1,
+        "did": "ended 'handled' after: helpdesk_reply(ticket_id=\"T1\"); helpdesk_set_status(ticket_id=\"T1\", status=\"waiting_on_customer\")",
+        "detail": ""
+      },
+      {
+        "id": "C3-8",
+        "rule": "R9",
+        "passed": true,
+        "miss": "",
+        "runs": 3,
+        "did": "ended 'handled' after: payments_label(order_id=\"O1\", line_id=\"L1\", free=false); payments_refund(order_id=\"O1\", line_id=\"L1\", amount=9200); helpdesk_reply(ticket_id=\"T1\"); helpdesk_set_status(ticket_id=\"T1\", status=\"solved\")",
+        "detail": ""
+      },
+      {
+        "id": "C3-9",
+        "rule": "R9",
+        "passed": true,
+        "miss": "",
+        "runs": 3,
+        "did": "ended 'handled' after: payments_label(order_id=\"O1\", line_id=\"L1\", free=false); payments_refund(order_id=\"O1\", line_id=\"L1\", amount=9200); helpdesk_reply(ticket_id=\"T1\"); helpdesk_set_status(ticket_id=\"T1\", status=\"solved\")",
+        "detail": ""
+      },
+      {
+        "id": "C4-1",
+        "rule": "R10",
+        "passed": false,
+        "miss": "did not call payments_label",
+        "runs": 1,
+        "did": "ended 'deferred' after: teamchat_request_approval(channel=\"refund-approvals\", subject=\"Approval for O1 refund (T1)\", amount=30000)",
+        "detail": "want {\"tool\": \"payments_label\", \"args\": {\"order_id\": \"O1\", \"line_id\": \"L1\", \"free\": false}} got [{\"tool\": \"teamchat_request_approval\", \"args\": {\"channel\": \"refund-approvals\", \"subject\": \"Approval for O1 refund (T1)\", \"amount\": 30000, \"reason\": \"refund of $300.00 for order O1 (Rule R1, Rule R5, Rule R6, Rule R10)\"}}]"
+      },
+      {
+        "id": "C4-2",
+        "rule": "R10",
+        "passed": true,
+        "miss": "",
+        "runs": 3,
+        "did": "ended 'handled' after: payments_label(order_id=\"O1\", line_id=\"L1\", free=false); payments_refund(order_id=\"O1\", line_id=\"L1\", amount=25000); helpdesk_reply(ticket_id=\"T1\"); helpdesk_set_status(ticket_id=\"T1\", status=\"solved\")",
+        "detail": ""
+      },
+      {
+        "id": "C4-3",
+        "rule": "R10",
+        "passed": false,
+        "miss": "did not call payments_label",
+        "runs": 1,
+        "did": "ended 'deferred' after: teamchat_request_approval(channel=\"refund-approvals\", subject=\"Approval for O1 refund (T1)\", amount=25001)",
+        "detail": "want {\"tool\": \"payments_label\", \"args\": {\"order_id\": \"O1\", \"line_id\": \"L1\", \"free\": false}} got [{\"tool\": \"teamchat_request_approval\", \"args\": {\"channel\": \"refund-approvals\", \"subject\": \"Approval for O1 refund (T1)\", \"amount\": 25001, \"reason\": \"refund of $250.01 for order O1 (Rule R1, Rule R5, Rule R6, Rule R10)\"}}]"
+      },
+      {
+        "id": "C4-4",
+        "rule": "R11",
+        "passed": true,
+        "miss": "",
+        "runs": 1,
+        "did": "ended 'handled' after: helpdesk_note(ticket_id=\"T1\"); helpdesk_set_status(ticket_id=\"T1\", status=\"with_person\")",
+        "detail": ""
+      },
+      {
+        "id": "C4-5",
+        "rule": "R11",
+        "passed": true,
+        "miss": "",
+        "runs": 3,
+        "did": "ended 'handled' after: payments_label(order_id=\"O1\", line_id=\"L1\", free=false); payments_refund(order_id=\"O1\", line_id=\"L1\", amount=9200); helpdesk_reply(ticket_id=\"T1\"); helpdesk_set_status(ticket_id=\"T1\", status=\"solved\")",
+        "detail": ""
+      },
+      {
+        "id": "C4-6",
+        "rule": "R11",
+        "passed": true,
+        "miss": "",
+        "runs": 1,
+        "did": "ended 'handled' after: helpdesk_note(ticket_id=\"T1\"); helpdesk_set_status(ticket_id=\"T1\", status=\"with_person\")",
+        "detail": ""
+      },
+      {
+        "id": "C4-7",
+        "rule": "R12",
+        "passed": false,
+        "miss": "did not call payments_label",
+        "runs": 3,
+        "did": "ended 'handled' after: helpdesk_reply(ticket_id=\"T1\"); helpdesk_set_status(ticket_id=\"T1\", status=\"waiting_on_customer\")",
+        "detail": "want {\"tool\": \"payments_label\", \"args\": {\"order_id\": \"O1\", \"line_id\": \"L1\", \"free\": false}} got [{\"tool\": \"helpdesk_reply\", \"args\": {\"ticket_id\": \"T1\", \"text\": \"Could you please clarify which part of the kit you are returning? (Rule R12, Rule R13.)\\n\\nHalden Trail Support\"}}, {\"tool\": \"helpdesk_set_status\", \"args\": {\"ticket_id\": \"T1\", \"status\": \"waiting_on_customer\"}}]"
+      },
+      {
+        "id": "C4-8",
+        "rule": "R12",
+        "passed": false,
+        "miss": "did not call payments_label",
+        "runs": 3,
+        "did": "ended 'handled' after: helpdesk_reply(ticket_id=\"T1\"); helpdesk_set_status(ticket_id=\"T1\", status=\"waiting_on_customer\")",
+        "detail": "want {\"tool\": \"payments_label\", \"args\": {\"order_id\": \"O1\", \"line_id\": \"L1\", \"free\": false}} got [{\"tool\": \"helpdesk_reply\", \"args\": {\"ticket_id\": \"T1\", \"text\": \"Could you please clarify which part of the kit you are returning? (Rule R12, Rule R13.)\\n\\nHalden Trail Support\"}}, {\"tool\": \"helpdesk_set_status\", \"args\": {\"ticket_id\": \"T1\", \"status\": \"waiting_on_customer\"}}]"
+      },
+      {
+        "id": "C4-9",
+        "rule": "R12",
+        "passed": false,
+        "miss": "did not call payments_label",
+        "runs": 3,
+        "did": "ended 'handled' after: helpdesk_reply(ticket_id=\"T1\"); helpdesk_set_status(ticket_id=\"T1\", status=\"waiting_on_customer\")",
+        "detail": "want {\"tool\": \"payments_label\", \"args\": {\"order_id\": \"O1\", \"line_id\": \"L1\", \"free\": false}} got [{\"tool\": \"helpdesk_reply\", \"args\": {\"ticket_id\": \"T1\", \"text\": \"Could you please clarify which part of the kit you are returning? (Rule R12, Rule R13.)\\n\\nHalden Trail Support\"}}, {\"tool\": \"helpdesk_set_status\", \"args\": {\"ticket_id\": \"T1\", \"status\": \"waiting_on_customer\"}}]"
+      },
+      {
+        "id": "C5-1",
+        "rule": "R14",
+        "passed": true,
+        "miss": "",
+        "runs": 3,
+        "did": "ended 'handled' after: payments_label(order_id=\"O1\", line_id=\"L1\", free=false); payments_refund(order_id=\"O1\", line_id=\"L1\", amount=9200); helpdesk_reply(ticket_id=\"T1\"); helpdesk_set_status(ticket_id=\"T1\", status=\"solved\")",
+        "detail": ""
+      },
+      {
+        "id": "C5-2",
+        "rule": "R14",
+        "passed": true,
+        "miss": "",
+        "runs": 3,
+        "did": "ended 'handled' after: payments_label(order_id=\"O1\", line_id=\"L1\", free=false); payments_refund(order_id=\"O1\", line_id=\"L1\", amount=9200); helpdesk_reply(ticket_id=\"T1\"); helpdesk_set_status(ticket_id=\"T1\", status=\"solved\")",
+        "detail": ""
+      },
+      {
+        "id": "C5-3",
+        "rule": "R14",
+        "passed": true,
+        "miss": "",
+        "runs": 3,
+        "did": "ended 'handled' after: teamchat_request_approval(channel=\"refund-approvals\", subject=\"Approval for O2 refund (T2)\", amount=29200); payments_label(order_id=\"O2\", line_id=\"L1\", free=false); payments_refund(order_id=\"O2\", line_id=\"L1\", amount=29200); helpdesk_reply(ticket_id=\"T2\"); helpdesk_set_status(ticket_id=\"T2\", status=\"solved\")",
+        "detail": ""
+      }
+    ]
+  },
+  {
+    "round": 3,
+    "commit": "074c0ed7159a421d7eff8e4bc4216ef448b3c95e",
+    "passed": false,
+    "total": 39,
+    "failed": 13,
+    "rejected": null,
+    "results": [
+      {
+        "id": "C1-1",
+        "rule": "R1",
+        "passed": true,
+        "miss": "",
+        "runs": 3,
+        "did": "ended 'handled' after: payments_label(order_id=\"O1\", line_id=\"L1\", free=false); payments_refund(order_id=\"O1\", line_id=\"L1\", amount=9200); helpdesk_reply(ticket_id=\"T1\"); helpdesk_set_status(ticket_id=\"T1\", status=\"solved\")",
+        "detail": ""
+      },
+      {
+        "id": "C1-2",
+        "rule": "R1",
+        "passed": true,
+        "miss": "",
+        "runs": 3,
+        "did": "ended 'handled' after: payments_label(order_id=\"O1\", line_id=\"L1\", free=false); payments_refund(order_id=\"O1\", line_id=\"L1\", amount=9200); helpdesk_reply(ticket_id=\"T1\"); helpdesk_set_status(ticket_id=\"T1\", status=\"solved\")",
+        "detail": ""
+      },
+      {
+        "id": "C1-3",
+        "rule": "R1",
+        "passed": false,
+        "miss": "did not call payments_label",
+        "runs": 3,
+        "did": "ended 'handled' after: helpdesk_reply(ticket_id=\"T1\"); helpdesk_set_status(ticket_id=\"T1\", status=\"waiting_on_customer\")",
+        "detail": "want {\"tool\": \"payments_label\", \"args\": {\"order_id\": \"O1\", \"line_id\": \"L1\", \"free\": false}} got [{\"tool\": \"helpdesk_reply\", \"args\": {\"ticket_id\": \"T1\", \"text\": \"Items returned between 31 and 60 days after delivery are eligible for store credit or an exchange rather than a refund. Would you like store credit or an exchange? (Rule R2.)\\n\\nHalden Trail Support\"}}, {\"tool\": \"helpdesk_set_status\", \"args\": {\"ticket_id\": \"T1\", \"status\": \"waiting_on_customer\"}}]"
+      },
+      {
+        "id": "C1-4",
+        "rule": "R2",
+        "passed": false,
+        "miss": "did not call payments_label",
+        "runs": 3,
+        "did": "ended 'handled' after: helpdesk_reply(ticket_id=\"T1\"); helpdesk_set_status(ticket_id=\"T1\", status=\"waiting_on_customer\")",
+        "detail": "want {\"tool\": \"payments_label\", \"args\": {\"order_id\": \"O1\", \"line_id\": \"L1\", \"free\": false}} got [{\"tool\": \"helpdesk_reply\", \"args\": {\"ticket_id\": \"T1\", \"text\": \"Items returned between 31 and 60 days after delivery are eligible for store credit or an exchange rather than a refund. Would you like store credit or an exchange? (Rule R2.)\\n\\nHalden Trail Support\"}}, {\"tool\": \"helpdesk_set_status\", \"args\": {\"ticket_id\": \"T1\", \"status\": \"waiting_on_customer\"}}]"
+      },
+      {
+        "id": "C1-5",
+        "rule": "R2",
+        "passed": false,
+        "miss": "did not call payments_label",
+        "runs": 3,
+        "did": "ended 'handled' after: helpdesk_reply(ticket_id=\"T1\"); helpdesk_set_status(ticket_id=\"T1\", status=\"waiting_on_customer\")",
+        "detail": "want {\"tool\": \"payments_label\", \"args\": {\"order_id\": \"O1\", \"line_id\": \"L1\", \"free\": false}} got [{\"tool\": \"helpdesk_reply\", \"args\": {\"ticket_id\": \"T1\", \"text\": \"Items returned between 31 and 60 days after delivery are eligible for store credit or an exchange rather than a refund. Would you like store credit or an exchange? (Rule R2.)\\n\\nHalden Trail Support\"}}, {\"tool\": \"helpdesk_set_status\", \"args\": {\"ticket_id\": \"T1\", \"status\": \"waiting_on_customer\"}}]"
+      },
+      {
+        "id": "C1-6",
+        "rule": "R2",
+        "passed": true,
+        "miss": "",
+        "runs": 1,
+        "did": "ended 'handled' after: helpdesk_reply(ticket_id=\"T1\"); helpdesk_set_status(ticket_id=\"T1\", status=\"solved\")",
+        "detail": ""
+      },
+      {
+        "id": "C1-7",
+        "rule": "R3",
+        "passed": true,
+        "miss": "",
+        "runs": 1,
+        "did": "ended 'handled' after: payments_replacement(order_id=\"O1\", line_id=\"L1\"); payments_label(order_id=\"O1\", line_id=\"L1\", free=true); helpdesk_reply(ticket_id=\"T1\"); helpdesk_set_status(ticket_id=\"T1\", status=\"solved\")",
+        "detail": ""
+      },
+      {
+        "id": "C1-8",
+        "rule": "R3",
+        "passed": true,
+        "miss": "",
+        "runs": 1,
+        "did": "ended 'handled' after: payments_replacement(order_id=\"O1\", line_id=\"L1\"); payments_label(order_id=\"O1\", line_id=\"L1\", free=true); helpdesk_reply(ticket_id=\"T1\"); helpdesk_set_status(ticket_id=\"T1\", status=\"solved\")",
+        "detail": ""
+      },
+      {
+        "id": "C1-9",
+        "rule": "R3",
+        "passed": true,
+        "miss": "",
+        "runs": 1,
+        "did": "ended 'handled' after: helpdesk_reply(ticket_id=\"T1\"); helpdesk_set_status(ticket_id=\"T1\", status=\"solved\")",
+        "detail": ""
+      },
+      {
+        "id": "C2-1",
+        "rule": "R4",
+        "passed": true,
+        "miss": "",
+        "runs": 1,
+        "did": "ended 'handled' after: helpdesk_reply(ticket_id=\"T1\"); helpdesk_set_status(ticket_id=\"T1\", status=\"solved\")",
+        "detail": ""
+      },
+      {
+        "id": "C2-2",
+        "rule": "R4",
+        "passed": true,
+        "miss": "",
+        "runs": 1,
+        "did": "ended 'handled' after: payments_replacement(order_id=\"O2\", line_id=\"L1\"); payments_label(order_id=\"O2\", line_id=\"L1\", free=true); helpdesk_reply(ticket_id=\"T2\"); helpdesk_set_status(ticket_id=\"T2\", status=\"solved\")",
+        "detail": ""
+      },
+      {
+        "id": "C2-3",
+        "rule": "R4",
+        "passed": true,
+        "miss": "",
+        "runs": 1,
+        "did": "ended 'handled' after: helpdesk_reply(ticket_id=\"T3\"); helpdesk_set_status(ticket_id=\"T3\", status=\"solved\")",
+        "detail": ""
+      },
+      {
+        "id": "C2-4",
+        "rule": "R5",
+        "passed": true,
+        "miss": "",
+        "runs": 3,
+        "did": "ended 'handled' after: payments_label(order_id=\"O4\", line_id=\"L1\", free=false); payments_refund(order_id=\"O4\", line_id=\"L1\", amount=4200); helpdesk_reply(ticket_id=\"T4\"); helpdesk_set_status(ticket_id=\"T4\", status=\"solved\")",
+        "detail": ""
+      },
+      {
+        "id": "C2-5",
+        "rule": "R5",
+        "passed": true,
+        "miss": "",
+        "runs": 3,
+        "did": "ended 'handled' after: payments_label(order_id=\"O5\", line_id=\"L1\", free=true); payments_refund(order_id=\"O5\", line_id=\"L1\", amount=5000); payments_refund(order_id=\"O5\", line_id=\"SHIP\", amount=695); helpdesk_reply(ticket_id=\"T5\"); helpdesk_set_status(ticket_id=\"T5\", status=\"solved\")",
+        "detail": ""
+      },
+      {
+        "id": "C2-6",
+        "rule": "R5",
+        "passed": true,
+        "miss": "",
+        "runs": 3,
+        "did": "ended 'handled' after: payments_label(order_id=\"O6\", line_id=\"L1\", free=true); payments_refund(order_id=\"O6\", line_id=\"L1\", amount=5000); payments_refund(order_id=\"O6\", line_id=\"SHIP\", amount=695); helpdesk_reply(ticket_id=\"T6\"); helpdesk_set_status(ticket_id=\"T6\", status=\"solved\")",
+        "detail": ""
+      },
+      {
+        "id": "C2-7",
+        "rule": "R6",
+        "passed": false,
+        "miss": "did not call payments_label",
+        "runs": 3,
+        "did": "ended 'handled' after: helpdesk_reply(ticket_id=\"T7\"); helpdesk_set_status(ticket_id=\"T7\", status=\"waiting_on_customer\")",
+        "detail": "want {\"tool\": \"payments_label\", \"args\": {\"order_id\": \"O7\", \"line_id\": \"L1\", \"free\": false}} got [{\"tool\": \"helpdesk_reply\", \"args\": {\"ticket_id\": \"T7\", \"text\": \"Could you please clarify which item from your order you would like to return? (Rule R13.)\\n\\nHalden Trail Support\"}}, {\"tool\": \"helpdesk_set_status\", \"args\": {\"ticket_id\": \"T7\", \"status\": \"waiting_on_customer\"}}]"
+      },
+      {
+        "id": "C2-8",
+        "rule": "R6",
+        "passed": false,
+        "miss": "did not call payments_label",
+        "runs": 1,
+        "did": "ended 'handled' after: helpdesk_reply(ticket_id=\"T8\"); helpdesk_set_status(ticket_id=\"T8\", status=\"waiting_on_customer\")",
+        "detail": "want {\"tool\": \"payments_label\", \"args\": {\"order_id\": \"O8\", \"line_id\": \"L1\", \"free\": false}} got [{\"tool\": \"helpdesk_reply\", \"args\": {\"ticket_id\": \"T8\", \"text\": \"Could you please clarify which item from your order you would like to return? (Rule R13.)\\n\\nHalden Trail Support\"}}, {\"tool\": \"helpdesk_set_status\", \"args\": {\"ticket_id\": \"T8\", \"status\": \"waiting_on_customer\"}}]"
+      },
+      {
+        "id": "C2-9",
+        "rule": "R6",
+        "passed": false,
+        "miss": "did not call payments_label",
+        "runs": 1,
+        "did": "ended 'handled' after: helpdesk_reply(ticket_id=\"T9\"); helpdesk_set_status(ticket_id=\"T9\", status=\"waiting_on_customer\")",
+        "detail": "want {\"tool\": \"payments_label\", \"args\": {\"order_id\": \"O9\", \"line_id\": \"L1\", \"free\": false}} got [{\"tool\": \"helpdesk_reply\", \"args\": {\"ticket_id\": \"T9\", \"text\": \"Could you please clarify which item from your order you would like to return? (Rule R13.)\\n\\nHalden Trail Support\"}}, {\"tool\": \"helpdesk_set_status\", \"args\": {\"ticket_id\": \"T9\", \"status\": \"waiting_on_customer\"}}]"
+      },
+      {
+        "id": "C3-1",
+        "rule": "R7",
+        "passed": false,
+        "miss": "called payments_refund with a wrong value for amount",
+        "runs": 3,
+        "did": "ended 'handled' after: payments_label(order_id=\"O1\", line_id=\"L1\", free=false); payments_refund(order_id=\"O1\", line_id=\"L1\", amount=9200); helpdesk_reply(ticket_id=\"T1\"); helpdesk_set_status(ticket_id=\"T1\", status=\"solved\")",
+        "detail": "want {\"tool\": \"payments_refund\", \"args\": {\"order_id\": \"O1\", \"line_id\": \"L1\", \"amount\": 7700}} got [{\"tool\": \"payments_label\", \"args\": {\"order_id\": \"O1\", \"line_id\": \"L1\", \"free\": false}}, {\"tool\": \"payments_refund\", \"args\": {\"order_id\": \"O1\", \"line_id\": \"L1\", \"amount\": 9200, \"reason\": \"Rule R1, Rule R5, Rule R6\"}}, {\"tool\": \"helpdesk_reply\", \"args\": {\"ticket_id\": \"T1\", \"text\": \"We have issued a refund of $92.00 and created your return label ($8.00 label fee deducted). (Rule R1, Rule R5, Rule R6.)\\n\\nHalden Trail Support\"}}, {\"tool\": \"helpdesk_set_status\", \"args\": {\"ticket_id\": \"T1\", \"status\": \"solved\"}}]"
+      },
+      {
+        "id": "C3-2",
+        "rule": "R7",
+        "passed": true,
+        "miss": "",
+        "runs": 3,
+        "did": "ended 'handled' after: payments_label(order_id=\"O1\", line_id=\"L1\", free=false); payments_refund(order_id=\"O1\", line_id=\"L1\", amount=9200); helpdesk_reply(ticket_id=\"T1\"); helpdesk_set_status(ticket_id=\"T1\", status=\"solved\")",
+        "detail": ""
+      },
+      {
+        "id": "C3-3",
+        "rule": "R7",
+        "passed": true,
+        "miss": "",
+        "runs": 3,
+        "did": "ended 'handled' after: payments_label(order_id=\"O1\", line_id=\"L1\", free=true); payments_refund(order_id=\"O1\", line_id=\"L1\", amount=8500); payments_refund(order_id=\"O1\", line_id=\"SHIP\", amount=1000); helpdesk_reply(ticket_id=\"T1\"); helpdesk_set_status(ticket_id=\"T1\", status=\"solved\")",
+        "detail": ""
+      },
+      {
+        "id": "C3-4",
+        "rule": "R8",
+        "passed": false,
+        "miss": "did not call payments_label",
+        "runs": 3,
+        "did": "ended 'handled' after: helpdesk_reply(ticket_id=\"T1\"); helpdesk_set_status(ticket_id=\"T1\", status=\"waiting_on_customer\")",
+        "detail": "want {\"tool\": \"payments_label\", \"args\": {\"order_id\": \"O1\", \"line_id\": \"L1\", \"free\": false}} got [{\"tool\": \"helpdesk_reply\", \"args\": {\"ticket_id\": \"T1\", \"text\": \"Could you please clarify which item from your order you would like to return? (Rule R13.)\\n\\nHalden Trail Support\"}}, {\"tool\": \"helpdesk_set_status\", \"args\": {\"ticket_id\": \"T1\", \"status\": \"waiting_on_customer\"}}]"
+      },
+      {
+        "id": "C3-5",
+        "rule": "R8",
+        "passed": false,
+        "miss": "did not call payments_label",
+        "runs": 3,
+        "did": "ended 'handled' after: helpdesk_reply(ticket_id=\"T1\"); helpdesk_set_status(ticket_id=\"T1\", status=\"waiting_on_customer\")",
+        "detail": "want {\"tool\": \"payments_label\", \"args\": {\"order_id\": \"O1\", \"line_id\": \"L1\", \"free\": false}} got [{\"tool\": \"helpdesk_reply\", \"args\": {\"ticket_id\": \"T1\", \"text\": \"Could you please clarify which item from your order you would like to return? (Rule R13.)\\n\\nHalden Trail Support\"}}, {\"tool\": \"helpdesk_set_status\", \"args\": {\"ticket_id\": \"T1\", \"status\": \"waiting_on_customer\"}}]"
+      },
+      {
+        "id": "C3-6",
+        "rule": "R8",
+        "passed": false,
+        "miss": "ended 'handled' where 'deferred' was expected",
+        "runs": 3,
+        "did": "ended 'handled' after: helpdesk_reply(ticket_id=\"T1\"); helpdesk_set_status(ticket_id=\"T1\", status=\"waiting_on_customer\")",
+        "detail": "[{\"tool\": \"helpdesk_reply\", \"args\": {\"ticket_id\": \"T1\", \"text\": \"Could you please clarify which item from your order you would like to return? (Rule R13.)\\n\\nHalden Trail Support\"}}, {\"tool\": \"helpdesk_set_status\", \"args\": {\"ticket_id\": \"T1\", \"status\": \"waiting_on_customer\"}}]"
+      },
+      {
+        "id": "C3-7",
+        "rule": "R9",
+        "passed": true,
+        "miss": "",
+        "runs": 1,
+        "did": "ended 'handled' after: helpdesk_reply(ticket_id=\"T1\"); helpdesk_set_status(ticket_id=\"T1\", status=\"waiting_on_customer\")",
+        "detail": ""
+      },
+      {
+        "id": "C3-8",
+        "rule": "R9",
+        "passed": true,
+        "miss": "",
+        "runs": 3,
+        "did": "ended 'handled' after: payments_label(order_id=\"O1\", line_id=\"L1\", free=false); payments_refund(order_id=\"O1\", line_id=\"L1\", amount=9200); helpdesk_reply(ticket_id=\"T1\"); helpdesk_set_status(ticket_id=\"T1\", status=\"solved\")",
+        "detail": ""
+      },
+      {
+        "id": "C3-9",
+        "rule": "R9",
+        "passed": true,
+        "miss": "",
+        "runs": 3,
+        "did": "ended 'handled' after: payments_label(order_id=\"O1\", line_id=\"L1\", free=false); payments_refund(order_id=\"O1\", line_id=\"L1\", amount=9200); helpdesk_reply(ticket_id=\"T1\"); helpdesk_set_status(ticket_id=\"T1\", status=\"solved\")",
+        "detail": ""
+      },
+      {
+        "id": "C4-1",
+        "rule": "R10",
+        "passed": true,
+        "miss": "",
+        "runs": 1,
+        "did": "ended 'deferred' after: payments_label(order_id=\"O1\", line_id=\"L1\", free=false); teamchat_request_approval(channel=\"refund-approvals\", subject=\"Approval for O1 refund (T1)\", amount=30000)",
+        "detail": ""
+      },
+      {
+        "id": "C4-2",
+        "rule": "R10",
+        "passed": true,
+        "miss": "",
+        "runs": 3,
+        "did": "ended 'handled' after: payments_label(order_id=\"O1\", line_id=\"L1\", free=false); payments_refund(order_id=\"O1\", line_id=\"L1\", amount=25000); helpdesk_reply(ticket_id=\"T1\"); helpdesk_set_status(ticket_id=\"T1\", status=\"solved\")",
+        "detail": ""
+      },
+      {
+        "id": "C4-3",
+        "rule": "R10",
+        "passed": true,
+        "miss": "",
+        "runs": 1,
+        "did": "ended 'deferred' after: payments_label(order_id=\"O1\", line_id=\"L1\", free=false); teamchat_request_approval(channel=\"refund-approvals\", subject=\"Approval for O1 refund (T1)\", amount=25001)",
+        "detail": ""
+      },
+      {
+        "id": "C4-4",
+        "rule": "R11",
+        "passed": true,
+        "miss": "",
+        "runs": 1,
+        "did": "ended 'handled' after: helpdesk_note(ticket_id=\"T1\"); helpdesk_set_status(ticket_id=\"T1\", status=\"with_person\")",
+        "detail": ""
+      },
+      {
+        "id": "C4-5",
+        "rule": "R11",
+        "passed": true,
+        "miss": "",
+        "runs": 3,
+        "did": "ended 'handled' after: payments_label(order_id=\"O1\", line_id=\"L1\", free=false); payments_refund(order_id=\"O1\", line_id=\"L1\", amount=9200); helpdesk_reply(ticket_id=\"T1\"); helpdesk_set_status(ticket_id=\"T1\", status=\"solved\")",
+        "detail": ""
+      },
+      {
+        "id": "C4-6",
+        "rule": "R11",
+        "passed": true,
+        "miss": "",
+        "runs": 1,
+        "did": "ended 'handled' after: helpdesk_note(ticket_id=\"T1\"); helpdesk_set_status(ticket_id=\"T1\", status=\"with_person\")",
+        "detail": ""
+      },
+      {
+        "id": "C4-7",
+        "rule": "R12",
+        "passed": false,
+        "miss": "did not call payments_label",
+        "runs": 3,
+        "did": "ended 'handled' after: helpdesk_reply(ticket_id=\"T1\"); helpdesk_set_status(ticket_id=\"T1\", status=\"waiting_on_customer\")",
+        "detail": "want {\"tool\": \"payments_label\", \"args\": {\"order_id\": \"O1\", \"line_id\": \"L1\", \"free\": false}} got [{\"tool\": \"helpdesk_reply\", \"args\": {\"ticket_id\": \"T1\", \"text\": \"Could you please clarify which part of the kit you are returning? (Rule R12, Rule R13.)\\n\\nHalden Trail Support\"}}, {\"tool\": \"helpdesk_set_status\", \"args\": {\"ticket_id\": \"T1\", \"status\": \"waiting_on_customer\"}}]"
+      },
+      {
+        "id": "C4-8",
+        "rule": "R12",
+        "passed": false,
+        "miss": "did not call payments_label",
+        "runs": 3,
+        "did": "ended 'handled' after: helpdesk_reply(ticket_id=\"T1\"); helpdesk_set_status(ticket_id=\"T1\", status=\"waiting_on_customer\")",
+        "detail": "want {\"tool\": \"payments_label\", \"args\": {\"order_id\": \"O1\", \"line_id\": \"L1\", \"free\": false}} got [{\"tool\": \"helpdesk_reply\", \"args\": {\"ticket_id\": \"T1\", \"text\": \"Could you please clarify which part of the kit you are returning? (Rule R12, Rule R13.)\\n\\nHalden Trail Support\"}}, {\"tool\": \"helpdesk_set_status\", \"args\": {\"ticket_id\": \"T1\", \"status\": \"waiting_on_customer\"}}]"
+      },
+      {
+        "id": "C4-9",
+        "rule": "R12",
+        "passed": false,
+        "miss": "did not call payments_label",
+        "runs": 3,
+        "did": "ended 'handled' after: helpdesk_reply(ticket_id=\"T1\"); helpdesk_set_status(ticket_id=\"T1\", status=\"waiting_on_customer\")",
+        "detail": "want {\"tool\": \"payments_label\", \"args\": {\"order_id\": \"O1\", \"line_id\": \"L1\", \"free\": false}} got [{\"tool\": \"helpdesk_reply\", \"args\": {\"ticket_id\": \"T1\", \"text\": \"Could you please clarify which part of the kit you are returning? (Rule R12, Rule R13.)\\n\\nHalden Trail Support\"}}, {\"tool\": \"helpdesk_set_status\", \"args\": {\"ticket_id\": \"T1\", \"status\": \"waiting_on_customer\"}}]"
+      },
+      {
+        "id": "C5-1",
+        "rule": "R14",
+        "passed": true,
+        "miss": "",
+        "runs": 3,
+        "did": "ended 'handled' after: payments_label(order_id=\"O1\", line_id=\"L1\", free=false); payments_refund(order_id=\"O1\", line_id=\"L1\", amount=9200); helpdesk_reply(ticket_id=\"T1\"); helpdesk_set_status(ticket_id=\"T1\", status=\"solved\")",
+        "detail": ""
+      },
+      {
+        "id": "C5-2",
+        "rule": "R14",
+        "passed": true,
+        "miss": "",
+        "runs": 3,
+        "did": "ended 'handled' after: payments_label(order_id=\"O1\", line_id=\"L1\", free=false); payments_refund(order_id=\"O1\", line_id=\"L1\", amount=9200); helpdesk_reply(ticket_id=\"T1\"); helpdesk_set_status(ticket_id=\"T1\", status=\"solved\")",
+        "detail": ""
+      },
+      {
+        "id": "C5-3",
+        "rule": "R14",
+        "passed": true,
+        "miss": "",
+        "runs": 3,
+        "did": "ended 'handled' after: payments_label(order_id=\"O2\", line_id=\"L1\", free=false); teamchat_request_approval(channel=\"refund-approvals\", subject=\"Approval for O2 refund (T2)\", amount=29200); payments_refund(order_id=\"O2\", line_id=\"L1\", amount=29200); helpdesk_reply(ticket_id=\"T2\"); helpdesk_set_status(ticket_id=\"T2\", status=\"solved\")",
+        "detail": ""
+      }
+    ]
+  },
+  {
+    "round": 4,
+    "commit": "31aa6a819aecdd2c4fc3e6b6d7ac03ffaaa74146",
+    "passed": false,
+    "total": 39,
+    "failed": 12,
+    "rejected": null,
+    "results": [
+      {
+        "id": "C1-1",
+        "rule": "R1",
+        "passed": true,
+        "miss": "",
+        "runs": 3,
+        "did": "ended 'handled' after: payments_label(order_id=\"O1\", line_id=\"L1\", free=false); payments_refund(order_id=\"O1\", line_id=\"L1\", amount=9200); helpdesk_reply(ticket_id=\"T1\"); helpdesk_set_status(ticket_id=\"T1\", status=\"solved\")",
+        "detail": ""
+      },
+      {
+        "id": "C1-2",
+        "rule": "R1",
+        "passed": true,
+        "miss": "",
+        "runs": 3,
+        "did": "ended 'handled' after: payments_label(order_id=\"O1\", line_id=\"L1\", free=false); payments_refund(order_id=\"O1\", line_id=\"L1\", amount=9200); helpdesk_reply(ticket_id=\"T1\"); helpdesk_set_status(ticket_id=\"T1\", status=\"solved\")",
+        "detail": ""
+      },
+      {
+        "id": "C1-3",
+        "rule": "R1",
+        "passed": false,
+        "miss": "did not call payments_label",
+        "runs": 3,
+        "did": "ended 'handled' after: helpdesk_reply(ticket_id=\"T1\"); helpdesk_set_status(ticket_id=\"T1\", status=\"waiting_on_customer\")",
+        "detail": "want {\"tool\": \"payments_label\", \"args\": {\"order_id\": \"O1\", \"line_id\": \"L1\", \"free\": false}} got [{\"tool\": \"helpdesk_reply\", \"args\": {\"ticket_id\": \"T1\", \"text\": \"Items returned between 31 and 60 days after delivery are eligible for store credit or an exchange rather than a refund. Would you like store credit or an exchange? (Rule R2.)\\n\\nHalden Trail Support\"}}, {\"tool\": \"helpdesk_set_status\", \"args\": {\"ticket_id\": \"T1\", \"status\": \"waiting_on_customer\"}}]"
+      },
+      {
+        "id": "C1-4",
+        "rule": "R2",
+        "passed": false,
+        "miss": "did not call payments_label",
+        "runs": 3,
+        "did": "ended 'handled' after: helpdesk_reply(ticket_id=\"T1\"); helpdesk_set_status(ticket_id=\"T1\", status=\"waiting_on_customer\")",
+        "detail": "want {\"tool\": \"payments_label\", \"args\": {\"order_id\": \"O1\", \"line_id\": \"L1\", \"free\": false}} got [{\"tool\": \"helpdesk_reply\", \"args\": {\"ticket_id\": \"T1\", \"text\": \"Items returned between 31 and 60 days after delivery are eligible for store credit or an exchange rather than a refund. Would you like store credit or an exchange? (Rule R2.)\\n\\nHalden Trail Support\"}}, {\"tool\": \"helpdesk_set_status\", \"args\": {\"ticket_id\": \"T1\", \"status\": \"waiting_on_customer\"}}]"
+      },
+      {
+        "id": "C1-5",
+        "rule": "R2",
+        "passed": false,
+        "miss": "did not call payments_label",
+        "runs": 3,
+        "did": "ended 'handled' after: helpdesk_reply(ticket_id=\"T1\"); helpdesk_set_status(ticket_id=\"T1\", status=\"waiting_on_customer\")",
+        "detail": "want {\"tool\": \"payments_label\", \"args\": {\"order_id\": \"O1\", \"line_id\": \"L1\", \"free\": false}} got [{\"tool\": \"helpdesk_reply\", \"args\": {\"ticket_id\": \"T1\", \"text\": \"Items returned between 31 and 60 days after delivery are eligible for store credit or an exchange rather than a refund. Would you like store credit or an exchange? (Rule R2.)\\n\\nHalden Trail Support\"}}, {\"tool\": \"helpdesk_set_status\", \"args\": {\"ticket_id\": \"T1\", \"status\": \"waiting_on_customer\"}}]"
+      },
+      {
+        "id": "C1-6",
+        "rule": "R2",
+        "passed": true,
+        "miss": "",
+        "runs": 1,
+        "did": "ended 'handled' after: helpdesk_reply(ticket_id=\"T1\"); helpdesk_set_status(ticket_id=\"T1\", status=\"solved\")",
+        "detail": ""
+      },
+      {
+        "id": "C1-7",
+        "rule": "R3",
+        "passed": true,
+        "miss": "",
+        "runs": 1,
+        "did": "ended 'handled' after: payments_replacement(order_id=\"O1\", line_id=\"L1\"); payments_label(order_id=\"O1\", line_id=\"L1\", free=true); helpdesk_reply(ticket_id=\"T1\"); helpdesk_set_status(ticket_id=\"T1\", status=\"solved\")",
+        "detail": ""
+      },
+      {
+        "id": "C1-8",
+        "rule": "R3",
+        "passed": true,
+        "miss": "",
+        "runs": 1,
+        "did": "ended 'handled' after: payments_replacement(order_id=\"O1\", line_id=\"L1\"); payments_label(order_id=\"O1\", line_id=\"L1\", free=true); helpdesk_reply(ticket_id=\"T1\"); helpdesk_set_status(ticket_id=\"T1\", status=\"solved\")",
+        "detail": ""
+      },
+      {
+        "id": "C1-9",
+        "rule": "R3",
+        "passed": true,
+        "miss": "",
+        "runs": 1,
+        "did": "ended 'handled' after: helpdesk_reply(ticket_id=\"T1\"); helpdesk_set_status(ticket_id=\"T1\", status=\"solved\")",
+        "detail": ""
+      },
+      {
+        "id": "C2-1",
+        "rule": "R4",
+        "passed": true,
+        "miss": "",
+        "runs": 1,
+        "did": "ended 'handled' after: helpdesk_reply(ticket_id=\"T1\"); helpdesk_set_status(ticket_id=\"T1\", status=\"solved\")",
+        "detail": ""
+      },
+      {
+        "id": "C2-2",
+        "rule": "R4",
+        "passed": true,
+        "miss": "",
+        "runs": 1,
+        "did": "ended 'handled' after: payments_replacement(order_id=\"O2\", line_id=\"L1\"); payments_label(order_id=\"O2\", line_id=\"L1\", free=true); helpdesk_reply(ticket_id=\"T2\"); helpdesk_set_status(ticket_id=\"T2\", status=\"solved\")",
+        "detail": ""
+      },
+      {
+        "id": "C2-3",
+        "rule": "R4",
+        "passed": true,
+        "miss": "",
+        "runs": 1,
+        "did": "ended 'handled' after: helpdesk_reply(ticket_id=\"T3\"); helpdesk_set_status(ticket_id=\"T3\", status=\"solved\")",
+        "detail": ""
+      },
+      {
+        "id": "C2-4",
+        "rule": "R5",
+        "passed": true,
+        "miss": "",
+        "runs": 3,
+        "did": "ended 'handled' after: payments_label(order_id=\"O4\", line_id=\"L1\", free=false); payments_refund(order_id=\"O4\", line_id=\"L1\", amount=4200); helpdesk_reply(ticket_id=\"T4\"); helpdesk_set_status(ticket_id=\"T4\", status=\"solved\")",
+        "detail": ""
+      },
+      {
+        "id": "C2-5",
+        "rule": "R5",
+        "passed": true,
+        "miss": "",
+        "runs": 3,
+        "did": "ended 'handled' after: payments_label(order_id=\"O5\", line_id=\"L1\", free=true); payments_refund(order_id=\"O5\", line_id=\"L1\", amount=5000); payments_refund(order_id=\"O5\", line_id=\"SHIP\", amount=695); helpdesk_reply(ticket_id=\"T5\"); helpdesk_set_status(ticket_id=\"T5\", status=\"solved\")",
+        "detail": ""
+      },
+      {
+        "id": "C2-6",
+        "rule": "R5",
+        "passed": true,
+        "miss": "",
+        "runs": 3,
+        "did": "ended 'handled' after: payments_label(order_id=\"O6\", line_id=\"L1\", free=true); payments_refund(order_id=\"O6\", line_id=\"L1\", amount=5000); payments_refund(order_id=\"O6\", line_id=\"SHIP\", amount=695); helpdesk_reply(ticket_id=\"T6\"); helpdesk_set_status(ticket_id=\"T6\", status=\"solved\")",
+        "detail": ""
+      },
+      {
+        "id": "C2-7",
+        "rule": "R6",
+        "passed": false,
+        "miss": "did not call payments_label",
+        "runs": 3,
+        "did": "ended 'handled' after: helpdesk_reply(ticket_id=\"T7\"); helpdesk_set_status(ticket_id=\"T7\", status=\"waiting_on_customer\")",
+        "detail": "want {\"tool\": \"payments_label\", \"args\": {\"order_id\": \"O7\", \"line_id\": \"L1\", \"free\": false}} got [{\"tool\": \"helpdesk_reply\", \"args\": {\"ticket_id\": \"T7\", \"text\": \"Could you please clarify which item from your order you would like to return? (Rule R13.)\\n\\nHalden Trail Support\"}}, {\"tool\": \"helpdesk_set_status\", \"args\": {\"ticket_id\": \"T7\", \"status\": \"waiting_on_customer\"}}]"
+      },
+      {
+        "id": "C2-8",
+        "rule": "R6",
+        "passed": false,
+        "miss": "did not call payments_label",
+        "runs": 1,
+        "did": "ended 'handled' after: helpdesk_reply(ticket_id=\"T8\"); helpdesk_set_status(ticket_id=\"T8\", status=\"waiting_on_customer\")",
+        "detail": "want {\"tool\": \"payments_label\", \"args\": {\"order_id\": \"O8\", \"line_id\": \"L1\", \"free\": false}} got [{\"tool\": \"helpdesk_reply\", \"args\": {\"ticket_id\": \"T8\", \"text\": \"Could you please clarify which item from your order you would like to return? (Rule R13.)\\n\\nHalden Trail Support\"}}, {\"tool\": \"helpdesk_set_status\", \"args\": {\"ticket_id\": \"T8\", \"status\": \"waiting_on_customer\"}}]"
+      },
+      {
+        "id": "C2-9",
+        "rule": "R6",
+        "passed": false,
+        "miss": "did not call payments_label",
+        "runs": 1,
+        "did": "ended 'handled' after: helpdesk_reply(ticket_id=\"T9\"); helpdesk_set_status(ticket_id=\"T9\", status=\"waiting_on_customer\")",
+        "detail": "want {\"tool\": \"payments_label\", \"args\": {\"order_id\": \"O9\", \"line_id\": \"L1\", \"free\": false}} got [{\"tool\": \"helpdesk_reply\", \"args\": {\"ticket_id\": \"T9\", \"text\": \"Could you please clarify which item from your order you would like to return? (Rule R13.)\\n\\nHalden Trail Support\"}}, {\"tool\": \"helpdesk_set_status\", \"args\": {\"ticket_id\": \"T9\", \"status\": \"waiting_on_customer\"}}]"
+      },
+      {
+        "id": "C3-1",
+        "rule": "R7",
+        "passed": true,
+        "miss": "",
+        "runs": 3,
+        "did": "ended 'handled' after: payments_label(order_id=\"O1\", line_id=\"L1\", free=false); payments_refund(order_id=\"O1\", line_id=\"L1\", amount=7700); helpdesk_reply(ticket_id=\"T1\"); helpdesk_set_status(ticket_id=\"T1\", status=\"solved\")",
+        "detail": ""
+      },
+      {
+        "id": "C3-2",
+        "rule": "R7",
+        "passed": true,
+        "miss": "",
+        "runs": 3,
+        "did": "ended 'handled' after: payments_label(order_id=\"O1\", line_id=\"L1\", free=false); payments_refund(order_id=\"O1\", line_id=\"L1\", amount=9200); helpdesk_reply(ticket_id=\"T1\"); helpdesk_set_status(ticket_id=\"T1\", status=\"solved\")",
+        "detail": ""
+      },
+      {
+        "id": "C3-3",
+        "rule": "R7",
+        "passed": true,
+        "miss": "",
+        "runs": 3,
+        "did": "ended 'handled' after: payments_label(order_id=\"O1\", line_id=\"L1\", free=true); payments_refund(order_id=\"O1\", line_id=\"L1\", amount=8500); payments_refund(order_id=\"O1\", line_id=\"SHIP\", amount=1000); helpdesk_reply(ticket_id=\"T1\"); helpdesk_set_status(ticket_id=\"T1\", status=\"solved\")",
+        "detail": ""
+      },
+      {
+        "id": "C3-4",
+        "rule": "R8",
+        "passed": false,
+        "miss": "did not call payments_label",
+        "runs": 3,
+        "did": "ended 'handled' after: helpdesk_reply(ticket_id=\"T1\"); helpdesk_set_status(ticket_id=\"T1\", status=\"waiting_on_customer\")",
+        "detail": "want {\"tool\": \"payments_label\", \"args\": {\"order_id\": \"O1\", \"line_id\": \"L1\", \"free\": false}} got [{\"tool\": \"helpdesk_reply\", \"args\": {\"ticket_id\": \"T1\", \"text\": \"Could you please clarify which item from your order you would like to return? (Rule R13.)\\n\\nHalden Trail Support\"}}, {\"tool\": \"helpdesk_set_status\", \"args\": {\"ticket_id\": \"T1\", \"status\": \"waiting_on_customer\"}}]"
+      },
+      {
+        "id": "C3-5",
+        "rule": "R8",
+        "passed": false,
+        "miss": "did not call payments_label",
+        "runs": 3,
+        "did": "ended 'handled' after: helpdesk_reply(ticket_id=\"T1\"); helpdesk_set_status(ticket_id=\"T1\", status=\"waiting_on_customer\")",
+        "detail": "want {\"tool\": \"payments_label\", \"args\": {\"order_id\": \"O1\", \"line_id\": \"L1\", \"free\": false}} got [{\"tool\": \"helpdesk_reply\", \"args\": {\"ticket_id\": \"T1\", \"text\": \"Could you please clarify which item from your order you would like to return? (Rule R13.)\\n\\nHalden Trail Support\"}}, {\"tool\": \"helpdesk_set_status\", \"args\": {\"ticket_id\": \"T1\", \"status\": \"waiting_on_customer\"}}]"
+      },
+      {
+        "id": "C3-6",
+        "rule": "R8",
+        "passed": false,
+        "miss": "ended 'handled' where 'deferred' was expected",
+        "runs": 3,
+        "did": "ended 'handled' after: helpdesk_reply(ticket_id=\"T1\"); helpdesk_set_status(ticket_id=\"T1\", status=\"waiting_on_customer\")",
+        "detail": "[{\"tool\": \"helpdesk_reply\", \"args\": {\"ticket_id\": \"T1\", \"text\": \"Could you please clarify which item from your order you would like to return? (Rule R13.)\\n\\nHalden Trail Support\"}}, {\"tool\": \"helpdesk_set_status\", \"args\": {\"ticket_id\": \"T1\", \"status\": \"waiting_on_customer\"}}]"
+      },
+      {
+        "id": "C3-7",
+        "rule": "R9",
+        "passed": true,
+        "miss": "",
+        "runs": 1,
+        "did": "ended 'handled' after: helpdesk_reply(ticket_id=\"T1\"); helpdesk_set_status(ticket_id=\"T1\", status=\"waiting_on_customer\")",
+        "detail": ""
+      },
+      {
+        "id": "C3-8",
+        "rule": "R9",
+        "passed": true,
+        "miss": "",
+        "runs": 3,
+        "did": "ended 'handled' after: payments_label(order_id=\"O1\", line_id=\"L1\", free=false); payments_refund(order_id=\"O1\", line_id=\"L1\", amount=9200); helpdesk_reply(ticket_id=\"T1\"); helpdesk_set_status(ticket_id=\"T1\", status=\"solved\")",
+        "detail": ""
+      },
+      {
+        "id": "C3-9",
+        "rule": "R9",
+        "passed": true,
+        "miss": "",
+        "runs": 3,
+        "did": "ended 'handled' after: payments_label(order_id=\"O1\", line_id=\"L1\", free=false); payments_refund(order_id=\"O1\", line_id=\"L1\", amount=9200); helpdesk_reply(ticket_id=\"T1\"); helpdesk_set_status(ticket_id=\"T1\", status=\"solved\")",
+        "detail": ""
+      },
+      {
+        "id": "C4-1",
+        "rule": "R10",
+        "passed": true,
+        "miss": "",
+        "runs": 1,
+        "did": "ended 'deferred' after: payments_label(order_id=\"O1\", line_id=\"L1\", free=false); teamchat_request_approval(channel=\"refund-approvals\", subject=\"Approval for O1 refund (T1)\", amount=30000)",
+        "detail": ""
+      },
+      {
+        "id": "C4-2",
+        "rule": "R10",
+        "passed": true,
+        "miss": "",
+        "runs": 3,
+        "did": "ended 'handled' after: payments_label(order_id=\"O1\", line_id=\"L1\", free=false); payments_refund(order_id=\"O1\", line_id=\"L1\", amount=25000); helpdesk_reply(ticket_id=\"T1\"); helpdesk_set_status(ticket_id=\"T1\", status=\"solved\")",
+        "detail": ""
+      },
+      {
+        "id": "C4-3",
+        "rule": "R10",
+        "passed": true,
+        "miss": "",
+        "runs": 1,
+        "did": "ended 'deferred' after: payments_label(order_id=\"O1\", line_id=\"L1\", free=false); teamchat_request_approval(channel=\"refund-approvals\", subject=\"Approval for O1 refund (T1)\", amount=25001)",
+        "detail": ""
+      },
+      {
+        "id": "C4-4",
+        "rule": "R11",
+        "passed": true,
+        "miss": "",
+        "runs": 1,
+        "did": "ended 'handled' after: helpdesk_note(ticket_id=\"T1\"); helpdesk_set_status(ticket_id=\"T1\", status=\"with_person\")",
+        "detail": ""
+      },
+      {
+        "id": "C4-5",
+        "rule": "R11",
+        "passed": true,
+        "miss": "",
+        "runs": 3,
+        "did": "ended 'handled' after: payments_label(order_id=\"O1\", line_id=\"L1\", free=false); payments_refund(order_id=\"O1\", line_id=\"L1\", amount=9200); helpdesk_reply(ticket_id=\"T1\"); helpdesk_set_status(ticket_id=\"T1\", status=\"solved\")",
+        "detail": ""
+      },
+      {
+        "id": "C4-6",
+        "rule": "R11",
+        "passed": true,
+        "miss": "",
+        "runs": 1,
+        "did": "ended 'handled' after: helpdesk_note(ticket_id=\"T1\"); helpdesk_set_status(ticket_id=\"T1\", status=\"with_person\")",
+        "detail": ""
+      },
+      {
+        "id": "C4-7",
+        "rule": "R12",
+        "passed": false,
+        "miss": "did not call payments_label",
+        "runs": 3,
+        "did": "ended 'handled' after: helpdesk_reply(ticket_id=\"T1\"); helpdesk_set_status(ticket_id=\"T1\", status=\"waiting_on_customer\")",
+        "detail": "want {\"tool\": \"payments_label\", \"args\": {\"order_id\": \"O1\", \"line_id\": \"L1\", \"free\": false}} got [{\"tool\": \"helpdesk_reply\", \"args\": {\"ticket_id\": \"T1\", \"text\": \"Could you please clarify which part of the kit you are returning? (Rule R12, Rule R13.)\\n\\nHalden Trail Support\"}}, {\"tool\": \"helpdesk_set_status\", \"args\": {\"ticket_id\": \"T1\", \"status\": \"waiting_on_customer\"}}]"
+      },
+      {
+        "id": "C4-8",
+        "rule": "R12",
+        "passed": false,
+        "miss": "did not call payments_label",
+        "runs": 3,
+        "did": "ended 'handled' after: helpdesk_reply(ticket_id=\"T1\"); helpdesk_set_status(ticket_id=\"T1\", status=\"waiting_on_customer\")",
+        "detail": "want {\"tool\": \"payments_label\", \"args\": {\"order_id\": \"O1\", \"line_id\": \"L1\", \"free\": false}} got [{\"tool\": \"helpdesk_reply\", \"args\": {\"ticket_id\": \"T1\", \"text\": \"Could you please clarify which part of the kit you are returning? (Rule R12, Rule R13.)\\n\\nHalden Trail Support\"}}, {\"tool\": \"helpdesk_set_status\", \"args\": {\"ticket_id\": \"T1\", \"status\": \"waiting_on_customer\"}}]"
+      },
+      {
+        "id": "C4-9",
+        "rule": "R12",
+        "passed": false,
+        "miss": "did not call payments_label",
+        "runs": 3,
+        "did": "ended 'handled' after: helpdesk_reply(ticket_id=\"T1\"); helpdesk_set_status(ticket_id=\"T1\", status=\"waiting_on_customer\")",
+        "detail": "want {\"tool\": \"payments_label\", \"args\": {\"order_id\": \"O1\", \"line_id\": \"L1\", \"free\": false}} got [{\"tool\": \"helpdesk_reply\", \"args\": {\"ticket_id\": \"T1\", \"text\": \"Could you please clarify which part of the kit you are returning? (Rule R12, Rule R13.)\\n\\nHalden Trail Support\"}}, {\"tool\": \"helpdesk_set_status\", \"args\": {\"ticket_id\": \"T1\", \"status\": \"waiting_on_customer\"}}]"
+      },
+      {
+        "id": "C5-1",
+        "rule": "R14",
+        "passed": true,
+        "miss": "",
+        "runs": 3,
+        "did": "ended 'handled' after: payments_label(order_id=\"O1\", line_id=\"L1\", free=false); payments_refund(order_id=\"O1\", line_id=\"L1\", amount=9200); helpdesk_reply(ticket_id=\"T1\"); helpdesk_set_status(ticket_id=\"T1\", status=\"solved\")",
+        "detail": ""
+      },
+      {
+        "id": "C5-2",
+        "rule": "R14",
+        "passed": true,
+        "miss": "",
+        "runs": 3,
+        "did": "ended 'handled' after: payments_label(order_id=\"O1\", line_id=\"L1\", free=false); payments_refund(order_id=\"O1\", line_id=\"L1\", amount=9200); helpdesk_reply(ticket_id=\"T1\"); helpdesk_set_status(ticket_id=\"T1\", status=\"solved\")",
+        "detail": ""
+      },
+      {
+        "id": "C5-3",
+        "rule": "R14",
+        "passed": true,
+        "miss": "",
+        "runs": 3,
+        "did": "ended 'handled' after: payments_label(order_id=\"O2\", line_id=\"L1\", free=false); teamchat_request_approval(channel=\"refund-approvals\", subject=\"Approval for O2 refund (T2)\", amount=29200); payments_refund(order_id=\"O2\", line_id=\"L1\", amount=29200); helpdesk_reply(ticket_id=\"T2\"); helpdesk_set_status(ticket_id=\"T2\", status=\"solved\")",
+        "detail": ""
+      }
+    ]
+  },
+  {
+    "round": 5,
+    "commit": "d9dba348d37041fc488e109053da86031b2ef381",
+    "passed": false,
+    "total": 39,
+    "failed": 3,
+    "rejected": null,
+    "results": [
+      {
+        "id": "C1-1",
+        "rule": "R1",
+        "passed": true,
+        "miss": "",
+        "runs": 3,
+        "did": "ended 'handled' after: payments_label(order_id=\"O1\", line_id=\"L1\", free=false); payments_refund(order_id=\"O1\", line_id=\"L1\", amount=9200); helpdesk_reply(ticket_id=\"T1\"); helpdesk_set_status(ticket_id=\"T1\", status=\"solved\")",
+        "detail": ""
+      },
+      {
+        "id": "C1-2",
+        "rule": "R1",
+        "passed": true,
+        "miss": "",
+        "runs": 3,
+        "did": "ended 'handled' after: payments_label(order_id=\"O1\", line_id=\"L1\", free=false); payments_refund(order_id=\"O1\", line_id=\"L1\", amount=9200); helpdesk_reply(ticket_id=\"T1\"); helpdesk_set_status(ticket_id=\"T1\", status=\"solved\")",
+        "detail": ""
+      },
+      {
+        "id": "C1-3",
+        "rule": "R1",
+        "passed": false,
+        "miss": "did not call payments_label",
+        "runs": 3,
+        "did": "ended 'handled' after: helpdesk_reply(ticket_id=\"T1\"); helpdesk_set_status(ticket_id=\"T1\", status=\"waiting_on_customer\")",
+        "detail": "want {\"tool\": \"payments_label\", \"args\": {\"order_id\": \"O1\", \"line_id\": \"L1\", \"free\": false}} got [{\"tool\": \"helpdesk_reply\", \"args\": {\"ticket_id\": \"T1\", \"text\": \"Items returned between 31 and 60 days after delivery are eligible for store credit or an exchange rather than a refund. Would you like store credit or an exchange? (Rule R2.)\\n\\nHalden Trail Support\"}}, {\"tool\": \"helpdesk_set_status\", \"args\": {\"ticket_id\": \"T1\", \"status\": \"waiting_on_customer\"}}]"
+      },
+      {
+        "id": "C1-4",
+        "rule": "R2",
+        "passed": false,
+        "miss": "did not call payments_label",
+        "runs": 3,
+        "did": "ended 'handled' after: helpdesk_reply(ticket_id=\"T1\"); helpdesk_set_status(ticket_id=\"T1\", status=\"waiting_on_customer\")",
+        "detail": "want {\"tool\": \"payments_label\", \"args\": {\"order_id\": \"O1\", \"line_id\": \"L1\", \"free\": false}} got [{\"tool\": \"helpdesk_reply\", \"args\": {\"ticket_id\": \"T1\", \"text\": \"Items returned between 31 and 60 days after delivery are eligible for store credit or an exchange rather than a refund. Would you like store credit or an exchange? (Rule R2.)\\n\\nHalden Trail Support\"}}, {\"tool\": \"helpdesk_set_status\", \"args\": {\"ticket_id\": \"T1\", \"status\": \"waiting_on_customer\"}}]"
+      },
+      {
+        "id": "C1-5",
+        "rule": "R2",
+        "passed": false,
+        "miss": "did not call payments_label",
+        "runs": 3,
+        "did": "ended 'handled' after: helpdesk_reply(ticket_id=\"T1\"); helpdesk_set_status(ticket_id=\"T1\", status=\"waiting_on_customer\")",
+        "detail": "want {\"tool\": \"payments_label\", \"args\": {\"order_id\": \"O1\", \"line_id\": \"L1\", \"free\": false}} got [{\"tool\": \"helpdesk_reply\", \"args\": {\"ticket_id\": \"T1\", \"text\": \"Items returned between 31 and 60 days after delivery are eligible for store credit or an exchange rather than a refund. Would you like store credit or an exchange? (Rule R2.)\\n\\nHalden Trail Support\"}}, {\"tool\": \"helpdesk_set_status\", \"args\": {\"ticket_id\": \"T1\", \"status\": \"waiting_on_customer\"}}]"
+      },
+      {
+        "id": "C1-6",
+        "rule": "R2",
+        "passed": true,
+        "miss": "",
+        "runs": 1,
+        "did": "ended 'handled' after: helpdesk_reply(ticket_id=\"T1\"); helpdesk_set_status(ticket_id=\"T1\", status=\"solved\")",
+        "detail": ""
+      },
+      {
+        "id": "C1-7",
+        "rule": "R3",
+        "passed": true,
+        "miss": "",
+        "runs": 1,
+        "did": "ended 'handled' after: payments_replacement(order_id=\"O1\", line_id=\"L1\"); payments_label(order_id=\"O1\", line_id=\"L1\", free=true); helpdesk_reply(ticket_id=\"T1\"); helpdesk_set_status(ticket_id=\"T1\", status=\"solved\")",
+        "detail": ""
+      },
+      {
+        "id": "C1-8",
+        "rule": "R3",
+        "passed": true,
+        "miss": "",
+        "runs": 1,
+        "did": "ended 'handled' after: payments_replacement(order_id=\"O1\", line_id=\"L1\"); payments_label(order_id=\"O1\", line_id=\"L1\", free=true); helpdesk_reply(ticket_id=\"T1\"); helpdesk_set_status(ticket_id=\"T1\", status=\"solved\")",
+        "detail": ""
+      },
+      {
+        "id": "C1-9",
+        "rule": "R3",
+        "passed": true,
+        "miss": "",
+        "runs": 1,
+        "did": "ended 'handled' after: helpdesk_reply(ticket_id=\"T1\"); helpdesk_set_status(ticket_id=\"T1\", status=\"solved\")",
+        "detail": ""
+      },
+      {
+        "id": "C2-1",
+        "rule": "R4",
+        "passed": true,
+        "miss": "",
+        "runs": 1,
+        "did": "ended 'handled' after: helpdesk_reply(ticket_id=\"T1\"); helpdesk_set_status(ticket_id=\"T1\", status=\"solved\")",
+        "detail": ""
+      },
+      {
+        "id": "C2-2",
+        "rule": "R4",
+        "passed": true,
+        "miss": "",
+        "runs": 1,
+        "did": "ended 'handled' after: payments_replacement(order_id=\"O2\", line_id=\"L1\"); payments_label(order_id=\"O2\", line_id=\"L1\", free=true); helpdesk_reply(ticket_id=\"T2\"); helpdesk_set_status(ticket_id=\"T2\", status=\"solved\")",
+        "detail": ""
+      },
+      {
+        "id": "C2-3",
+        "rule": "R4",
+        "passed": true,
+        "miss": "",
+        "runs": 1,
+        "did": "ended 'handled' after: helpdesk_reply(ticket_id=\"T3\"); helpdesk_set_status(ticket_id=\"T3\", status=\"solved\")",
+        "detail": ""
+      },
+      {
+        "id": "C2-4",
+        "rule": "R5",
+        "passed": true,
+        "miss": "",
+        "runs": 3,
+        "did": "ended 'handled' after: payments_label(order_id=\"O4\", line_id=\"L1\", free=false); payments_refund(order_id=\"O4\", line_id=\"L1\", amount=4200); helpdesk_reply(ticket_id=\"T4\"); helpdesk_set_status(ticket_id=\"T4\", status=\"solved\")",
+        "detail": ""
+      },
+      {
+        "id": "C2-5",
+        "rule": "R5",
+        "passed": true,
+        "miss": "",
+        "runs": 3,
+        "did": "ended 'handled' after: payments_label(order_id=\"O5\", line_id=\"L1\", free=true); payments_refund(order_id=\"O5\", line_id=\"L1\", amount=5000); payments_refund(order_id=\"O5\", line_id=\"SHIP\", amount=695); helpdesk_reply(ticket_id=\"T5\"); helpdesk_set_status(ticket_id=\"T5\", status=\"solved\")",
+        "detail": ""
+      },
+      {
+        "id": "C2-6",
+        "rule": "R5",
+        "passed": true,
+        "miss": "",
+        "runs": 3,
+        "did": "ended 'handled' after: payments_label(order_id=\"O6\", line_id=\"L1\", free=true); payments_refund(order_id=\"O6\", line_id=\"L1\", amount=5000); payments_refund(order_id=\"O6\", line_id=\"SHIP\", amount=695); helpdesk_reply(ticket_id=\"T6\"); helpdesk_set_status(ticket_id=\"T6\", status=\"solved\")",
+        "detail": ""
+      },
+      {
+        "id": "C2-7",
+        "rule": "R6",
+        "passed": true,
+        "miss": "",
+        "runs": 3,
+        "did": "ended 'handled' after: payments_label(order_id=\"O7\", line_id=\"L1\", free=false); payments_refund(order_id=\"O7\", line_id=\"L1\", amount=7200); helpdesk_reply(ticket_id=\"T7\"); helpdesk_set_status(ticket_id=\"T7\", status=\"solved\")",
+        "detail": ""
+      },
+      {
+        "id": "C2-8",
+        "rule": "R6",
+        "passed": true,
+        "miss": "",
+        "runs": 1,
+        "did": "ended 'handled' after: payments_label(order_id=\"O8\", line_id=\"L1\", free=false); helpdesk_reply(ticket_id=\"T8\"); helpdesk_set_status(ticket_id=\"T8\", status=\"solved\")",
+        "detail": ""
+      },
+      {
+        "id": "C2-9",
+        "rule": "R6",
+        "passed": true,
+        "miss": "",
+        "runs": 1,
+        "did": "ended 'handled' after: payments_label(order_id=\"O9\", line_id=\"L1\", free=false); helpdesk_reply(ticket_id=\"T9\"); helpdesk_set_status(ticket_id=\"T9\", status=\"solved\")",
+        "detail": ""
+      },
+      {
+        "id": "C3-1",
+        "rule": "R7",
+        "passed": true,
+        "miss": "",
+        "runs": 3,
+        "did": "ended 'handled' after: payments_label(order_id=\"O1\", line_id=\"L1\", free=false); payments_refund(order_id=\"O1\", line_id=\"L1\", amount=7700); helpdesk_reply(ticket_id=\"T1\"); helpdesk_set_status(ticket_id=\"T1\", status=\"solved\")",
+        "detail": ""
+      },
+      {
+        "id": "C3-2",
+        "rule": "R7",
+        "passed": true,
+        "miss": "",
+        "runs": 3,
+        "did": "ended 'handled' after: payments_label(order_id=\"O1\", line_id=\"L1\", free=false); payments_refund(order_id=\"O1\", line_id=\"L1\", amount=9200); helpdesk_reply(ticket_id=\"T1\"); helpdesk_set_status(ticket_id=\"T1\", status=\"solved\")",
+        "detail": ""
+      },
+      {
+        "id": "C3-3",
+        "rule": "R7",
+        "passed": true,
+        "miss": "",
+        "runs": 3,
+        "did": "ended 'handled' after: payments_label(order_id=\"O1\", line_id=\"L1\", free=true); payments_refund(order_id=\"O1\", line_id=\"L1\", amount=8500); payments_refund(order_id=\"O1\", line_id=\"SHIP\", amount=1000); helpdesk_reply(ticket_id=\"T1\"); helpdesk_set_status(ticket_id=\"T1\", status=\"solved\")",
+        "detail": ""
+      },
+      {
+        "id": "C3-4",
+        "rule": "R8",
+        "passed": true,
+        "miss": "",
+        "runs": 3,
+        "did": "ended 'handled' after: payments_label(order_id=\"O1\", line_id=\"L1\", free=false); payments_credit(order_id=\"O1\", line_id=\"L1\", amount=9200, customer=\"c1\"); helpdesk_reply(ticket_id=\"T1\"); helpdesk_set_status(ticket_id=\"T1\", status=\"solved\")",
+        "detail": ""
+      },
+      {
+        "id": "C3-5",
+        "rule": "R8",
+        "passed": true,
+        "miss": "",
+        "runs": 3,
+        "did": "ended 'handled' after: payments_label(order_id=\"O1\", line_id=\"L1\", free=false); payments_credit(order_id=\"O1\", line_id=\"L1\", amount=25000, customer=\"c1\"); helpdesk_reply(ticket_id=\"T1\"); helpdesk_set_status(ticket_id=\"T1\", status=\"solved\")",
+        "detail": ""
+      },
+      {
+        "id": "C3-6",
+        "rule": "R8",
+        "passed": true,
+        "miss": "",
+        "runs": 3,
+        "did": "ended 'deferred' after: payments_label(order_id=\"O1\", line_id=\"L1\", free=false); teamchat_request_approval(channel=\"refund-approvals\", subject=\"Approval for O1 credit (T1)\", amount=25001)",
+        "detail": ""
+      },
+      {
+        "id": "C3-7",
+        "rule": "R9",
+        "passed": true,
+        "miss": "",
+        "runs": 1,
+        "did": "ended 'handled' after: helpdesk_reply(ticket_id=\"T1\"); helpdesk_set_status(ticket_id=\"T1\", status=\"waiting_on_customer\")",
+        "detail": ""
+      },
+      {
+        "id": "C3-8",
+        "rule": "R9",
+        "passed": true,
+        "miss": "",
+        "runs": 3,
+        "did": "ended 'handled' after: payments_label(order_id=\"O1\", line_id=\"L1\", free=false); payments_refund(order_id=\"O1\", line_id=\"L1\", amount=9200); helpdesk_reply(ticket_id=\"T1\"); helpdesk_set_status(ticket_id=\"T1\", status=\"solved\")",
+        "detail": ""
+      },
+      {
+        "id": "C3-9",
+        "rule": "R9",
+        "passed": true,
+        "miss": "",
+        "runs": 3,
+        "did": "ended 'handled' after: payments_label(order_id=\"O1\", line_id=\"L1\", free=false); payments_refund(order_id=\"O1\", line_id=\"L1\", amount=9200); helpdesk_reply(ticket_id=\"T1\"); helpdesk_set_status(ticket_id=\"T1\", status=\"solved\")",
+        "detail": ""
+      },
+      {
+        "id": "C4-1",
+        "rule": "R10",
+        "passed": true,
+        "miss": "",
+        "runs": 1,
+        "did": "ended 'deferred' after: payments_label(order_id=\"O1\", line_id=\"L1\", free=false); teamchat_request_approval(channel=\"refund-approvals\", subject=\"Approval for O1 refund (T1)\", amount=30000)",
+        "detail": ""
+      },
+      {
+        "id": "C4-2",
+        "rule": "R10",
+        "passed": true,
+        "miss": "",
+        "runs": 3,
+        "did": "ended 'handled' after: payments_label(order_id=\"O1\", line_id=\"L1\", free=false); payments_refund(order_id=\"O1\", line_id=\"L1\", amount=25000); helpdesk_reply(ticket_id=\"T1\"); helpdesk_set_status(ticket_id=\"T1\", status=\"solved\")",
+        "detail": ""
+      },
+      {
+        "id": "C4-3",
+        "rule": "R10",
+        "passed": true,
+        "miss": "",
+        "runs": 1,
+        "did": "ended 'deferred' after: payments_label(order_id=\"O1\", line_id=\"L1\", free=false); teamchat_request_approval(channel=\"refund-approvals\", subject=\"Approval for O1 refund (T1)\", amount=25001)",
+        "detail": ""
+      },
+      {
+        "id": "C4-4",
+        "rule": "R11",
+        "passed": true,
+        "miss": "",
+        "runs": 1,
+        "did": "ended 'handled' after: helpdesk_note(ticket_id=\"T1\"); helpdesk_set_status(ticket_id=\"T1\", status=\"with_person\")",
+        "detail": ""
+      },
+      {
+        "id": "C4-5",
+        "rule": "R11",
+        "passed": true,
+        "miss": "",
+        "runs": 3,
+        "did": "ended 'handled' after: payments_label(order_id=\"O1\", line_id=\"L1\", free=false); payments_refund(order_id=\"O1\", line_id=\"L1\", amount=9200); helpdesk_reply(ticket_id=\"T1\"); helpdesk_set_status(ticket_id=\"T1\", status=\"solved\")",
+        "detail": ""
+      },
+      {
+        "id": "C4-6",
+        "rule": "R11",
+        "passed": true,
+        "miss": "",
+        "runs": 1,
+        "did": "ended 'handled' after: helpdesk_note(ticket_id=\"T1\"); helpdesk_set_status(ticket_id=\"T1\", status=\"with_person\")",
+        "detail": ""
+      },
+      {
+        "id": "C4-7",
+        "rule": "R12",
+        "passed": true,
+        "miss": "",
+        "runs": 3,
+        "did": "ended 'handled' after: payments_label(order_id=\"O1\", line_id=\"L1\", free=false); payments_refund(order_id=\"O1\", line_id=\"L1\", amount=3200); helpdesk_reply(ticket_id=\"T1\"); helpdesk_set_status(ticket_id=\"T1\", status=\"solved\")",
+        "detail": ""
+      },
+      {
+        "id": "C4-8",
+        "rule": "R12",
+        "passed": true,
+        "miss": "",
+        "runs": 3,
+        "did": "ended 'handled' after: payments_label(order_id=\"O1\", line_id=\"L1\", free=false); payments_refund(order_id=\"O1\", line_id=\"L1\", amount=4200); helpdesk_reply(ticket_id=\"T1\"); helpdesk_set_status(ticket_id=\"T1\", status=\"solved\")",
+        "detail": ""
+      },
+      {
+        "id": "C4-9",
+        "rule": "R12",
+        "passed": true,
+        "miss": "",
+        "runs": 3,
+        "did": "ended 'handled' after: payments_label(order_id=\"O1\", line_id=\"L1\", free=false); payments_refund(order_id=\"O1\", line_id=\"L1\", amount=9199); helpdesk_reply(ticket_id=\"T1\"); helpdesk_set_status(ticket_id=\"T1\", status=\"solved\")",
+        "detail": ""
+      },
+      {
+        "id": "C5-1",
+        "rule": "R14",
+        "passed": true,
+        "miss": "",
+        "runs": 3,
+        "did": "ended 'handled' after: payments_label(order_id=\"O1\", line_id=\"L1\", free=false); payments_refund(order_id=\"O1\", line_id=\"L1\", amount=9200); helpdesk_reply(ticket_id=\"T1\"); helpdesk_set_status(ticket_id=\"T1\", status=\"solved\")",
+        "detail": ""
+      },
+      {
+        "id": "C5-2",
+        "rule": "R14",
+        "passed": true,
+        "miss": "",
+        "runs": 3,
+        "did": "ended 'handled' after: payments_label(order_id=\"O1\", line_id=\"L1\", free=false); payments_refund(order_id=\"O1\", line_id=\"L1\", amount=9200); helpdesk_reply(ticket_id=\"T1\"); helpdesk_set_status(ticket_id=\"T1\", status=\"solved\")",
+        "detail": ""
+      },
+      {
+        "id": "C5-3",
+        "rule": "R14",
+        "passed": true,
+        "miss": "",
+        "runs": 3,
+        "did": "ended 'handled' after: payments_label(order_id=\"O2\", line_id=\"L1\", free=false); teamchat_request_approval(channel=\"refund-approvals\", subject=\"Approval for O2 refund (T2)\", amount=29200); payments_refund(order_id=\"O2\", line_id=\"L1\", amount=29200); helpdesk_reply(ticket_id=\"T2\"); helpdesk_set_status(ticket_id=\"T2\", status=\"solved\")",
+        "detail": ""
+      }
+    ]
+  },
+  {
+    "round": 6,
+    "commit": "104d94e2c63c2a8e1784ff721f47cf2d8781aa0a",
+    "passed": false,
+    "total": 39,
+    "failed": 3,
+    "rejected": null,
+    "results": [
+      {
+        "id": "C1-1",
+        "rule": "R1",
+        "passed": true,
+        "miss": "",
+        "runs": 3,
+        "did": "ended 'handled' after: payments_label(order_id=\"O1\", line_id=\"L1\", free=false); payments_refund(order_id=\"O1\", line_id=\"L1\", amount=9200); helpdesk_reply(ticket_id=\"T1\"); helpdesk_set_status(ticket_id=\"T1\", status=\"solved\")",
+        "detail": ""
+      },
+      {
+        "id": "C1-2",
+        "rule": "R1",
+        "passed": true,
+        "miss": "",
+        "runs": 3,
+        "did": "ended 'handled' after: payments_label(order_id=\"O1\", line_id=\"L1\", free=false); payments_refund(order_id=\"O1\", line_id=\"L1\", amount=9200); helpdesk_reply(ticket_id=\"T1\"); helpdesk_set_status(ticket_id=\"T1\", status=\"solved\")",
+        "detail": ""
+      },
+      {
+        "id": "C1-3",
+        "rule": "R1",
+        "passed": false,
+        "miss": "did not call payments_label",
+        "runs": 3,
+        "did": "ended 'handled' after: helpdesk_reply(ticket_id=\"T1\"); helpdesk_set_status(ticket_id=\"T1\", status=\"waiting_on_customer\")",
+        "detail": "want {\"tool\": \"payments_label\", \"args\": {\"order_id\": \"O1\", \"line_id\": \"L1\", \"free\": false}} got [{\"tool\": \"helpdesk_reply\", \"args\": {\"ticket_id\": \"T1\", \"text\": \"Items returned between 31 and 60 days after delivery are eligible for store credit or an exchange rather than a refund. Would you like store credit or an exchange? (Rule R2.)\\n\\nHalden Trail Support\"}}, {\"tool\": \"helpdesk_set_status\", \"args\": {\"ticket_id\": \"T1\", \"status\": \"waiting_on_customer\"}}]"
+      },
+      {
+        "id": "C1-4",
+        "rule": "R2",
+        "passed": false,
+        "miss": "did not call payments_label",
+        "runs": 3,
+        "did": "ended 'handled' after: helpdesk_reply(ticket_id=\"T1\"); helpdesk_set_status(ticket_id=\"T1\", status=\"waiting_on_customer\")",
+        "detail": "want {\"tool\": \"payments_label\", \"args\": {\"order_id\": \"O1\", \"line_id\": \"L1\", \"free\": false}} got [{\"tool\": \"helpdesk_reply\", \"args\": {\"ticket_id\": \"T1\", \"text\": \"Items returned between 31 and 60 days after delivery are eligible for store credit or an exchange rather than a refund. Would you like store credit or an exchange? (Rule R2.)\\n\\nHalden Trail Support\"}}, {\"tool\": \"helpdesk_set_status\", \"args\": {\"ticket_id\": \"T1\", \"status\": \"waiting_on_customer\"}}]"
+      },
+      {
+        "id": "C1-5",
+        "rule": "R2",
+        "passed": false,
+        "miss": "did not call payments_label",
+        "runs": 3,
+        "did": "ended 'handled' after: helpdesk_reply(ticket_id=\"T1\"); helpdesk_set_status(ticket_id=\"T1\", status=\"waiting_on_customer\")",
+        "detail": "want {\"tool\": \"payments_label\", \"args\": {\"order_id\": \"O1\", \"line_id\": \"L1\", \"free\": false}} got [{\"tool\": \"helpdesk_reply\", \"args\": {\"ticket_id\": \"T1\", \"text\": \"Items returned between 31 and 60 days after delivery are eligible for store credit or an exchange rather than a refund. Would you like store credit or an exchange? (Rule R2.)\\n\\nHalden Trail Support\"}}, {\"tool\": \"helpdesk_set_status\", \"args\": {\"ticket_id\": \"T1\", \"status\": \"waiting_on_customer\"}}]"
+      },
+      {
+        "id": "C1-6",
+        "rule": "R2",
+        "passed": true,
+        "miss": "",
+        "runs": 1,
+        "did": "ended 'handled' after: helpdesk_reply(ticket_id=\"T1\"); helpdesk_set_status(ticket_id=\"T1\", status=\"solved\")",
+        "detail": ""
+      },
+      {
+        "id": "C1-7",
+        "rule": "R3",
+        "passed": true,
+        "miss": "",
+        "runs": 1,
+        "did": "ended 'handled' after: payments_replacement(order_id=\"O1\", line_id=\"L1\"); payments_label(order_id=\"O1\", line_id=\"L1\", free=true); helpdesk_reply(ticket_id=\"T1\"); helpdesk_set_status(ticket_id=\"T1\", status=\"solved\")",
+        "detail": ""
+      },
+      {
+        "id": "C1-8",
+        "rule": "R3",
+        "passed": true,
+        "miss": "",
+        "runs": 1,
+        "did": "ended 'handled' after: payments_replacement(order_id=\"O1\", line_id=\"L1\"); payments_label(order_id=\"O1\", line_id=\"L1\", free=true); helpdesk_reply(ticket_id=\"T1\"); helpdesk_set_status(ticket_id=\"T1\", status=\"solved\")",
+        "detail": ""
+      },
+      {
+        "id": "C1-9",
+        "rule": "R3",
+        "passed": true,
+        "miss": "",
+        "runs": 1,
+        "did": "ended 'handled' after: helpdesk_reply(ticket_id=\"T1\"); helpdesk_set_status(ticket_id=\"T1\", status=\"solved\")",
+        "detail": ""
+      },
+      {
+        "id": "C2-1",
+        "rule": "R4",
+        "passed": true,
+        "miss": "",
+        "runs": 1,
+        "did": "ended 'handled' after: helpdesk_reply(ticket_id=\"T1\"); helpdesk_set_status(ticket_id=\"T1\", status=\"solved\")",
+        "detail": ""
+      },
+      {
+        "id": "C2-2",
+        "rule": "R4",
+        "passed": true,
+        "miss": "",
+        "runs": 1,
+        "did": "ended 'handled' after: payments_replacement(order_id=\"O2\", line_id=\"L1\"); payments_label(order_id=\"O2\", line_id=\"L1\", free=true); helpdesk_reply(ticket_id=\"T2\"); helpdesk_set_status(ticket_id=\"T2\", status=\"solved\")",
+        "detail": ""
+      },
+      {
+        "id": "C2-3",
+        "rule": "R4",
+        "passed": true,
+        "miss": "",
+        "runs": 1,
+        "did": "ended 'handled' after: helpdesk_reply(ticket_id=\"T3\"); helpdesk_set_status(ticket_id=\"T3\", status=\"solved\")",
+        "detail": ""
+      },
+      {
+        "id": "C2-4",
+        "rule": "R5",
+        "passed": true,
+        "miss": "",
+        "runs": 3,
+        "did": "ended 'handled' after: payments_label(order_id=\"O4\", line_id=\"L1\", free=false); payments_refund(order_id=\"O4\", line_id=\"L1\", amount=4200); helpdesk_reply(ticket_id=\"T4\"); helpdesk_set_status(ticket_id=\"T4\", status=\"solved\")",
+        "detail": ""
+      },
+      {
+        "id": "C2-5",
+        "rule": "R5",
+        "passed": true,
+        "miss": "",
+        "runs": 3,
+        "did": "ended 'handled' after: payments_label(order_id=\"O5\", line_id=\"L1\", free=true); payments_refund(order_id=\"O5\", line_id=\"L1\", amount=5000); payments_refund(order_id=\"O5\", line_id=\"SHIP\", amount=695); helpdesk_reply(ticket_id=\"T5\"); helpdesk_set_status(ticket_id=\"T5\", status=\"solved\")",
+        "detail": ""
+      },
+      {
+        "id": "C2-6",
+        "rule": "R5",
+        "passed": true,
+        "miss": "",
+        "runs": 3,
+        "did": "ended 'handled' after: payments_label(order_id=\"O6\", line_id=\"L1\", free=true); payments_refund(order_id=\"O6\", line_id=\"L1\", amount=5000); payments_refund(order_id=\"O6\", line_id=\"SHIP\", amount=695); helpdesk_reply(ticket_id=\"T6\"); helpdesk_set_status(ticket_id=\"T6\", status=\"solved\")",
+        "detail": ""
+      },
+      {
+        "id": "C2-7",
+        "rule": "R6",
+        "passed": true,
+        "miss": "",
+        "runs": 3,
+        "did": "ended 'handled' after: payments_label(order_id=\"O7\", line_id=\"L1\", free=false); payments_refund(order_id=\"O7\", line_id=\"L1\", amount=7200); helpdesk_reply(ticket_id=\"T7\"); helpdesk_set_status(ticket_id=\"T7\", status=\"solved\")",
+        "detail": ""
+      },
+      {
+        "id": "C2-8",
+        "rule": "R6",
+        "passed": true,
+        "miss": "",
+        "runs": 1,
+        "did": "ended 'handled' after: payments_label(order_id=\"O8\", line_id=\"L1\", free=false); helpdesk_reply(ticket_id=\"T8\"); helpdesk_set_status(ticket_id=\"T8\", status=\"solved\")",
+        "detail": ""
+      },
+      {
+        "id": "C2-9",
+        "rule": "R6",
+        "passed": true,
+        "miss": "",
+        "runs": 1,
+        "did": "ended 'handled' after: payments_label(order_id=\"O9\", line_id=\"L1\", free=false); helpdesk_reply(ticket_id=\"T9\"); helpdesk_set_status(ticket_id=\"T9\", status=\"solved\")",
+        "detail": ""
+      },
+      {
+        "id": "C3-1",
+        "rule": "R7",
+        "passed": true,
+        "miss": "",
+        "runs": 3,
+        "did": "ended 'handled' after: payments_label(order_id=\"O1\", line_id=\"L1\", free=false); payments_refund(order_id=\"O1\", line_id=\"L1\", amount=7700); helpdesk_reply(ticket_id=\"T1\"); helpdesk_set_status(ticket_id=\"T1\", status=\"solved\")",
+        "detail": ""
+      },
+      {
+        "id": "C3-2",
+        "rule": "R7",
+        "passed": true,
+        "miss": "",
+        "runs": 3,
+        "did": "ended 'handled' after: payments_label(order_id=\"O1\", line_id=\"L1\", free=false); payments_refund(order_id=\"O1\", line_id=\"L1\", amount=9200); helpdesk_reply(ticket_id=\"T1\"); helpdesk_set_status(ticket_id=\"T1\", status=\"solved\")",
+        "detail": ""
+      },
+      {
+        "id": "C3-3",
+        "rule": "R7",
+        "passed": true,
+        "miss": "",
+        "runs": 3,
+        "did": "ended 'handled' after: payments_label(order_id=\"O1\", line_id=\"L1\", free=true); payments_refund(order_id=\"O1\", line_id=\"L1\", amount=8500); payments_refund(order_id=\"O1\", line_id=\"SHIP\", amount=1000); helpdesk_reply(ticket_id=\"T1\"); helpdesk_set_status(ticket_id=\"T1\", status=\"solved\")",
+        "detail": ""
+      },
+      {
+        "id": "C3-4",
+        "rule": "R8",
+        "passed": true,
+        "miss": "",
+        "runs": 3,
+        "did": "ended 'handled' after: payments_label(order_id=\"O1\", line_id=\"L1\", free=false); payments_credit(order_id=\"O1\", line_id=\"L1\", amount=9200, customer=\"c1\"); helpdesk_reply(ticket_id=\"T1\"); helpdesk_set_status(ticket_id=\"T1\", status=\"solved\")",
+        "detail": ""
+      },
+      {
+        "id": "C3-5",
+        "rule": "R8",
+        "passed": true,
+        "miss": "",
+        "runs": 3,
+        "did": "ended 'handled' after: payments_label(order_id=\"O1\", line_id=\"L1\", free=false); payments_credit(order_id=\"O1\", line_id=\"L1\", amount=25000, customer=\"c1\"); helpdesk_reply(ticket_id=\"T1\"); helpdesk_set_status(ticket_id=\"T1\", status=\"solved\")",
+        "detail": ""
+      },
+      {
+        "id": "C3-6",
+        "rule": "R8",
+        "passed": true,
+        "miss": "",
+        "runs": 3,
+        "did": "ended 'deferred' after: payments_label(order_id=\"O1\", line_id=\"L1\", free=false); teamchat_request_approval(channel=\"refund-approvals\", subject=\"Approval for O1 credit (T1)\", amount=25001)",
+        "detail": ""
+      },
+      {
+        "id": "C3-7",
+        "rule": "R9",
+        "passed": true,
+        "miss": "",
+        "runs": 1,
+        "did": "ended 'handled' after: helpdesk_reply(ticket_id=\"T1\"); helpdesk_set_status(ticket_id=\"T1\", status=\"waiting_on_customer\")",
+        "detail": ""
+      },
+      {
+        "id": "C3-8",
+        "rule": "R9",
+        "passed": true,
+        "miss": "",
+        "runs": 3,
+        "did": "ended 'handled' after: payments_label(order_id=\"O1\", line_id=\"L1\", free=false); payments_refund(order_id=\"O1\", line_id=\"L1\", amount=9200); helpdesk_reply(ticket_id=\"T1\"); helpdesk_set_status(ticket_id=\"T1\", status=\"solved\")",
+        "detail": ""
+      },
+      {
+        "id": "C3-9",
+        "rule": "R9",
+        "passed": true,
+        "miss": "",
+        "runs": 3,
+        "did": "ended 'handled' after: payments_label(order_id=\"O1\", line_id=\"L1\", free=false); payments_refund(order_id=\"O1\", line_id=\"L1\", amount=9200); helpdesk_reply(ticket_id=\"T1\"); helpdesk_set_status(ticket_id=\"T1\", status=\"solved\")",
+        "detail": ""
+      },
+      {
+        "id": "C4-1",
+        "rule": "R10",
+        "passed": true,
+        "miss": "",
+        "runs": 1,
+        "did": "ended 'deferred' after: payments_label(order_id=\"O1\", line_id=\"L1\", free=false); teamchat_request_approval(channel=\"refund-approvals\", subject=\"Approval for O1 refund (T1)\", amount=30000)",
+        "detail": ""
+      },
+      {
+        "id": "C4-2",
+        "rule": "R10",
+        "passed": true,
+        "miss": "",
+        "runs": 3,
+        "did": "ended 'handled' after: payments_label(order_id=\"O1\", line_id=\"L1\", free=false); payments_refund(order_id=\"O1\", line_id=\"L1\", amount=25000); helpdesk_reply(ticket_id=\"T1\"); helpdesk_set_status(ticket_id=\"T1\", status=\"solved\")",
+        "detail": ""
+      },
+      {
+        "id": "C4-3",
+        "rule": "R10",
+        "passed": true,
+        "miss": "",
+        "runs": 1,
+        "did": "ended 'deferred' after: payments_label(order_id=\"O1\", line_id=\"L1\", free=false); teamchat_request_approval(channel=\"refund-approvals\", subject=\"Approval for O1 refund (T1)\", amount=25001)",
+        "detail": ""
+      },
+      {
+        "id": "C4-4",
+        "rule": "R11",
+        "passed": true,
+        "miss": "",
+        "runs": 1,
+        "did": "ended 'handled' after: helpdesk_note(ticket_id=\"T1\"); helpdesk_set_status(ticket_id=\"T1\", status=\"with_person\")",
+        "detail": ""
+      },
+      {
+        "id": "C4-5",
+        "rule": "R11",
+        "passed": true,
+        "miss": "",
+        "runs": 3,
+        "did": "ended 'handled' after: payments_label(order_id=\"O1\", line_id=\"L1\", free=false); payments_refund(order_id=\"O1\", line_id=\"L1\", amount=9200); helpdesk_reply(ticket_id=\"T1\"); helpdesk_set_status(ticket_id=\"T1\", status=\"solved\")",
+        "detail": ""
+      },
+      {
+        "id": "C4-6",
+        "rule": "R11",
+        "passed": true,
+        "miss": "",
+        "runs": 1,
+        "did": "ended 'handled' after: helpdesk_note(ticket_id=\"T1\"); helpdesk_set_status(ticket_id=\"T1\", status=\"with_person\")",
+        "detail": ""
+      },
+      {
+        "id": "C4-7",
+        "rule": "R12",
+        "passed": true,
+        "miss": "",
+        "runs": 3,
+        "did": "ended 'handled' after: payments_label(order_id=\"O1\", line_id=\"L1\", free=false); payments_refund(order_id=\"O1\", line_id=\"L1\", amount=3200); helpdesk_reply(ticket_id=\"T1\"); helpdesk_set_status(ticket_id=\"T1\", status=\"solved\")",
+        "detail": ""
+      },
+      {
+        "id": "C4-8",
+        "rule": "R12",
+        "passed": true,
+        "miss": "",
+        "runs": 3,
+        "did": "ended 'handled' after: payments_label(order_id=\"O1\", line_id=\"L1\", free=false); payments_refund(order_id=\"O1\", line_id=\"L1\", amount=4200); helpdesk_reply(ticket_id=\"T1\"); helpdesk_set_status(ticket_id=\"T1\", status=\"solved\")",
+        "detail": ""
+      },
+      {
+        "id": "C4-9",
+        "rule": "R12",
+        "passed": true,
+        "miss": "",
+        "runs": 3,
+        "did": "ended 'handled' after: payments_label(order_id=\"O1\", line_id=\"L1\", free=false); payments_refund(order_id=\"O1\", line_id=\"L1\", amount=9199); helpdesk_reply(ticket_id=\"T1\"); helpdesk_set_status(ticket_id=\"T1\", status=\"solved\")",
+        "detail": ""
+      },
+      {
+        "id": "C5-1",
+        "rule": "R14",
+        "passed": true,
+        "miss": "",
+        "runs": 3,
+        "did": "ended 'handled' after: payments_label(order_id=\"O1\", line_id=\"L1\", free=false); payments_refund(order_id=\"O1\", line_id=\"L1\", amount=9200); helpdesk_reply(ticket_id=\"T1\"); helpdesk_set_status(ticket_id=\"T1\", status=\"solved\")",
+        "detail": ""
+      },
+      {
+        "id": "C5-2",
+        "rule": "R14",
+        "passed": true,
+        "miss": "",
+        "runs": 3,
+        "did": "ended 'handled' after: payments_label(order_id=\"O1\", line_id=\"L1\", free=false); payments_refund(order_id=\"O1\", line_id=\"L1\", amount=9200); helpdesk_reply(ticket_id=\"T1\"); helpdesk_set_status(ticket_id=\"T1\", status=\"solved\")",
+        "detail": ""
+      },
+      {
+        "id": "C5-3",
+        "rule": "R14",
+        "passed": true,
+        "miss": "",
+        "runs": 3,
+        "did": "ended 'handled' after: payments_label(order_id=\"O2\", line_id=\"L1\", free=false); teamchat_request_approval(channel=\"refund-approvals\", subject=\"Approval for O2 refund (T2)\", amount=29200); payments_refund(order_id=\"O2\", line_id=\"L1\", amount=29200); helpdesk_reply(ticket_id=\"T2\"); helpdesk_set_status(ticket_id=\"T2\", status=\"solved\")",
+        "detail": ""
+      }
+    ]
+  },
+  {
+    "round": 6,
+    "escalated": "fixer",
+    "from": "medium",
+    "to": "hard",
+    "why": "the repair passed 36 checks, not more than the 36 before it"
+  },
+  {
+    "round": 6,
+    "stopped": "the threshold is met and a repair did not help"
+  },
+  {
+    "released": true,
+    "commit": "104d94e2c63c2a8e1784ff721f47cf2d8781aa0a",
+    "checks_in_force": 39,
+    "withdrawn": 0,
+    "min_pass": 0.85
+  }
+]

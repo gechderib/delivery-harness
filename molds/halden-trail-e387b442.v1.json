@@ -1,0 +1,402 @@
+{
+  "product_id": "halden-trail-e387b442",
+  "version": 1,
+  "client": "Halden Trail",
+  "request": "We sell outdoor gear online and get about 400 return and refund requests a week. We want software that reads each request, checks the order, applies our returns policy, refunds or offers credit or an exchange, asks the customer when something is missing, and passes the odd ones to my team. Any refund over our approval limit needs one of us to approve it in our team chat first. Every decision should say which part of the policy it rests on. We measure success by how many routine tickets close without my team touching them, with zero refunds that break the policy.",
+  "order_id": "trial-order-1",
+  "summary": "Reads incoming return and refund tickets, looks up the order, applies Halden Trail's returns policy (R1-R12), and processes refunds, store credits, exchanges, replacements, return labels, or customer clarification replies. Escalates sensitive or high-frequency return cases to a human agent (R11), requests team approval in #refund-approvals for refunds or credits over $250 (R10), and cites the applicable policy clause in every decision.",
+  "timezone": null,
+  "kinds": [
+    {
+      "kind": "ticket.created",
+      "payload": {
+        "ticket_id": "string, the helpdesk ticket identifier",
+        "order_id": "string, the order identifier or empty string if the customer did not provide one"
+      },
+      "work": "Read the ticket via helpdesk_get_ticket (retrying on 503). Verify customer identification per R9 using order_id or payments_find_orders; if missing or unmatched, ask the customer and set status to waiting_on_customer. Check R11 escalation triggers (injury/safety, legal threat, open dispute, or >3 returns in 90 days via helpdesk_customer_returns) and hand off with status with_person if triggered. Otherwise evaluate R1-R8 and R12, create a return label via payments_label, and either issue replacement/exchange/refund/credit (or request approval via teamchat_request_approval if >25000 cents per R10), reply citing the policy clause, and update ticket status."
+    },
+    {
+      "kind": "approval.decided",
+      "payload": {
+        "approval_id": "string, the approval request identifier",
+        "decision": "string, the decision made by the approver"
+      },
+      "work": "Deduplicate repeated deliveries and verify status if needed via teamchat_get_approval. If approved, execute the pending payments_refund or payments_credit with an idempotency key, reply to the customer citing the policy clause, and set the ticket status to solved. If denied or rejected, add an internal note via helpdesk_note and set the ticket status to with_person."
+    }
+  ],
+  "rules": [
+    {
+      "id": "R1",
+      "text": "Unused items in original condition returned within 30 days of delivery get a full refund to the original payment method. The day of delivery is day 0, so day 30 is inside and day 31 is outside.",
+      "source": "confirmed:ivy:rule_r1"
+    },
+    {
+      "id": "R2",
+      "text": "Unused items returned on day 31 to day 60 after delivery get store credit or an exchange, not a refund. After day 60, no return is allowed unless R3 applies.",
+      "source": "confirmed:ivy:rule_r2"
+    },
+    {
+      "id": "R3",
+      "text": "An item defective in normal use is covered for 1 year (365 days) from delivery, worn or not. Offer a replacement first via payments_replacement; if it is out of stock or declined, refund the item in full.",
+      "source": "confirmed:ivy:rule_r3"
+    },
+    {
+      "id": "R4",
+      "text": "Final-sale items cannot be returned unless defective under R3.",
+      "source": "confirmed:ivy:rule_r4"
+    },
+    {
+      "id": "R5",
+      "text": "When the return is Halden Trail's error (wrong item, damaged on arrival, or defective), the return label is free (free=true) and the original shipping fee is refunded. Otherwise, the shipping fee is not refunded and an $8 (800 cents) label fee is deducted once per return.",
+      "source": "confirmed:tomas:rule_r5"
+    },
+    {
+      "id": "R6",
+      "text": "A refund or credit never exceeds what was paid for the returned items, less anything already refunded on them.",
+      "source": "confirmed:tomas:rule_r6"
+    },
+    {
+      "id": "R7",
+      "text": "An item returned without parts it was sold with gets a 15% deduction on that item.",
+      "source": "confirmed:ivy:rule_r7"
+    },
+    {
+      "id": "R8",
+      "text": "A gift recipient gets store credit only.",
+      "source": "confirmed:ivy:rule_r8"
+    },
+    {
+      "id": "R9",
+      "text": "A return needs an order number or an email that matches the order. Without either, ask the customer and take no other action.",
+      "source": "confirmed:ivy:rule_r9"
+    },
+    {
+      "id": "R10",
+      "text": "Any single refund or credit above $250 (25000 cents) waits for approval in #refund-approvals via teamchat_request_approval. Exactly $250 (25000 cents) does not require approval.",
+      "source": "confirmed:tomas:s_tomas_0"
+    },
+    {
+      "id": "R11",
+      "text": "Hand the ticket to a person if there is an injury or safety incident, a legal threat, an open payment dispute, or more than 3 returns by the same customer in the last 90 days (3 returns is handled automatically; 4 or more is handed to a person).",
+      "source": "confirmed:rosa:s_rosa_1"
+    },
+    {
+      "id": "R12",
+      "text": "A returned kit part is refunded at kit price multiplied by part list price divided by the sum of the kit's list prices.",
+      "source": "confirmed:ivy:rule_r12"
+    },
+    {
+      "id": "R13",
+      "text": "Every decision and customer reply must cite the policy rule it rests on, be plain and short, and sign 'Halden Trail Support'.",
+      "source": "confirmed:ivy:ivy_customer_reply"
+    },
+    {
+      "id": "R14",
+      "text": "Use idempotency keys on every money call, retry helpdesk calls on 503 errors, and deduplicate repeated ticket.created and approval.decided deliveries.",
+      "source": "confirmed:sam:sam_systems_errors"
+    }
+  ],
+  "params": {
+    "return_window_days": {
+      "value": 30,
+      "unit": "days",
+      "source": "confirmed:ivy:rule_r1"
+    },
+    "late_return_min_days": {
+      "value": 31,
+      "unit": "days",
+      "source": "confirmed:ivy:rule_r2"
+    },
+    "late_return_max_days": {
+      "value": 60,
+      "unit": "days",
+      "source": "confirmed:ivy:rule_r2"
+    },
+    "defect_warranty_days": {
+      "value": 365,
+      "unit": "days",
+      "source": "confirmed:ivy:rule_r3"
+    },
+    "return_label_fee_cents": {
+      "value": 800,
+      "unit": "cents",
+      "source": "confirmed:tomas:rule_r5"
+    },
+    "incomplete_return_deduction_percent": {
+      "value": 15,
+      "unit": "percent",
+      "source": "confirmed:ivy:rule_r7"
+    },
+    "approval_limit_cents": {
+      "value": 25000,
+      "unit": "cents",
+      "source": "confirmed:tomas:s_tomas_0"
+    },
+    "max_auto_returns_count": {
+      "value": 3,
+      "unit": "count",
+      "source": "confirmed:rosa:s_rosa_1"
+    },
+    "returns_lookback_days": {
+      "value": 90,
+      "unit": "days",
+      "source": "confirmed:rosa:s_rosa_1"
+    },
+    "approval_channel": {
+      "value": "refund-approvals",
+      "unit": "text",
+      "source": "confirmed:tomas:s_tomas_0"
+    },
+    "reply_signature": {
+      "value": "Halden Trail Support",
+      "unit": "text",
+      "source": "confirmed:ivy:ivy_customer_reply"
+    }
+  },
+  "defaults": [
+    {
+      "id": "silent_details_assumed_usual",
+      "decision": "When a customer request is silent on item condition, completeness, or special circumstances, take the usual case (item is unused in original condition, complete with all parts, not defective, and no safety or legal issue) and act without stopping to ask. Only ask the customer when identification is missing (R9), when the customer must choose between store credit and exchange (R2), or when a defect replacement is offered or declined (R3).",
+      "reason": "Rosa and Tomas did not specify how to handle omitted details; stopping to ask every customer would leave routine tickets undone and miss the 70% automation target.",
+      "asked": "rosa",
+      "answer": "I don't have a rule for that. Ask me about R11."
+    },
+    {
+      "id": "rule_evaluation_order",
+      "decision": "Evaluate rules in order: (1) R9 identification; (2) R11 human handoff triggers; (3) R4 final sale vs R3 defect; (4) R3 defect replacement check; (5) R1/R2 return window; (6) R8 gift credit-only restriction; (7) R7 incomplete 15% deduction and R12 kit pro-rata; (8) R5 shipping refund or $8 label fee deduction and R6 cap; (9) R10 approval check above 25000 cents.",
+      "reason": "No explicit rule precedence was given; checking identification and safety/handoff first prevents unauthorized or unsafe payouts.",
+      "asked": null,
+      "answer": ""
+    },
+    {
+      "id": "r12_r7_rounding",
+      "decision": "Round fractional cents from R12 kit pro-rata calculations and R7 15% deductions to the nearest integer cent (half-up), then enforce the R6 remaining paid cap.",
+      "reason": "Tomas had no rule for rounding fractional cents; nearest-cent rounding is standard and R6 prevents over-refunding.",
+      "asked": "tomas",
+      "answer": "I don't have a rule for that. Ask me about R5, R6, R10."
+    },
+    {
+      "id": "r11_handoff_status_and_note",
+      "decision": "When R11 triggers, set ticket status to 'with_person' via helpdesk_set_status and add an internal note via helpdesk_note citing R11 and the specific trigger, without sending a customer reply or moving money.",
+      "reason": "Rosa did not specify the exact status or note format; 'with_person' is the matching helpdesk status and an internal note briefs the team without risking an automated reply on sensitive cases.",
+      "asked": "rosa",
+      "answer": "R11 Hand to a person. An injury or safety incident; a legal threat; an open payment dispute; more than 3 returns by the same customer in the last 90 days."
+    },
+    {
+      "id": "approval_decision_values",
+      "decision": "Treat decision='approved' (case-insensitive) in approval.decided as approval to execute the pending refund or credit; treat 'denied', 'rejected', or any other value as denial and hand the ticket to a person ('with_person') with an internal note.",
+      "reason": "Sam did not specify exact decision strings; requiring an explicit 'approved' value prevents unintended payouts.",
+      "asked": "sam",
+      "answer": "I don't have a rule for that. Ask me about systems, errors, retries."
+    },
+    {
+      "id": "approval_wait_and_missing_lookup",
+      "decision": "Wait indefinitely for approval.decided without auto-approving or auto-denying. If an order lookup returns no match or empty, ask the customer for their order number or email per R9 and set status to 'waiting_on_customer'.",
+      "reason": "No timeout or missing-lookup fallback was specified; waiting prevents unauthorized payouts and asking follows R9.",
+      "asked": null,
+      "answer": ""
+    },
+    {
+      "id": "r2_credit_vs_exchange_choice",
+      "decision": "Under R2 (days 31-60), if the customer specifies store credit or an exchange SKU, fulfill that choice; if they ask for a refund or do not state a preference, reply citing R2 and ask whether they want store credit or an exchange, setting status to 'waiting_on_customer'.",
+      "reason": "R2 allows store credit or an exchange, which is a choice only the customer can make when unstated.",
+      "asked": null,
+      "answer": ""
+    },
+    {
+      "id": "r5_label_fee_application",
+      "decision": "When the return is not Halden Trail's error, deduct 800 cents once per return from the refund or credit amount (floored at 0 cents) and create the label with free=false.",
+      "reason": "No worked example was provided for R5; deducting from the payout once per return with a 0-cent floor avoids negative payouts.",
+      "asked": "tomas",
+      "answer": "R5 Shipping. When the return is Halden Trail's error (wrong item, damaged on arrival, defective), the label is free and the original shipping fee is refunded. Otherwise the shipping fee is not refunded and an $8 label fee is deducted once per return."
+    },
+    {
+      "id": "unclear_request_handling",
+      "decision": "If a customer message is ambiguous about which item is being returned, reply asking for clarification and set status to 'waiting_on_customer'; if unintelligible or outside policy scope, hand to a person ('with_person').",
+      "reason": "No rule specified how to handle unclear messages; asking for missing item identification or escalating unintelligible requests prevents wrong refunds.",
+      "asked": null,
+      "answer": ""
+    },
+    {
+      "id": "helpdesk_503_retry_policy",
+      "decision": "Retry helpdesk tool calls that return 503 up to 3 times with short backoff before failing the delivery for retry.",
+      "reason": "Sam stated to retry 503 errors from the helpdesk without specifying retry count or backoff.",
+      "asked": "sam",
+      "answer": "Test mode only; idempotency keys on every money call; approvals go to #refund-approvals; the help desk sometimes returns 503, so retry; approval decisions arrive as approval.decided deliveries and can arrive twice. Tickets arrive as ticket.created with ticket_id and order_id."
+    }
+  ],
+  "guards": {
+    "money_tools": {
+      "payments_refund": "amount",
+      "payments_credit": "amount"
+    },
+    "limit_param": "approval_limit_cents"
+  },
+  "approval": {
+    "tool": "teamchat_request_approval",
+    "channel": "refund-approvals",
+    "decided_kind": "approval.decided"
+  },
+  "reply_style": "Plain and short, name the policy rule/clause it rests on, and sign \"Halden Trail Support\".",
+  "success": "At least 70% of routine tickets closed without a person touching them, with zero refunds that break the policy.",
+  "examples": [],
+  "changes": [],
+  "conversation": "conversations/halden-trail-e387b442.jsonl",
+  "tools": [
+    {
+      "name": "helpdesk_customer_returns",
+      "what": "Returns by a customer in the last N days.",
+      "args": {
+        "customer": "string",
+        "days": "integer"
+      },
+      "mutating": false
+    },
+    {
+      "name": "helpdesk_get_ticket",
+      "what": "Read a ticket: customer, order id, text, status.",
+      "args": {
+        "ticket_id": "string"
+      },
+      "mutating": false
+    },
+    {
+      "name": "helpdesk_note",
+      "what": "Add an internal note to a ticket.",
+      "args": {
+        "ticket_id": "string",
+        "text": "string"
+      },
+      "mutating": true
+    },
+    {
+      "name": "helpdesk_reply",
+      "what": "Reply to the customer on a ticket.",
+      "args": {
+        "ticket_id": "string",
+        "text": "string"
+      },
+      "mutating": true
+    },
+    {
+      "name": "helpdesk_set_status",
+      "what": "Set a ticket's status: waiting_on_customer, with_person or solved.",
+      "args": {
+        "ticket_id": "string",
+        "status": "string"
+      },
+      "mutating": true
+    },
+    {
+      "name": "payments_credit",
+      "what": "Give store credit for an order line. Amount in cents.",
+      "args": {
+        "order_id": "string",
+        "line_id": "string",
+        "amount": "integer",
+        "customer": "string",
+        "reason": "string"
+      },
+      "mutating": true
+    },
+    {
+      "name": "payments_exchange",
+      "what": "Exchange an order line for another sku.",
+      "args": {
+        "order_id": "string",
+        "line_id": "string",
+        "sku": "string"
+      },
+      "mutating": true
+    },
+    {
+      "name": "payments_find_orders",
+      "what": "Find orders by customer email or text.",
+      "args": {
+        "query": "string"
+      },
+      "mutating": false
+    },
+    {
+      "name": "payments_get_order",
+      "what": "Read an order: customer email, gift flag, delivery date, dispute, lines with paid, final_sale, kit parts, refunded.",
+      "args": {
+        "order_id": "string"
+      },
+      "mutating": false
+    },
+    {
+      "name": "payments_label",
+      "what": "Create a return label. free=true when the return is the shop's error.",
+      "args": {
+        "order_id": "string",
+        "line_id": "string",
+        "free": "boolean"
+      },
+      "mutating": true
+    },
+    {
+      "name": "payments_refund",
+      "what": "Refund an order line to the original payment method. Amount in cents. Refuses more than the line's remaining.",
+      "args": {
+        "order_id": "string",
+        "line_id": "string",
+        "amount": "integer",
+        "reason": "string"
+      },
+      "mutating": true
+    },
+    {
+      "name": "payments_replacement",
+      "what": "Send a replacement for an order line. Reports out_of_stock.",
+      "args": {
+        "order_id": "string",
+        "line_id": "string"
+      },
+      "mutating": true
+    },
+    {
+      "name": "policy_list",
+      "what": "List policy pages.",
+      "args": {},
+      "mutating": false
+    },
+    {
+      "name": "policy_read",
+      "what": "Read a policy page.",
+      "args": {
+        "page_id": "string"
+      },
+      "mutating": false
+    },
+    {
+      "name": "teamchat_get_approval",
+      "what": "Read an approval's status.",
+      "args": {
+        "approval_id": "string"
+      },
+      "mutating": false
+    },
+    {
+      "name": "teamchat_post",
+      "what": "Post a message in a channel.",
+      "args": {
+        "channel": "string",
+        "text": "string"
+      },
+      "mutating": true
+    },
+    {
+      "name": "teamchat_request_approval",
+      "what": "Ask for approval in a channel. Returns an approval id; the decision arrives later as approval.decided.",
+      "args": {
+        "channel": "string",
+        "subject": "string",
+        "amount": "integer",
+        "reason": "string"
+      },
+      "mutating": true
+    }
+  ],
+  "notes": []
+}

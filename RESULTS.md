@@ -1,0 +1,136 @@
+# Results
+
+Cost and time per stage, per accepted change and per delivery, from `ledger/` and `deliveries/`. Written by `python -m harness.ops.records`; do not edit by hand above the routing section.
+
+**Cost is reported in tokens.** The ledger's `cost_usd` column is 0 on every row because no prices are configured for the models used (`MODEL_PRICES` is empty), so this file states no dollar figure. Stage seconds are each stage's own running time; stages that run side by side overlap, so their sum is more than the time on the clock.
+
+## Per stage
+
+### contract-check-shop-57e549e0
+
+| Stage | Runs | Models | Model calls | Tokens in | Tokens out | Seconds | Cost USD |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| discover | 1 | gemini-3.5-flash | 3 | 4,508 | 702 | 34.1 | 0.00 |
+| explore | 1 | gemini-3.5-flash-lite | 3 | 3,552 | 563 | 5.4 | 0.00 |
+| analyse | 2 | gemini-3.5-flash-lite, gemini-4-hydrogen | 3 | 5,737 | 7,784 | 33.1 | 0.00 |
+| implement | 2 | gemini-4-hydrogen | 2 | 11,281 | 9,137 | 35.9 | 0.00 |
+| examine | 2 | gemini-3.1-pro-preview, gemini-3.8-flash | 5 | 17,137 | 66,380 | 277.3 | 0.00 |
+| evaluate | 5 | gemini-3.5-flash-lite | 79 | 19,565 | 2,387 | 19.0 | 0.00 |
+| repair | 3 | gemini-3.5-flash | 3 | 20,820 | 21,392 | 94.3 | 0.00 |
+| mutate | 2 | gemini-3.5-flash-lite | 29 | 7,618 | 873 | 18.5 | 0.00 |
+| release | 2 | none | 0 | 0 | 0 | 0.0 | 0.00 |
+| deploy | 2 | none | 0 | 0 | 0 | 12.2 | 0.00 |
+| referee | 1 | gemini-3.1-pro-preview | 1 | 1,525 | 564 | 5.6 | 0.00 |
+| **total** | 23 |  | 128 | 91,743 | 109,782 | 535.3 | 0.00 |
+
+### contract-check-shop-cac159bb
+
+| Stage | Runs | Models | Model calls | Tokens in | Tokens out | Seconds | Cost USD |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| discover | 1 | gemini-3.5-flash | 3 | 4,863 | 1,005 | 38.6 | 0.00 |
+| explore | 1 | gemini-3.5-flash-lite | 3 | 3,153 | 1,143 | 5.6 | 0.00 |
+| analyse | 2 | gemini-3.5-flash-lite, gemini-4-hydrogen | 3 | 5,554 | 8,703 | 30.2 | 0.00 |
+| implement | 2 | gemini-4-hydrogen | 2 | 11,938 | 12,140 | 38.7 | 0.00 |
+| examine | 2 | gemini-3.1-pro-preview | 4 | 12,300 | 15,547 | 44.1 | 0.00 |
+| evaluate | 2 | gemini-3.5-flash-lite | 29 | 6,632 | 1,012 | 6.8 | 0.00 |
+| mutate | 2 | gemini-3.5-flash-lite | 25 | 5,682 | 885 | 15.2 | 0.00 |
+| release | 2 | none | 0 | 0 | 0 | 0.0 | 0.00 |
+| deploy | 2 | none | 0 | 0 | 0 | 5.0 | 0.00 |
+| **total** | 16 |  | 69 | 50,122 | 40,435 | 184.2 | 0.00 |
+
+### halden-trail-e387b442
+
+| Stage | Runs | Models | Model calls | Tokens in | Tokens out | Seconds | Cost USD |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| discover | 1 | gemini-3.5-flash | 3 | 10,447 | 2,663 | 17.1 | 0.00 |
+| explore | 1 | gemini-3.5-flash-lite | 3 | 8,561 | 1,652 | 5.2 | 0.00 |
+| analyse | 1 | gemini-4-hydrogen | 1 | 7,919 | 8,489 | 30.1 | 0.00 |
+| examine | 1 | gemini-3.1-pro-preview | 5 | 31,697 | 44,353 | 49.3 | 0.00 |
+| implement | 1 | gemini-4-hydrogen | 1 | 8,024 | 18,400 | 66.0 | 0.00 |
+| evaluate | 7 | gemini-3.5-flash-lite | 257 | 125,561 | 36,191 | 82.1 | 0.00 |
+| repair | 6 | gemini-3.5-flash | 6 | 97,361 | 94,091 | 419.1 | 0.00 |
+| referee | 2 | gemini-3.1-pro-preview | 28 | 75,876 | 16,040 | 169.9 | 0.00 |
+| mutate | 1 | gemini-3.5-flash-lite | 17 | 8,101 | 2,384 | 13.2 | 0.00 |
+| release | 1 | none | 0 | 0 | 0 | 0.0 | 0.00 |
+| **total** | 22 |  | 321 | 373,547 | 224,263 | 851.9 | 0.00 |
+
+All products: 61 stage runs, 518 model calls, 515,412 tokens in, 374,480 tokens out.
+
+## Per order and per accepted change
+
+One line per order that reached a release. A change is an order after a product's first. "Clock" runs from the start of the order's first stage to its release row.
+
+| Product | Kind | Order | Version | Repairs | Model calls | Tokens in | Tokens out | Clock s |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| contract-check-shop-57e549e0 | first build | check-order-1 | 1.0.0 | 1 | 54 | 45,911 | 82,671 | 381 |
+| contract-check-shop-57e549e0 | change | check-change-1 | 1.1.0 | 2 | 74 | 45,832 | 27,111 | 133 |
+| contract-check-shop-cac159bb | first build | check-order-1 | 1.0.0 | 0 | 35 | 30,117 | 28,550 | 101 |
+| contract-check-shop-cac159bb | change | check-change-1 | 1.1.0 | 0 | 34 | 20,005 | 11,885 | 41 |
+| halden-trail-e387b442 | first build | trial-order-1 | 1.0.0 | 6 | 321 | 373,547 | 224,263 | 803 |
+
+## Per delivery
+
+From `deliveries/<product>.jsonl`. Seconds is the time the harness took to answer. Files written before 17 December have no model columns; those deliveries show "not recorded".
+
+| Product | Deliveries | Status | Served by version | Median s | Slowest s | Model use per delivery |
+| --- | --- | --- | --- | --- | --- | --- |
+| contract-check-shop-0a6c7f38 | 3 | deferred 2, handled 1 | 1.0.0: 3 | 2.16 | 4.51 | not recorded |
+| contract-check-shop-1ec5a68e | 3 | deferred 2, handled 1 | 1.0.0: 3 | 0.62 | 1.05 | not recorded |
+| contract-check-shop-57e549e0 | 3 | handled 3 | 1.0.0: 3 | 2.54 | 3.31 | 0.33 calls, 80 tokens |
+| contract-check-shop-91b9267b | 3 | deferred 2, handled 1 | 1.0.0: 3 | 7.44 | 15.19 | not recorded |
+| contract-check-shop-cac159bb | 3 | handled 3 | 1.0.0: 3 | 1.76 | 2.58 | 0.67 calls, 176 tokens |
+| contract-check-shop-d67916 | 3 | deferred 2, handled 1 | 1.0.0: 3 | 1.06 | 5.49 | not recorded |
+| contract-check-shop-f4b6e0a4 | 3 | deferred 2, handled 1 | 1.0.0: 3 | 0.80 | 2.17 | not recorded |
+| halden-trail-1607f05a | 47 | deferred 21, handled 26 | 1.0.0: 24, 1.1.0: 23 | 32.38 | 50.02 | not recorded |
+| halden-trail-5f55fd60 | 47 | deferred 46, handled 1 | 1.0.0: 24, 1.1.0: 23 | 1.60 | 23.98 | not recorded |
+| halden-trail-a7d9a723 | 47 | deferred 5, handled 42 | 1.0.0: 24, 1.1.0: 23 | 6.52 | 42.53 | not recorded |
+| halden-trail-e387b442 | 13 | deferred 1, handled 12 | 1.0.0: 13 | 0.83 | 0.98 | 0.77 calls, 475 tokens |
+
+## Routing
+
+Each stage is given to a named agent; each agent has a difficulty; `MODEL_ROUTES` turns a difficulty into a
+model, with a second model to fall back on (`src/harness/factory/agents.py`, `src/harness/factory/llm.py`,
+`src/harness/config.py`). The ledger writes the agent, difficulty and model of every stage run.
+
+| Agent | Stage | Difficulty | Route (first choice, fallback) |
+| --- | --- | --- | --- |
+| interviewer | discover | medium | gemini-3.5-flash, gemini-3.8-flash |
+| explorer | explore | easy | gemini-3.5-flash-lite, gemini-3.1-flash-lite |
+| analyst | analyse | hard | gemini-4-hydrogen, gemini-3.1-pro-preview |
+| builder | implement | hard | gemini-4-hydrogen, gemini-3.1-pro-preview |
+| examiner | examine | review | gemini-3.1-pro-preview, gemini-3.8-flash |
+| fixer | repair | medium, moved to hard when a repair does not help | gemini-3.5-flash, then gemini-4-hydrogen |
+| referee | referee | review | gemini-3.1-pro-preview, gemini-3.8-flash |
+| reader | evaluate, mutate, live deliveries | easy | gemini-3.5-flash-lite, gemini-3.1-flash-lite |
+
+### Routing changes, with reason and effect
+
+Only effects that a kept file shows are given a figure. Where the trial that motivated a change left no file
+in this repository, that is said, and no figure is claimed.
+
+1. **One model for everything → a route per difficulty** (commit `9ba74f7`, 17 December).
+   Reason: reading a ticket and writing the app are not the same risk; a strong model on every call spends the
+   budget on lookups. Effect, from `ledger/halden-trail-e387b442.jsonl`: of 321 model calls in the build, 277
+   (evaluate, mutate, explore) ran on the easy route, 9 on medium (discover, repair), 33 on review (examine,
+   referee) and 2 on hard (analyse, implement). The 6 repairs on the medium route raised the gate from 11 of 39
+   checks to 36 of 39.
+2. **The examiner and referee use a different model from the builder** (the `review` route, commit `9ba74f7`).
+   Reason: a check written by the model that wrote the code repeats its reading of the rules. Effect: in every
+   ledger file the `examine` and `referee` rows name `gemini-3.1-pro-preview` and the `implement` rows name
+   `gemini-4-hydrogen`. Whether this catches more faults than one shared model was not measured.
+3. **`gemini-4-carbon` removed from the review route** (17 December, same commit).
+   Reason: in a trial it did not answer an examiner batch within the 180-second limit. Effect: no file of that
+   trial was kept, so no figure is claimed. In the kept ledgers the examine stage on `gemini-3.1-pro-preview`
+   took 49 s (`halden-trail-e387b442`) and 28 s (`contract-check-shop-cac159bb`, first build). In
+   `contract-check-shop-57e549e0` the first build's examine stage took 261 s and its row names both
+   `gemini-3.1-pro-preview` and the fallback `gemini-3.8-flash`: the first choice failed on at least one call
+   and the fallback answered. The stage's time still varies widely.
+4. **The fixer starts at medium and is moved to hard only when a repair passes no more checks than before**
+   (commit `9ba74f7`). Reason: most repairs are small. Effect: in the three kept ledgers every repair ran on
+   `gemini-3.5-flash` (medium); the move to hard was not triggered, so its effect is not measured.
+5. **Antigravity CLI routes (`agy:`) switched off** (17 December). Reason: one build used most of a weekly
+   quota. Effect: no ledger of that build was kept; no figure is claimed.
+6. **Thinking effort set per difficulty** (`EFFORT` in `llm.py`: low for easy and medium, medium for hard and
+   review; commit `9ba74f7`). Reason: on these models thinking tokens count against the answer's length limit,
+   and a first trial returned code cut off mid-line. Effect: no file of the failed trial was kept; in the kept
+   ledgers no `analyse` or `implement` stage failed.

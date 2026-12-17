@@ -1,0 +1,114 @@
+# Claims
+
+State of the records on 17 December 2026, before Friday's client opens. Friday's product, its releases and its
+deliveries are added to the record folders by the run itself; this file, RELEASES.md and RESULTS.md are then
+brought up to date from them.
+
+Every figure below is in the file named beside it. Nothing is attached outside the repositories.
+
+## What we claim, and the file behind each claim
+
+| # | Claim | Backed by |
+| --- | --- | --- |
+| 1 | The front door implements the four tools of Factory contract v1, checks the signature on the HTTPS transport, and answers a repeated `order_id` or `request_id` with the first answer | `src/harness/door/front_door.py`, `door/security.py`, `tests/integration/test_front_door.py`, `tests/unit/test_security.py` |
+| 2 | Each mold follows from a logged conversation: every rule and number names the person and question it came from, or is marked `request`, `default` or `change` | `conversations/<product>.jsonl`, `molds/<product>.v<n>.json` (field `source` on each rule and number, list `defaults` with each decision) |
+| 3 | Product repositories, their issues and commits are made by the harness under a GitHub App, and each commit names its issue and run | `src/harness/factory/repo.py`; the commit lists of `contract-check-shop-57e549e0` and `halden-trail-e387b442` on GitHub; RELEASES.md |
+| 4 | Every stage run is in the ledger with agent, model, calls, tokens, seconds, outcome and commit, and the figures in RESULTS.md are sums of those rows | `ledger/*.jsonl`, `src/harness/factory/ledger.py`, `src/harness/ops/records.py` (`--check` confirms the two files match the records) |
+| 5 | Checks are written by an examiner on a different model from the builder and are kept out of the product repository and out of every builder prompt | `examiner/<product>/checks.*.json`; ledger rows for `examine` and `implement`; `src/harness/factory/gate.py: feedback`; `src/harness/factory/stages.py` (builder and fixer prompts) |
+| 6 | A version is released only by the gate; each round is recorded; money-moving checks are run 3 times | `examiner/<product>/gate.<version>.json` (field `runs` on each result), `gate.py: MONEY_REPEATS` |
+| 7 | Planted bugs are run against the checks and the result is recorded: 12 of 12 caught for `halden-trail-e387b442` 1.0.0 and for both versions of `contract-check-shop-57e549e0`; 4 of 12 for both versions of `contract-check-shop-cac159bb` | `examiner/<product>/planted-bugs.<version>.json` |
+| 8 | A side effect happens once whatever is repeated: a retried call, a duplicate approval event, a repeated request, a restart | `src/harness/live/sdk.py: act`, `tests/integration/test_generated_live.py` |
+| 9 | A change is built, gated and switched in while the old version keeps serving; a subject already waiting is finished by the version that started it; every delivery records the version that served it | `src/harness/live/runtime.py: switch_app, deliver`, `tests/integration/test_generated_live.py`, `deliveries/*.jsonl` (field `served_by_version`) |
+| 10 | Money above the approval limit is refused by the SDK unless an approval for it was granted, and generated code that imports anything outside a short list is not loaded | `src/harness/live/sdk.py: _guard`, `src/harness/live/apphost.py: vet`, `tests/unit/test_generated_apps.py` |
+| 11 | A run has a kill switch: a token budget after which no model call is made | `src/harness/factory/llm.py` (`token_budget`), `src/harness/config.py: run_token_budget` |
+| 12 | The full path ran through the Sim Hours relay on 17 December in a Factory contract check: order, build, release, push, change order, second release | `ledger/contract-check-shop-57e549e0.jsonl`, `deliveries/contract-check-shop-57e549e0.jsonl`, RELEASES.md |
+| 13 | The three interim Halden Trail runs each answered 47 deliveries, with versions 1.0.0 and 1.1.0 both serving | `deliveries/halden-trail-1607f05a.jsonl`, `-5f55fd60.jsonl`, `-a7d9a723.jsonl` |
+
+We make no claim about a Sim Hours score in this file: scores are in Sim Hours' own record of each run.
+
+## Known gaps
+
+**The gate**
+
+1. **A version is released at 85% of its checks, not 100%.** Three releases went out with failing checks:
+   `halden-trail-e387b442` 1.0.0 at 36 of 39, `contract-check-shop-57e549e0` 1.0.0 at 14 of 16 and 1.1.0 at 18
+   of 19. The failing checks are listed in each product's RELEASES.md as known gaps. A failing check may be a
+   fault in the app or in the check; the harness does not know which.
+2. **Some rules had no check.** `R2` in both versions of `contract-check-shop-57e549e0` and `R13` in
+   `halden-trail-e387b442` have no check in force (`examiner/<product>/checks.*.in-force.json`). Both are rules
+   about wording (send a reply; cite the rule), which the checks do not hold an app to. The examiner now asks
+   once more for a rule left without a check (`pipeline.py: examine`); no build has yet shown this closes it.
+3. **The checks can be weak and the gate does not notice.** For `contract-check-shop-cac159bb` the checks
+   caught 4 of 12 planted bugs, and the version was released at 16 of 16. The planted-bug result is recorded
+   but does not block a release.
+4. **Repeats of a money-moving check re-run the code, not the reading.** Within a gate round each customer
+   text is read by the model once and the reading is reused, so the 3 runs would not catch a reading that
+   varies from call to call.
+5. **The fixer is told which rule failed, what kind of miss it was (for example "did not call
+   payments_label") and what its app did.** It never sees a scene or an expected amount, but over several
+   rounds it can fit its code to the failing checks it is told about.
+6. **The checks sit in this repository, beside the harness.** The builders are kept from them by construction
+   (they are model calls with no tools and no file access), not by a credential they lack.
+
+**The records**
+
+7. **No dollar cost is recorded.** `cost_usd` is 0 in every ledger row because no prices are configured for
+   the models used. RESULTS.md reports tokens and seconds only.
+8. **The interim's three Halden Trail runs have no ledger, no repository and no release commit.** They were
+   served by a hand-written desk (`src/harness/halden/`), before the stage loop existed. Their run ids, except
+   one, are not in any kept file.
+9. **The Halden Trail product that the harness built (`halden-trail-e387b442`) was built against a local copy
+   of the Halden world, not in a Sim Hours run**, and its conversation is with that local copy's people.
+   Five later commits in its repository match no ledger row (see RELEASES.md, notes).
+10. **`contract-check-shop-cac159bb` was never pushed**; its release commits exist only on the build machine.
+11. **Delivery files written before 17 December have no model-use columns.**
+12. **Ledgers of earlier trial builds that were held at the gate were not kept**, so several routing changes
+    have a reason and no measured effect (RESULTS.md, routing).
+
+**Live operation**
+
+13. **In both contract-check runs the change went live after Sim Hours had ended the run**, so
+    `report_change_live` was refused ("the run has ended"). The change took 41 s and 133 s from order to release
+    (RESULTS.md). A change reported live inside a running shift has not yet been observed with the stage loop.
+14. **"Healthy" before a switch means the gate passed and the file loaded.** There is no trial delivery on the
+    new version before traffic moves to it.
+15. **A delivery that takes longer than 50 s is answered `deferred` ("still processing")** and finishes in the
+    background. In `deliveries/halden-trail-1607f05a.jsonl` the slowest answer took 50.02 s.
+16. **Versions run inside the harness process.** Generated code is vetted before loading, but a slow or
+    looping handler shares the process with the front door.
+17. **One built app answered a case wrongly in the local trial.** Ticket T4 (a headlamp that arrived cracked)
+    was refunded $51.95; the brief's example E4 expects a replacement to be offered first
+    (`deliveries/halden-trail-e387b442.jsonl`, request `r-T4`).
+
+**Scope**
+
+18. **The harness builds one kind of product:** a worker that receives deliveries and acts through the
+    client's services. The web console it adds shows the mold, the releases and the work handled; it is not
+    gated and is not the product.
+19. **Only two clients have been built with a model:** Halden Trail and the contract check's shop.
+20. **The console's database is a free instance that expires on 16 January 2027.** The backend then falls
+    back to the files in the repository.
+21. **The single-container image for the sandbox run (`Dockerfile`, `src/harness/ops/serve.py`) has been run
+    locally only.** It was not run in a Sim Hours sandbox.
+
+## A note to a client
+
+What you can rely on today: money never moves twice for one request, never above your approval limit without
+an approval, and never because a customer's message said so. These are enforced by the harness's own code
+around the app, not by the app the models wrote, and they are tested.
+
+What you should not yet rely on: that every rule your people told us is followed in every case. The app is
+written by a model and judged by checks another model wrote. We release when 85% of those checks pass and we
+tell you which ones did not. Before trusting a release with real money you would want to:
+
+1. read the mold (`mold/mold.json` in your product's repository), above all the entries marked `default`:
+   each is a decision we took because nobody answered, and each needs your yes or no;
+2. read the known gaps in your product's RELEASES.md and decide whether each failing check is a real fault;
+3. have one of your people read the checks for the rules that move the most money, since a wrong check
+   passes a wrong app;
+4. look at the planted-bug record: a low count means the checks would not have noticed a mistake;
+5. run it beside your team on real tickets with money calls in test mode, and compare decisions, before
+   switching it on.
+
+With those five done you know what the software will do and where it is unproven. Without them you know only
+that it passed our own checks.

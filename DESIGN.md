@@ -1,0 +1,110 @@
+# Design
+
+One process holds the whole harness: the front door, the stage loop that builds products, and the runtime that
+serves them. Its own Postgres database keeps orders, questions and answers, deliveries and each subject's
+progress, so a restart resumes where it stopped.
+
+```
+Sim Hours ──► front door ──► submit_order ──► stage loop ──► product repository (GitHub App)
+              (door/)                         (factory/)  ──► checks and gate record (examiner/)
+                 │                                │
+                 └──► deliver ──► live version ◄──┘ release
+                      (live/)      of the product ──► the client's services (world/)
+```
+
+## The front door
+
+`door/front_door.py` implements the four tools of Factory contract v1. Two transports reach it and share the
+same code: an MCP server over HTTPS (`door/mcp_server.py`), which checks the bearer secret and the HMAC
+signature with its timestamp (`door/security.py`), and a relay worker (`door/relay.py`) that connects out to
+Sim Hours and long-polls for work, authenticated by the relay key. The Sim Hours runs used the relay.
+
+`submit_order` saves the order and answers at once; the build runs in the background. The same `order_id` in
+the same run is one order. `deliver` looks up `(product, request_id)` in the deliveries table first: a repeat
+returns the stored first answer and nothing runs again.
+
+## Discovery and the mold
+
+`factory/pipeline.py: discover` asks the client's people through `ask_person`, in rounds, up to 56 of the 60
+questions an order allows: first the questions the people themselves suggest, then a planned round covering
+every rule the app will need, then follow-ups on what is still unknown (unexplained rule ids, missing numbers,
+the edge of each number, event kinds, a worked example per calculation). One topic per question, because a
+two-part question gets only its first part answered. Every person is also asked what the software should do
+when a request is silent on a detail. `explore` then calls the practice copy of the client's services to
+record real answer shapes.
+
+Every question and answer is appended to `conversations/<product>.jsonl`. The analyst turns the order text,
+the answers and the service shapes into the mold (`molds/<product>.v<n>.json`, and `mold/mold.json` in the
+product repository): summary, delivery kinds, rules, numbers (`params`), defaults, money guards, the approval
+step, reply style and worked examples. Each rule and number carries its `source`: `confirmed:<person>:<question
+key>`, `request`, `default`, or `change:<order id>`. Each default is listed with the decision taken and why.
+
+## The stages, their routing, and why
+
+| Stage | Agent | Difficulty | Why this route |
+| --- | --- | --- | --- |
+| discover | interviewer | medium | Planning questions needs judgement, not the strongest model |
+| explore | explorer | easy | Picks example calls; little to get wrong |
+| analyse | analyst | hard | A wrong rule in the mold makes every later stage wrong |
+| implement | builder | hard | Writes the whole app in one answer |
+| examine | examiner | review | A different strong model from the builder, so a check is a second opinion |
+| evaluate, mutate | reader | easy | Runs the app against each check; the model only reads customer text |
+| repair | fixer | medium, then hard | Most repairs are small; moved up when a repair passes no more checks |
+| referee | referee | review | Rules on a failing check when builder and examiner disagree |
+| release, deploy | none | none | Plain code |
+
+A difficulty maps to a model and a fallback in `MODEL_ROUTES` (`factory/llm.py`). `implement` and `examine` run
+side by side. Every stage run writes one ledger row: product, stage, harness, agent, model, calls, tokens,
+cost, seconds, outcome, commit. A token budget per run is the kill switch: when it is spent no further model
+call is made.
+
+The product is one Python file, `app/handler.py`, with `async def handle(ctx, kind, payload)`. It is written
+against a small SDK (`live/sdk.py`): `ctx.read` for lookups, `ctx.act` for changes, `ctx.approval`, and
+`ctx.extract` to read a customer's words into named facts. Arithmetic, dates and rule decisions are plain code;
+a model is used only to read text. Before any generated file is loaded, `live/apphost.py: vet` rejects imports
+outside a short list, file and network access, and reflection.
+
+## Where the checks live, and how the builders are kept from them
+
+The examiner writes checks from the mold's rules, a few rules per call: a scene (what the client's services
+return), a delivery, and what must and must not happen. A rule left without a check is asked for once more.
+Checks are stored in `examiner/<product>/` in the harness repository. They are never written to the product
+repository and never placed in a builder or fixer prompt.
+
+The builders are model calls with no tools: they cannot open a file, so the only way a check could reach them
+is through a prompt the harness writes. The one thing the fixer receives from the gate is `gate.feedback`:
+the rule a failing check covers, the kind of miss, and what its own app did. It does not receive the scene or
+the expected values.
+
+The gate (`factory/gate.py`) runs every check against the app in a fake world built from the scene. A
+money-moving check is run 3 times and must pass every time. A version is released when at least 85% of the
+checks in force pass (`gate_min_pass`); the failing ones are written into the release as known gaps. After the
+gate, 12 bugs are planted in the app one at a time and the checks are run again; `planted-bugs.<version>.json`
+records which were caught. Each round is recorded in `gate.<version>.json`.
+
+## Deployment and the traffic channel
+
+A release commits the app, the mold and RELEASES.md to the product repository, with a message naming the
+version, the gate count, the issue and the run, and pushes it with the GitHub App. The harness itself runs the
+product: `live/runtime.py` loads the released file as a version object and marks it live. `deliver` reads the
+live version once, hands the request to it, and records the version that served it.
+
+`ctx.act` is what makes side effects happen once. Each action has a step name within its subject (a ticket, a
+scheduled job). The intent is saved before the call, the call carries an idempotency key derived from subject
+and step, and the result is saved after. A retry, a duplicate event or a restart replays the saved result
+instead of calling again. A money call above the approval limit is refused unless an approval for that amount
+was granted. Customer text reaches the code only as data returned by `ctx.extract`. Events and scheduled jobs
+(`approval.decided`, `schedule.<name>`) go to the same handler.
+
+In the background, each release also deploys a web console for the product (a backend on Render with its own
+database schema, a page on Netlify). Nothing in serving depends on it.
+
+## How a change goes live
+
+A `change` order runs `analyse` on the old mold and the change text, giving a new mold version in which each
+changed rule is marked `change:<order id>`. `implement` rewrites the app; the examiner writes checks for the
+changed rules; the gate runs those together with the kept checks of unchanged rules. On release,
+`runtime.switch_app` keeps both versions loaded and moves new work to the new one with a single assignment.
+The old version keeps serving until that moment, a delivery already running finishes on the version that
+started it, and a subject waiting for an approval is finished by the version that opened it. Both versions
+share one lock per subject. Then the harness calls `report_change_live`.

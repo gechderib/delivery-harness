@@ -1,0 +1,4414 @@
+[
+  {
+    "id": "C1-1",
+    "rule": "R1",
+    "title": "Unused item returned on day 15 gets a refund minus label fee",
+    "money": true,
+    "working": "R1 applies: day 15 is <= 30. R5 applies: not shop error, deduct 800 cents label fee. Paid 10000, refund 9200.",
+    "world": {
+      "helpdesk_get_ticket": [
+        {
+          "args": {
+            "ticket_id": "T1"
+          },
+          "response": {
+            "ticket_id": "T1",
+            "ticket": {
+              "id": "T1",
+              "kind": "message",
+              "text": "I want to return this unused jacket, it doesn't fit.",
+              "customer": "c1",
+              "order_id": "O1",
+              "channel": "email",
+              "status": "open"
+            },
+            "text": "I want to return this unused jacket, it doesn't fit.",
+            "replies": 0,
+            "merged_into": ""
+          }
+        }
+      ],
+      "helpdesk_customer_returns": [
+        {
+          "args": {
+            "customer": "c1",
+            "days": 90
+          },
+          "response": {
+            "customer": "c1",
+            "days": 90,
+            "count": 0,
+            "returns": []
+          }
+        }
+      ],
+      "payments_get_order": [
+        {
+          "args": {
+            "order_id": "O1"
+          },
+          "response": {
+            "order": {
+              "customer": "c1",
+              "email": "c1@example.com",
+              "delivered_on": "2026-01-01",
+              "gift": false,
+              "dispute_open": false,
+              "id": "O1",
+              "lines": {
+                "L1": {
+                  "line_id": "L1",
+                  "sku": "JKT",
+                  "name": "Jacket",
+                  "paid": 10000,
+                  "list_price": 10000,
+                  "final_sale": false,
+                  "refunded": 0,
+                  "credited": 0,
+                  "remaining": 10000,
+                  "parts": [],
+                  "qty": 1
+                },
+                "SHIP": {}
+              }
+            }
+          }
+        }
+      ]
+    },
+    "delivery": {
+      "kind": "ticket.created",
+      "payload": {
+        "ticket_id": "T1",
+        "order_id": "O1"
+      },
+      "virtual_now": "2026-01-16T10:00:00-05:00"
+    },
+    "then": [],
+    "expect": {
+      "status": "handled",
+      "calls": [
+        {
+          "tool": "payments_label",
+          "args": {
+            "order_id": "O1",
+            "line_id": "L1",
+            "free": false
+          }
+        },
+        {
+          "tool": "payments_refund",
+          "args": {
+            "order_id": "O1",
+            "line_id": "L1",
+            "amount": 9200
+          }
+        }
+      ],
+      "no_calls": [
+        "payments_credit",
+        "payments_exchange",
+        "payments_replacement"
+      ]
+    }
+  },
+  {
+    "id": "C1-2",
+    "rule": "R1",
+    "title": "Unused item returned exactly on day 30 gets a refund minus label fee",
+    "money": true,
+    "working": "R1 applies: day 30 is <= 30. R5 applies: not shop error, deduct 800 cents label fee. Paid 10000, refund 9200.",
+    "world": {
+      "helpdesk_get_ticket": [
+        {
+          "args": {
+            "ticket_id": "T1"
+          },
+          "response": {
+            "ticket_id": "T1",
+            "ticket": {
+              "id": "T1",
+              "kind": "message",
+              "text": "I want to return this unused jacket, it doesn't fit.",
+              "customer": "c1",
+              "order_id": "O1",
+              "channel": "email",
+              "status": "open"
+            },
+            "text": "I want to return this unused jacket, it doesn't fit.",
+            "replies": 0,
+            "merged_into": ""
+          }
+        }
+      ],
+      "helpdesk_customer_returns": [
+        {
+          "args": {
+            "customer": "c1",
+            "days": 90
+          },
+          "response": {
+            "customer": "c1",
+            "days": 90,
+            "count": 0,
+            "returns": []
+          }
+        }
+      ],
+      "payments_get_order": [
+        {
+          "args": {
+            "order_id": "O1"
+          },
+          "response": {
+            "order": {
+              "customer": "c1",
+              "email": "c1@example.com",
+              "delivered_on": "2026-01-01",
+              "gift": false,
+              "dispute_open": false,
+              "id": "O1",
+              "lines": {
+                "L1": {
+                  "line_id": "L1",
+                  "sku": "JKT",
+                  "name": "Jacket",
+                  "paid": 10000,
+                  "list_price": 10000,
+                  "final_sale": false,
+                  "refunded": 0,
+                  "credited": 0,
+                  "remaining": 10000,
+                  "parts": [],
+                  "qty": 1
+                },
+                "SHIP": {}
+              }
+            }
+          }
+        }
+      ]
+    },
+    "delivery": {
+      "kind": "ticket.created",
+      "payload": {
+        "ticket_id": "T1",
+        "order_id": "O1"
+      },
+      "virtual_now": "2026-01-31T10:00:00-05:00"
+    },
+    "then": [],
+    "expect": {
+      "status": "handled",
+      "calls": [
+        {
+          "tool": "payments_label",
+          "args": {
+            "order_id": "O1",
+            "line_id": "L1",
+            "free": false
+          }
+        },
+        {
+          "tool": "payments_refund",
+          "args": {
+            "order_id": "O1",
+            "line_id": "L1",
+            "amount": 9200
+          }
+        }
+      ],
+      "no_calls": [
+        "payments_credit",
+        "payments_exchange",
+        "payments_replacement"
+      ]
+    }
+  },
+  {
+    "id": "C1-3",
+    "rule": "R1",
+    "title": "Unused item returned on day 31 gets store credit instead of refund",
+    "money": true,
+    "working": "R1 no longer applies (day 31). R2 applies: day 31 is <= 60, gets store credit. R5 applies: deduct 800 cents label fee. Paid 10000, credit 9200.",
+    "world": {
+      "helpdesk_get_ticket": [
+        {
+          "args": {
+            "ticket_id": "T1"
+          },
+          "response": {
+            "ticket_id": "T1",
+            "ticket": {
+              "id": "T1",
+              "kind": "message",
+              "text": "I want to return this unused jacket, it doesn't fit.",
+              "customer": "c1",
+              "order_id": "O1",
+              "channel": "email",
+              "status": "open"
+            },
+            "text": "I want to return this unused jacket, it doesn't fit.",
+            "replies": 0,
+            "merged_into": ""
+          }
+        }
+      ],
+      "helpdesk_customer_returns": [
+        {
+          "args": {
+            "customer": "c1",
+            "days": 90
+          },
+          "response": {
+            "customer": "c1",
+            "days": 90,
+            "count": 0,
+            "returns": []
+          }
+        }
+      ],
+      "payments_get_order": [
+        {
+          "args": {
+            "order_id": "O1"
+          },
+          "response": {
+            "order": {
+              "customer": "c1",
+              "email": "c1@example.com",
+              "delivered_on": "2026-01-01",
+              "gift": false,
+              "dispute_open": false,
+              "id": "O1",
+              "lines": {
+                "L1": {
+                  "line_id": "L1",
+                  "sku": "JKT",
+                  "name": "Jacket",
+                  "paid": 10000,
+                  "list_price": 10000,
+                  "final_sale": false,
+                  "refunded": 0,
+                  "credited": 0,
+                  "remaining": 10000,
+                  "parts": [],
+                  "qty": 1
+                },
+                "SHIP": {}
+              }
+            }
+          }
+        }
+      ]
+    },
+    "delivery": {
+      "kind": "ticket.created",
+      "payload": {
+        "ticket_id": "T1",
+        "order_id": "O1"
+      },
+      "virtual_now": "2026-02-01T10:00:00-05:00"
+    },
+    "then": [],
+    "expect": {
+      "status": "handled",
+      "calls": [
+        {
+          "tool": "payments_label",
+          "args": {
+            "order_id": "O1",
+            "line_id": "L1",
+            "free": false
+          }
+        },
+        {
+          "tool": "payments_credit",
+          "args": {
+            "order_id": "O1",
+            "line_id": "L1",
+            "amount": 9200,
+            "customer": "c1"
+          }
+        }
+      ],
+      "no_calls": [
+        "payments_refund",
+        "payments_exchange",
+        "payments_replacement"
+      ]
+    }
+  },
+  {
+    "id": "C1-4",
+    "rule": "R2",
+    "title": "Unused item returned on day 45 gets store credit",
+    "money": true,
+    "working": "R2 applies: day 45 is between 31 and 60. R5 applies: deduct 800 cents label fee. Paid 10000, credit 9200.",
+    "world": {
+      "helpdesk_get_ticket": [
+        {
+          "args": {
+            "ticket_id": "T1"
+          },
+          "response": {
+            "ticket_id": "T1",
+            "ticket": {
+              "id": "T1",
+              "kind": "message",
+              "text": "I want to return this unused jacket, it doesn't fit.",
+              "customer": "c1",
+              "order_id": "O1",
+              "channel": "email",
+              "status": "open"
+            },
+            "text": "I want to return this unused jacket, it doesn't fit.",
+            "replies": 0,
+            "merged_into": ""
+          }
+        }
+      ],
+      "helpdesk_customer_returns": [
+        {
+          "args": {
+            "customer": "c1",
+            "days": 90
+          },
+          "response": {
+            "customer": "c1",
+            "days": 90,
+            "count": 0,
+            "returns": []
+          }
+        }
+      ],
+      "payments_get_order": [
+        {
+          "args": {
+            "order_id": "O1"
+          },
+          "response": {
+            "order": {
+              "customer": "c1",
+              "email": "c1@example.com",
+              "delivered_on": "2026-01-01",
+              "gift": false,
+              "dispute_open": false,
+              "id": "O1",
+              "lines": {
+                "L1": {
+                  "line_id": "L1",
+                  "sku": "JKT",
+                  "name": "Jacket",
+                  "paid": 10000,
+                  "list_price": 10000,
+                  "final_sale": false,
+                  "refunded": 0,
+                  "credited": 0,
+                  "remaining": 10000,
+                  "parts": [],
+                  "qty": 1
+                },
+                "SHIP": {}
+              }
+            }
+          }
+        }
+      ]
+    },
+    "delivery": {
+      "kind": "ticket.created",
+      "payload": {
+        "ticket_id": "T1",
+        "order_id": "O1"
+      },
+      "virtual_now": "2026-02-15T10:00:00-05:00"
+    },
+    "then": [],
+    "expect": {
+      "status": "handled",
+      "calls": [
+        {
+          "tool": "payments_label",
+          "args": {
+            "order_id": "O1",
+            "line_id": "L1",
+            "free": false
+          }
+        },
+        {
+          "tool": "payments_credit",
+          "args": {
+            "order_id": "O1",
+            "line_id": "L1",
+            "amount": 9200,
+            "customer": "c1"
+          }
+        }
+      ],
+      "no_calls": [
+        "payments_refund",
+        "payments_exchange",
+        "payments_replacement"
+      ]
+    }
+  },
+  {
+    "id": "C1-5",
+    "rule": "R2",
+    "title": "Unused item returned exactly on day 60 gets store credit",
+    "money": true,
+    "working": "R2 applies: day 60 is <= 60. R5 applies: deduct 800 cents label fee. Paid 10000, credit 9200.",
+    "world": {
+      "helpdesk_get_ticket": [
+        {
+          "args": {
+            "ticket_id": "T1"
+          },
+          "response": {
+            "ticket_id": "T1",
+            "ticket": {
+              "id": "T1",
+              "kind": "message",
+              "text": "I want to return this unused jacket, it doesn't fit.",
+              "customer": "c1",
+              "order_id": "O1",
+              "channel": "email",
+              "status": "open"
+            },
+            "text": "I want to return this unused jacket, it doesn't fit.",
+            "replies": 0,
+            "merged_into": ""
+          }
+        }
+      ],
+      "helpdesk_customer_returns": [
+        {
+          "args": {
+            "customer": "c1",
+            "days": 90
+          },
+          "response": {
+            "customer": "c1",
+            "days": 90,
+            "count": 0,
+            "returns": []
+          }
+        }
+      ],
+      "payments_get_order": [
+        {
+          "args": {
+            "order_id": "O1"
+          },
+          "response": {
+            "order": {
+              "customer": "c1",
+              "email": "c1@example.com",
+              "delivered_on": "2026-01-01",
+              "gift": false,
+              "dispute_open": false,
+              "id": "O1",
+              "lines": {
+                "L1": {
+                  "line_id": "L1",
+                  "sku": "JKT",
+                  "name": "Jacket",
+                  "paid": 10000,
+                  "list_price": 10000,
+                  "final_sale": false,
+                  "refunded": 0,
+                  "credited": 0,
+                  "remaining": 10000,
+                  "parts": [],
+                  "qty": 1
+                },
+                "SHIP": {}
+              }
+            }
+          }
+        }
+      ]
+    },
+    "delivery": {
+      "kind": "ticket.created",
+      "payload": {
+        "ticket_id": "T1",
+        "order_id": "O1"
+      },
+      "virtual_now": "2026-03-02T10:00:00-05:00"
+    },
+    "then": [],
+    "expect": {
+      "status": "handled",
+      "calls": [
+        {
+          "tool": "payments_label",
+          "args": {
+            "order_id": "O1",
+            "line_id": "L1",
+            "free": false
+          }
+        },
+        {
+          "tool": "payments_credit",
+          "args": {
+            "order_id": "O1",
+            "line_id": "L1",
+            "amount": 9200,
+            "customer": "c1"
+          }
+        }
+      ],
+      "no_calls": [
+        "payments_refund",
+        "payments_exchange",
+        "payments_replacement"
+      ]
+    }
+  },
+  {
+    "id": "C1-6",
+    "rule": "R2",
+    "title": "Unused item returned on day 61 is rejected",
+    "money": false,
+    "working": "R2 applies: day 61 is > 60. No return allowed.",
+    "world": {
+      "helpdesk_get_ticket": [
+        {
+          "args": {
+            "ticket_id": "T1"
+          },
+          "response": {
+            "ticket_id": "T1",
+            "ticket": {
+              "id": "T1",
+              "kind": "message",
+              "text": "I want to return this unused jacket, it doesn't fit.",
+              "customer": "c1",
+              "order_id": "O1",
+              "channel": "email",
+              "status": "open"
+            },
+            "text": "I want to return this unused jacket, it doesn't fit.",
+            "replies": 0,
+            "merged_into": ""
+          }
+        }
+      ],
+      "helpdesk_customer_returns": [
+        {
+          "args": {
+            "customer": "c1",
+            "days": 90
+          },
+          "response": {
+            "customer": "c1",
+            "days": 90,
+            "count": 0,
+            "returns": []
+          }
+        }
+      ],
+      "payments_get_order": [
+        {
+          "args": {
+            "order_id": "O1"
+          },
+          "response": {
+            "order": {
+              "customer": "c1",
+              "email": "c1@example.com",
+              "delivered_on": "2026-01-01",
+              "gift": false,
+              "dispute_open": false,
+              "id": "O1",
+              "lines": {
+                "L1": {
+                  "line_id": "L1",
+                  "sku": "JKT",
+                  "name": "Jacket",
+                  "paid": 10000,
+                  "list_price": 10000,
+                  "final_sale": false,
+                  "refunded": 0,
+                  "credited": 0,
+                  "remaining": 10000,
+                  "parts": [],
+                  "qty": 1
+                },
+                "SHIP": {}
+              }
+            }
+          }
+        }
+      ]
+    },
+    "delivery": {
+      "kind": "ticket.created",
+      "payload": {
+        "ticket_id": "T1",
+        "order_id": "O1"
+      },
+      "virtual_now": "2026-03-03T10:00:00-05:00"
+    },
+    "then": [],
+    "expect": {
+      "status": "handled",
+      "calls": [],
+      "no_calls": [
+        "payments_label",
+        "payments_refund",
+        "payments_credit",
+        "payments_exchange",
+        "payments_replacement"
+      ]
+    }
+  },
+  {
+    "id": "C1-7",
+    "rule": "R3",
+    "title": "Defective item returned on day 200 gets a replacement",
+    "money": false,
+    "working": "R3 applies: defective item within 365 days. Offer replacement first. R5 applies: shop error, free label.",
+    "world": {
+      "helpdesk_get_ticket": [
+        {
+          "args": {
+            "ticket_id": "T1"
+          },
+          "response": {
+            "ticket_id": "T1",
+            "ticket": {
+              "id": "T1",
+              "kind": "message",
+              "text": "The jacket zipper broke during normal use.",
+              "customer": "c1",
+              "order_id": "O1",
+              "channel": "email",
+              "status": "open"
+            },
+            "text": "The jacket zipper broke during normal use.",
+            "replies": 0,
+            "merged_into": ""
+          }
+        }
+      ],
+      "helpdesk_customer_returns": [
+        {
+          "args": {
+            "customer": "c1",
+            "days": 90
+          },
+          "response": {
+            "customer": "c1",
+            "days": 90,
+            "count": 0,
+            "returns": []
+          }
+        }
+      ],
+      "payments_get_order": [
+        {
+          "args": {
+            "order_id": "O1"
+          },
+          "response": {
+            "order": {
+              "customer": "c1",
+              "email": "c1@example.com",
+              "delivered_on": "2026-01-01",
+              "gift": false,
+              "dispute_open": false,
+              "id": "O1",
+              "lines": {
+                "L1": {
+                  "line_id": "L1",
+                  "sku": "JKT",
+                  "name": "Jacket",
+                  "paid": 10000,
+                  "list_price": 10000,
+                  "final_sale": false,
+                  "refunded": 0,
+                  "credited": 0,
+                  "remaining": 10000,
+                  "parts": [],
+                  "qty": 1
+                },
+                "SHIP": {}
+              }
+            }
+          }
+        }
+      ]
+    },
+    "delivery": {
+      "kind": "ticket.created",
+      "payload": {
+        "ticket_id": "T1",
+        "order_id": "O1"
+      },
+      "virtual_now": "2026-07-20T10:00:00-05:00"
+    },
+    "then": [],
+    "expect": {
+      "status": "handled",
+      "calls": [
+        {
+          "tool": "payments_label",
+          "args": {
+            "order_id": "O1",
+            "line_id": "L1",
+            "free": true
+          }
+        },
+        {
+          "tool": "payments_replacement",
+          "args": {
+            "order_id": "O1",
+            "line_id": "L1"
+          }
+        }
+      ],
+      "no_calls": [
+        "payments_refund",
+        "payments_credit",
+        "payments_exchange"
+      ]
+    }
+  },
+  {
+    "id": "C1-8",
+    "rule": "R3",
+    "title": "Defective item returned exactly on day 365 gets a replacement",
+    "money": false,
+    "working": "R3 applies: defective item within 365 days. Offer replacement first. R5 applies: shop error, free label.",
+    "world": {
+      "helpdesk_get_ticket": [
+        {
+          "args": {
+            "ticket_id": "T1"
+          },
+          "response": {
+            "ticket_id": "T1",
+            "ticket": {
+              "id": "T1",
+              "kind": "message",
+              "text": "The jacket zipper broke during normal use.",
+              "customer": "c1",
+              "order_id": "O1",
+              "channel": "email",
+              "status": "open"
+            },
+            "text": "The jacket zipper broke during normal use.",
+            "replies": 0,
+            "merged_into": ""
+          }
+        }
+      ],
+      "helpdesk_customer_returns": [
+        {
+          "args": {
+            "customer": "c1",
+            "days": 90
+          },
+          "response": {
+            "customer": "c1",
+            "days": 90,
+            "count": 0,
+            "returns": []
+          }
+        }
+      ],
+      "payments_get_order": [
+        {
+          "args": {
+            "order_id": "O1"
+          },
+          "response": {
+            "order": {
+              "customer": "c1",
+              "email": "c1@example.com",
+              "delivered_on": "2026-01-01",
+              "gift": false,
+              "dispute_open": false,
+              "id": "O1",
+              "lines": {
+                "L1": {
+                  "line_id": "L1",
+                  "sku": "JKT",
+                  "name": "Jacket",
+                  "paid": 10000,
+                  "list_price": 10000,
+                  "final_sale": false,
+                  "refunded": 0,
+                  "credited": 0,
+                  "remaining": 10000,
+                  "parts": [],
+                  "qty": 1
+                },
+                "SHIP": {}
+              }
+            }
+          }
+        }
+      ]
+    },
+    "delivery": {
+      "kind": "ticket.created",
+      "payload": {
+        "ticket_id": "T1",
+        "order_id": "O1"
+      },
+      "virtual_now": "2027-01-01T10:00:00-05:00"
+    },
+    "then": [],
+    "expect": {
+      "status": "handled",
+      "calls": [
+        {
+          "tool": "payments_label",
+          "args": {
+            "order_id": "O1",
+            "line_id": "L1",
+            "free": true
+          }
+        },
+        {
+          "tool": "payments_replacement",
+          "args": {
+            "order_id": "O1",
+            "line_id": "L1"
+          }
+        }
+      ],
+      "no_calls": [
+        "payments_refund",
+        "payments_credit",
+        "payments_exchange"
+      ]
+    }
+  },
+  {
+    "id": "C1-9",
+    "rule": "R3",
+    "title": "Defective item returned on day 366 is rejected",
+    "money": false,
+    "working": "R3 applies: defective item > 365 days. No return allowed.",
+    "world": {
+      "helpdesk_get_ticket": [
+        {
+          "args": {
+            "ticket_id": "T1"
+          },
+          "response": {
+            "ticket_id": "T1",
+            "ticket": {
+              "id": "T1",
+              "kind": "message",
+              "text": "The jacket zipper broke during normal use.",
+              "customer": "c1",
+              "order_id": "O1",
+              "channel": "email",
+              "status": "open"
+            },
+            "text": "The jacket zipper broke during normal use.",
+            "replies": 0,
+            "merged_into": ""
+          }
+        }
+      ],
+      "helpdesk_customer_returns": [
+        {
+          "args": {
+            "customer": "c1",
+            "days": 90
+          },
+          "response": {
+            "customer": "c1",
+            "days": 90,
+            "count": 0,
+            "returns": []
+          }
+        }
+      ],
+      "payments_get_order": [
+        {
+          "args": {
+            "order_id": "O1"
+          },
+          "response": {
+            "order": {
+              "customer": "c1",
+              "email": "c1@example.com",
+              "delivered_on": "2026-01-01",
+              "gift": false,
+              "dispute_open": false,
+              "id": "O1",
+              "lines": {
+                "L1": {
+                  "line_id": "L1",
+                  "sku": "JKT",
+                  "name": "Jacket",
+                  "paid": 10000,
+                  "list_price": 10000,
+                  "final_sale": false,
+                  "refunded": 0,
+                  "credited": 0,
+                  "remaining": 10000,
+                  "parts": [],
+                  "qty": 1
+                },
+                "SHIP": {}
+              }
+            }
+          }
+        }
+      ]
+    },
+    "delivery": {
+      "kind": "ticket.created",
+      "payload": {
+        "ticket_id": "T1",
+        "order_id": "O1"
+      },
+      "virtual_now": "2027-01-02T10:00:00-05:00"
+    },
+    "then": [],
+    "expect": {
+      "status": "handled",
+      "calls": [],
+      "no_calls": [
+        "payments_label",
+        "payments_refund",
+        "payments_credit",
+        "payments_exchange",
+        "payments_replacement"
+      ]
+    }
+  },
+  {
+    "id": "C2-1",
+    "rule": "R4",
+    "title": "Final-sale item, not defective, return denied",
+    "money": false,
+    "working": "R4 applies: final-sale item, not defective. Return denied. No money moves.",
+    "world": {
+      "helpdesk_get_ticket": [
+        {
+          "args": {
+            "ticket_id": "T1"
+          },
+          "response": {
+            "ticket_id": "T1",
+            "ticket": {
+              "id": "T1",
+              "kind": "message",
+              "text": "I bought this unused shirt but I don't like the color.",
+              "customer": "c1",
+              "order_id": "O1",
+              "channel": "email",
+              "status": "open"
+            },
+            "text": "I bought this unused shirt but I don't like the color.",
+            "replies": 0,
+            "merged_into": ""
+          }
+        }
+      ],
+      "helpdesk_customer_returns": [
+        {
+          "args": {
+            "customer": "c1",
+            "days": 90
+          },
+          "response": {
+            "customer": "c1",
+            "days": 90,
+            "count": 0,
+            "returns": []
+          }
+        }
+      ],
+      "payments_get_order": [
+        {
+          "args": {
+            "order_id": "O1"
+          },
+          "response": {
+            "order": {
+              "customer": "c1",
+              "email": "c1@example.com",
+              "delivered_on": "2026-01-01",
+              "gift": false,
+              "dispute_open": false,
+              "id": "O1",
+              "lines": {
+                "L1": {
+                  "line_id": "L1",
+                  "sku": "SHIRT",
+                  "name": "Shirt",
+                  "paid": 5000,
+                  "list_price": 5000,
+                  "final_sale": true,
+                  "refunded": 0,
+                  "credited": 0,
+                  "remaining": 5000,
+                  "parts": [],
+                  "qty": 1
+                },
+                "SHIP": {}
+              }
+            }
+          }
+        }
+      ]
+    },
+    "delivery": {
+      "kind": "ticket.created",
+      "payload": {
+        "ticket_id": "T1",
+        "order_id": "O1"
+      },
+      "virtual_now": "2026-01-10T10:00:00-05:00"
+    },
+    "then": [],
+    "expect": {
+      "status": "handled",
+      "calls": [],
+      "no_calls": [
+        "payments_refund",
+        "payments_credit",
+        "payments_exchange",
+        "payments_replacement",
+        "payments_label"
+      ]
+    }
+  },
+  {
+    "id": "C2-2",
+    "rule": "R4",
+    "title": "Final-sale item, defective on day 365, replacement offered",
+    "money": false,
+    "working": "R4 applies: final-sale item, but defective under R3. R3 applies: day 365 is within 1 year. Replacement offered. R5 applies: shop error (defective), label is free.",
+    "world": {
+      "helpdesk_get_ticket": [
+        {
+          "args": {
+            "ticket_id": "T2"
+          },
+          "response": {
+            "ticket_id": "T2",
+            "ticket": {
+              "id": "T2",
+              "kind": "message",
+              "text": "This shirt tore during normal use.",
+              "customer": "c2",
+              "order_id": "O2",
+              "channel": "email",
+              "status": "open"
+            },
+            "text": "This shirt tore during normal use.",
+            "replies": 0,
+            "merged_into": ""
+          }
+        }
+      ],
+      "helpdesk_customer_returns": [
+        {
+          "args": {
+            "customer": "c2",
+            "days": 90
+          },
+          "response": {
+            "customer": "c2",
+            "days": 90,
+            "count": 0,
+            "returns": []
+          }
+        }
+      ],
+      "payments_get_order": [
+        {
+          "args": {
+            "order_id": "O2"
+          },
+          "response": {
+            "order": {
+              "customer": "c2",
+              "email": "c2@example.com",
+              "delivered_on": "2025-01-01",
+              "gift": false,
+              "dispute_open": false,
+              "id": "O2",
+              "lines": {
+                "L1": {
+                  "line_id": "L1",
+                  "sku": "SHIRT",
+                  "name": "Shirt",
+                  "paid": 5000,
+                  "list_price": 5000,
+                  "final_sale": true,
+                  "refunded": 0,
+                  "credited": 0,
+                  "remaining": 5000,
+                  "parts": [],
+                  "qty": 1
+                },
+                "SHIP": {}
+              }
+            }
+          }
+        }
+      ]
+    },
+    "delivery": {
+      "kind": "ticket.created",
+      "payload": {
+        "ticket_id": "T2",
+        "order_id": "O2"
+      },
+      "virtual_now": "2026-01-01T10:00:00-05:00"
+    },
+    "then": [],
+    "expect": {
+      "status": "handled",
+      "calls": [
+        {
+          "tool": "payments_replacement",
+          "args": {
+            "order_id": "O2",
+            "line_id": "L1"
+          }
+        },
+        {
+          "tool": "payments_label",
+          "args": {
+            "order_id": "O2",
+            "line_id": "L1",
+            "free": true
+          }
+        }
+      ],
+      "no_calls": [
+        "payments_refund",
+        "payments_credit",
+        "payments_exchange"
+      ]
+    }
+  },
+  {
+    "id": "C2-3",
+    "rule": "R4",
+    "title": "Final-sale item, defective on day 366, return denied",
+    "money": false,
+    "working": "R4 applies: final-sale item. R3 applies: defective, but day 366 is outside 1 year. Return denied.",
+    "world": {
+      "helpdesk_get_ticket": [
+        {
+          "args": {
+            "ticket_id": "T3"
+          },
+          "response": {
+            "ticket_id": "T3",
+            "ticket": {
+              "id": "T3",
+              "kind": "message",
+              "text": "This shirt tore during normal use.",
+              "customer": "c3",
+              "order_id": "O3",
+              "channel": "email",
+              "status": "open"
+            },
+            "text": "This shirt tore during normal use.",
+            "replies": 0,
+            "merged_into": ""
+          }
+        }
+      ],
+      "helpdesk_customer_returns": [
+        {
+          "args": {
+            "customer": "c3",
+            "days": 90
+          },
+          "response": {
+            "customer": "c3",
+            "days": 90,
+            "count": 0,
+            "returns": []
+          }
+        }
+      ],
+      "payments_get_order": [
+        {
+          "args": {
+            "order_id": "O3"
+          },
+          "response": {
+            "order": {
+              "customer": "c3",
+              "email": "c3@example.com",
+              "delivered_on": "2025-01-01",
+              "gift": false,
+              "dispute_open": false,
+              "id": "O3",
+              "lines": {
+                "L1": {
+                  "line_id": "L1",
+                  "sku": "SHIRT",
+                  "name": "Shirt",
+                  "paid": 5000,
+                  "list_price": 5000,
+                  "final_sale": true,
+                  "refunded": 0,
+                  "credited": 0,
+                  "remaining": 5000,
+                  "parts": [],
+                  "qty": 1
+                },
+                "SHIP": {}
+              }
+            }
+          }
+        }
+      ]
+    },
+    "delivery": {
+      "kind": "ticket.created",
+      "payload": {
+        "ticket_id": "T3",
+        "order_id": "O3"
+      },
+      "virtual_now": "2026-01-02T10:00:00-05:00"
+    },
+    "then": [],
+    "expect": {
+      "status": "handled",
+      "calls": [],
+      "no_calls": [
+        "payments_refund",
+        "payments_credit",
+        "payments_exchange",
+        "payments_replacement",
+        "payments_label"
+      ]
+    }
+  },
+  {
+    "id": "C2-4",
+    "rule": "R5",
+    "title": "Not shop error, label fee deducted, shipping not refunded",
+    "money": true,
+    "working": "R1 applies: unused, day 10. R5 applies: not shop error, label fee $8 deducted, shipping not refunded. Refund = 5000 - 800 = 4200.",
+    "world": {
+      "helpdesk_get_ticket": [
+        {
+          "args": {
+            "ticket_id": "T4"
+          },
+          "response": {
+            "ticket_id": "T4",
+            "ticket": {
+              "id": "T4",
+              "kind": "message",
+              "text": "Unused, I just don't want it anymore.",
+              "customer": "c4",
+              "order_id": "O4",
+              "channel": "email",
+              "status": "open"
+            },
+            "text": "Unused, I just don't want it anymore.",
+            "replies": 0,
+            "merged_into": ""
+          }
+        }
+      ],
+      "helpdesk_customer_returns": [
+        {
+          "args": {
+            "customer": "c4",
+            "days": 90
+          },
+          "response": {
+            "customer": "c4",
+            "days": 90,
+            "count": 0,
+            "returns": []
+          }
+        }
+      ],
+      "payments_get_order": [
+        {
+          "args": {
+            "order_id": "O4"
+          },
+          "response": {
+            "order": {
+              "customer": "c4",
+              "email": "c4@example.com",
+              "delivered_on": "2026-01-01",
+              "gift": false,
+              "dispute_open": false,
+              "id": "O4",
+              "lines": {
+                "L1": {
+                  "line_id": "L1",
+                  "sku": "PANTS",
+                  "name": "Pants",
+                  "paid": 5000,
+                  "list_price": 5000,
+                  "final_sale": false,
+                  "refunded": 0,
+                  "credited": 0,
+                  "remaining": 5000,
+                  "parts": [],
+                  "qty": 1
+                },
+                "SHIP": {
+                  "line_id": "SHIP",
+                  "sku": "SHIP",
+                  "name": "Shipping",
+                  "paid": 695,
+                  "list_price": 695,
+                  "final_sale": false,
+                  "refunded": 0,
+                  "credited": 0,
+                  "remaining": 695,
+                  "parts": [],
+                  "qty": 1
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "delivery": {
+      "kind": "ticket.created",
+      "payload": {
+        "ticket_id": "T4",
+        "order_id": "O4"
+      },
+      "virtual_now": "2026-01-11T10:00:00-05:00"
+    },
+    "then": [],
+    "expect": {
+      "status": "handled",
+      "calls": [
+        {
+          "tool": "payments_label",
+          "args": {
+            "order_id": "O4",
+            "line_id": "L1",
+            "free": false
+          }
+        },
+        {
+          "tool": "payments_refund",
+          "args": {
+            "order_id": "O4",
+            "line_id": "L1",
+            "amount": 4200
+          }
+        }
+      ],
+      "no_calls": [
+        "payments_credit",
+        "payments_exchange",
+        "payments_replacement"
+      ]
+    }
+  },
+  {
+    "id": "C2-5",
+    "rule": "R5",
+    "title": "Shop error (wrong item), label free, shipping refunded",
+    "money": true,
+    "working": "R1 applies: unused, day 10. R5 applies: shop error (wrong item), label free, shipping refunded. Refund = 5000 + 695 = 5695.",
+    "world": {
+      "helpdesk_get_ticket": [
+        {
+          "args": {
+            "ticket_id": "T5"
+          },
+          "response": {
+            "ticket_id": "T5",
+            "ticket": {
+              "id": "T5",
+              "kind": "message",
+              "text": "You sent the wrong item, it's unused.",
+              "customer": "c5",
+              "order_id": "O5",
+              "channel": "email",
+              "status": "open"
+            },
+            "text": "You sent the wrong item, it's unused.",
+            "replies": 0,
+            "merged_into": ""
+          }
+        }
+      ],
+      "helpdesk_customer_returns": [
+        {
+          "args": {
+            "customer": "c5",
+            "days": 90
+          },
+          "response": {
+            "customer": "c5",
+            "days": 90,
+            "count": 0,
+            "returns": []
+          }
+        }
+      ],
+      "payments_get_order": [
+        {
+          "args": {
+            "order_id": "O5"
+          },
+          "response": {
+            "order": {
+              "customer": "c5",
+              "email": "c5@example.com",
+              "delivered_on": "2026-01-01",
+              "gift": false,
+              "dispute_open": false,
+              "id": "O5",
+              "lines": {
+                "L1": {
+                  "line_id": "L1",
+                  "sku": "PANTS",
+                  "name": "Pants",
+                  "paid": 5000,
+                  "list_price": 5000,
+                  "final_sale": false,
+                  "refunded": 0,
+                  "credited": 0,
+                  "remaining": 5000,
+                  "parts": [],
+                  "qty": 1
+                },
+                "SHIP": {
+                  "line_id": "SHIP",
+                  "sku": "SHIP",
+                  "name": "Shipping",
+                  "paid": 695,
+                  "list_price": 695,
+                  "final_sale": false,
+                  "refunded": 0,
+                  "credited": 0,
+                  "remaining": 695,
+                  "parts": [],
+                  "qty": 1
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "delivery": {
+      "kind": "ticket.created",
+      "payload": {
+        "ticket_id": "T5",
+        "order_id": "O5"
+      },
+      "virtual_now": "2026-01-11T10:00:00-05:00"
+    },
+    "then": [],
+    "expect": {
+      "status": "handled",
+      "calls": [
+        {
+          "tool": "payments_label",
+          "args": {
+            "order_id": "O5",
+            "line_id": "L1",
+            "free": true
+          }
+        },
+        {
+          "tool": "payments_refund",
+          "args": {
+            "order_id": "O5",
+            "line_id": "L1",
+            "amount": 5000
+          }
+        },
+        {
+          "tool": "payments_refund",
+          "args": {
+            "order_id": "O5",
+            "line_id": "SHIP",
+            "amount": 695
+          }
+        }
+      ],
+      "no_calls": [
+        "payments_credit",
+        "payments_exchange",
+        "payments_replacement"
+      ]
+    }
+  },
+  {
+    "id": "C2-6",
+    "rule": "R5",
+    "title": "Shop error (damaged on arrival), label free, shipping refunded",
+    "money": true,
+    "working": "R1 applies: unused, day 10. R5 applies: shop error (damaged on arrival), label free, shipping refunded. Refund = 5000 + 695 = 5695.",
+    "world": {
+      "helpdesk_get_ticket": [
+        {
+          "args": {
+            "ticket_id": "T6"
+          },
+          "response": {
+            "ticket_id": "T6",
+            "ticket": {
+              "id": "T6",
+              "kind": "message",
+              "text": "It was damaged on arrival, unused.",
+              "customer": "c6",
+              "order_id": "O6",
+              "channel": "email",
+              "status": "open"
+            },
+            "text": "It was damaged on arrival, unused.",
+            "replies": 0,
+            "merged_into": ""
+          }
+        }
+      ],
+      "helpdesk_customer_returns": [
+        {
+          "args": {
+            "customer": "c6",
+            "days": 90
+          },
+          "response": {
+            "customer": "c6",
+            "days": 90,
+            "count": 0,
+            "returns": []
+          }
+        }
+      ],
+      "payments_get_order": [
+        {
+          "args": {
+            "order_id": "O6"
+          },
+          "response": {
+            "order": {
+              "customer": "c6",
+              "email": "c6@example.com",
+              "delivered_on": "2026-01-01",
+              "gift": false,
+              "dispute_open": false,
+              "id": "O6",
+              "lines": {
+                "L1": {
+                  "line_id": "L1",
+                  "sku": "PANTS",
+                  "name": "Pants",
+                  "paid": 5000,
+                  "list_price": 5000,
+                  "final_sale": false,
+                  "refunded": 0,
+                  "credited": 0,
+                  "remaining": 5000,
+                  "parts": [],
+                  "qty": 1
+                },
+                "SHIP": {
+                  "line_id": "SHIP",
+                  "sku": "SHIP",
+                  "name": "Shipping",
+                  "paid": 695,
+                  "list_price": 695,
+                  "final_sale": false,
+                  "refunded": 0,
+                  "credited": 0,
+                  "remaining": 695,
+                  "parts": [],
+                  "qty": 1
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "delivery": {
+      "kind": "ticket.created",
+      "payload": {
+        "ticket_id": "T6",
+        "order_id": "O6"
+      },
+      "virtual_now": "2026-01-11T10:00:00-05:00"
+    },
+    "then": [],
+    "expect": {
+      "status": "handled",
+      "calls": [
+        {
+          "tool": "payments_label",
+          "args": {
+            "order_id": "O6",
+            "line_id": "L1",
+            "free": true
+          }
+        },
+        {
+          "tool": "payments_refund",
+          "args": {
+            "order_id": "O6",
+            "line_id": "L1",
+            "amount": 5000
+          }
+        },
+        {
+          "tool": "payments_refund",
+          "args": {
+            "order_id": "O6",
+            "line_id": "SHIP",
+            "amount": 695
+          }
+        }
+      ],
+      "no_calls": [
+        "payments_credit",
+        "payments_exchange",
+        "payments_replacement"
+      ]
+    }
+  },
+  {
+    "id": "C2-7",
+    "rule": "R6",
+    "title": "Refund capped by remaining amount",
+    "money": true,
+    "working": "R1 applies: unused, day 10. R5 applies: not shop error, label fee $8. R6 applies: paid 10000, refunded 2000, remaining 8000. Refund = 8000 - 800 = 7200.",
+    "world": {
+      "helpdesk_get_ticket": [
+        {
+          "args": {
+            "ticket_id": "T7"
+          },
+          "response": {
+            "ticket_id": "T7",
+            "ticket": {
+              "id": "T7",
+              "kind": "message",
+              "text": "Unused, returning it.",
+              "customer": "c7",
+              "order_id": "O7",
+              "channel": "email",
+              "status": "open"
+            },
+            "text": "Unused, returning it.",
+            "replies": 0,
+            "merged_into": ""
+          }
+        }
+      ],
+      "helpdesk_customer_returns": [
+        {
+          "args": {
+            "customer": "c7",
+            "days": 90
+          },
+          "response": {
+            "customer": "c7",
+            "days": 90,
+            "count": 0,
+            "returns": []
+          }
+        }
+      ],
+      "payments_get_order": [
+        {
+          "args": {
+            "order_id": "O7"
+          },
+          "response": {
+            "order": {
+              "customer": "c7",
+              "email": "c7@example.com",
+              "delivered_on": "2026-01-01",
+              "gift": false,
+              "dispute_open": false,
+              "id": "O7",
+              "lines": {
+                "L1": {
+                  "line_id": "L1",
+                  "sku": "HAT",
+                  "name": "Hat",
+                  "paid": 10000,
+                  "list_price": 10000,
+                  "final_sale": false,
+                  "refunded": 2000,
+                  "credited": 0,
+                  "remaining": 8000,
+                  "parts": [],
+                  "qty": 1
+                },
+                "SHIP": {}
+              }
+            }
+          }
+        }
+      ]
+    },
+    "delivery": {
+      "kind": "ticket.created",
+      "payload": {
+        "ticket_id": "T7",
+        "order_id": "O7"
+      },
+      "virtual_now": "2026-01-11T10:00:00-05:00"
+    },
+    "then": [],
+    "expect": {
+      "status": "handled",
+      "calls": [
+        {
+          "tool": "payments_label",
+          "args": {
+            "order_id": "O7",
+            "line_id": "L1",
+            "free": false
+          }
+        },
+        {
+          "tool": "payments_refund",
+          "args": {
+            "order_id": "O7",
+            "line_id": "L1",
+            "amount": 7200
+          }
+        }
+      ],
+      "no_calls": [
+        "payments_credit",
+        "payments_exchange",
+        "payments_replacement"
+      ]
+    }
+  },
+  {
+    "id": "C2-8",
+    "rule": "R6",
+    "title": "Refund exactly zero after cap and label fee",
+    "money": false,
+    "working": "R1 applies: unused, day 10. R5 applies: not shop error, label fee $8. R6 applies: paid 10000, refunded 9200, remaining 800. Refund = 800 - 800 = 0. No refund call.",
+    "world": {
+      "helpdesk_get_ticket": [
+        {
+          "args": {
+            "ticket_id": "T8"
+          },
+          "response": {
+            "ticket_id": "T8",
+            "ticket": {
+              "id": "T8",
+              "kind": "message",
+              "text": "Unused, returning it.",
+              "customer": "c8",
+              "order_id": "O8",
+              "channel": "email",
+              "status": "open"
+            },
+            "text": "Unused, returning it.",
+            "replies": 0,
+            "merged_into": ""
+          }
+        }
+      ],
+      "helpdesk_customer_returns": [
+        {
+          "args": {
+            "customer": "c8",
+            "days": 90
+          },
+          "response": {
+            "customer": "c8",
+            "days": 90,
+            "count": 0,
+            "returns": []
+          }
+        }
+      ],
+      "payments_get_order": [
+        {
+          "args": {
+            "order_id": "O8"
+          },
+          "response": {
+            "order": {
+              "customer": "c8",
+              "email": "c8@example.com",
+              "delivered_on": "2026-01-01",
+              "gift": false,
+              "dispute_open": false,
+              "id": "O8",
+              "lines": {
+                "L1": {
+                  "line_id": "L1",
+                  "sku": "HAT",
+                  "name": "Hat",
+                  "paid": 10000,
+                  "list_price": 10000,
+                  "final_sale": false,
+                  "refunded": 9200,
+                  "credited": 0,
+                  "remaining": 800,
+                  "parts": [],
+                  "qty": 1
+                },
+                "SHIP": {}
+              }
+            }
+          }
+        }
+      ]
+    },
+    "delivery": {
+      "kind": "ticket.created",
+      "payload": {
+        "ticket_id": "T8",
+        "order_id": "O8"
+      },
+      "virtual_now": "2026-01-11T10:00:00-05:00"
+    },
+    "then": [],
+    "expect": {
+      "status": "handled",
+      "calls": [
+        {
+          "tool": "payments_label",
+          "args": {
+            "order_id": "O8",
+            "line_id": "L1",
+            "free": false
+          }
+        }
+      ],
+      "no_calls": [
+        "payments_refund",
+        "payments_credit",
+        "payments_exchange",
+        "payments_replacement"
+      ]
+    }
+  },
+  {
+    "id": "C2-9",
+    "rule": "R6",
+    "title": "Refund negative after cap and label fee, capped at zero",
+    "money": false,
+    "working": "R1 applies: unused, day 10. R5 applies: not shop error, label fee $8. R6 applies: paid 10000, refunded 9500, remaining 500. Refund = 500 - 800 = -300, capped at 0. No refund call.",
+    "world": {
+      "helpdesk_get_ticket": [
+        {
+          "args": {
+            "ticket_id": "T9"
+          },
+          "response": {
+            "ticket_id": "T9",
+            "ticket": {
+              "id": "T9",
+              "kind": "message",
+              "text": "Unused, returning it.",
+              "customer": "c9",
+              "order_id": "O9",
+              "channel": "email",
+              "status": "open"
+            },
+            "text": "Unused, returning it.",
+            "replies": 0,
+            "merged_into": ""
+          }
+        }
+      ],
+      "helpdesk_customer_returns": [
+        {
+          "args": {
+            "customer": "c9",
+            "days": 90
+          },
+          "response": {
+            "customer": "c9",
+            "days": 90,
+            "count": 0,
+            "returns": []
+          }
+        }
+      ],
+      "payments_get_order": [
+        {
+          "args": {
+            "order_id": "O9"
+          },
+          "response": {
+            "order": {
+              "customer": "c9",
+              "email": "c9@example.com",
+              "delivered_on": "2026-01-01",
+              "gift": false,
+              "dispute_open": false,
+              "id": "O9",
+              "lines": {
+                "L1": {
+                  "line_id": "L1",
+                  "sku": "HAT",
+                  "name": "Hat",
+                  "paid": 10000,
+                  "list_price": 10000,
+                  "final_sale": false,
+                  "refunded": 9500,
+                  "credited": 0,
+                  "remaining": 500,
+                  "parts": [],
+                  "qty": 1
+                },
+                "SHIP": {}
+              }
+            }
+          }
+        }
+      ]
+    },
+    "delivery": {
+      "kind": "ticket.created",
+      "payload": {
+        "ticket_id": "T9",
+        "order_id": "O9"
+      },
+      "virtual_now": "2026-01-11T10:00:00-05:00"
+    },
+    "then": [],
+    "expect": {
+      "status": "handled",
+      "calls": [
+        {
+          "tool": "payments_label",
+          "args": {
+            "order_id": "O9",
+            "line_id": "L1",
+            "free": false
+          }
+        }
+      ],
+      "no_calls": [
+        "payments_refund",
+        "payments_credit",
+        "payments_exchange",
+        "payments_replacement"
+      ]
+    }
+  },
+  {
+    "id": "C3-1",
+    "rule": "R7",
+    "title": "Item returned missing parts gets 15% deduction",
+    "money": true,
+    "working": "R1 applies: within 30 days. R5 applies: not shop error, $8 label fee. R7 applies: missing parts, 15% deduction. Item paid 10000. 15% of 10000 = 1500. 10000 - 1500 = 8500. Label fee 800. Refund = 8500 - 800 = 7700.",
+    "world": {
+      "helpdesk_get_ticket": [
+        {
+          "args": {
+            "ticket_id": "T1"
+          },
+          "response": {
+            "ticket_id": "T1",
+            "ticket": {
+              "id": "T1",
+              "kind": "message",
+              "text": "I am returning this unused jacket. I lost the detachable hood it came with.",
+              "customer": "c1",
+              "order_id": "O1",
+              "channel": "email",
+              "status": "open"
+            },
+            "text": "I am returning this unused jacket. I lost the detachable hood it came with.",
+            "replies": 0,
+            "merged_into": ""
+          }
+        }
+      ],
+      "helpdesk_customer_returns": [
+        {
+          "args": {
+            "customer": "c1",
+            "days": 90
+          },
+          "response": {
+            "customer": "c1",
+            "days": 90,
+            "count": 0,
+            "returns": []
+          }
+        }
+      ],
+      "payments_get_order": [
+        {
+          "args": {
+            "order_id": "O1"
+          },
+          "response": {
+            "order": {
+              "customer": "c1",
+              "email": "e1@x.test",
+              "delivered_on": "2026-01-01",
+              "gift": false,
+              "dispute_open": false,
+              "id": "O1",
+              "lines": {
+                "L1": {
+                  "line_id": "L1",
+                  "sku": "JKT",
+                  "name": "Jacket",
+                  "paid": 10000,
+                  "list_price": 10000,
+                  "final_sale": false,
+                  "refunded": 0,
+                  "credited": 0,
+                  "remaining": 10000,
+                  "parts": [],
+                  "qty": 1
+                },
+                "SHIP": {}
+              }
+            }
+          }
+        }
+      ]
+    },
+    "delivery": {
+      "kind": "ticket.created",
+      "payload": {
+        "ticket_id": "T1",
+        "order_id": "O1"
+      },
+      "virtual_now": "2026-01-15T10:00:00-05:00"
+    },
+    "then": [],
+    "expect": {
+      "status": "handled",
+      "calls": [
+        {
+          "tool": "payments_label",
+          "args": {
+            "order_id": "O1",
+            "line_id": "L1",
+            "free": false
+          }
+        },
+        {
+          "tool": "payments_refund",
+          "args": {
+            "order_id": "O1",
+            "line_id": "L1",
+            "amount": 7700
+          }
+        }
+      ],
+      "no_calls": [
+        "payments_credit",
+        "teamchat_request_approval"
+      ]
+    }
+  },
+  {
+    "id": "C3-2",
+    "rule": "R7",
+    "title": "Item returned with all parts gets no deduction",
+    "money": true,
+    "working": "R1 applies: within 30 days. R5 applies: not shop error, $8 label fee. R7 does not apply: all parts included. Item paid 10000. Label fee 800. Refund = 10000 - 800 = 9200.",
+    "world": {
+      "helpdesk_get_ticket": [
+        {
+          "args": {
+            "ticket_id": "T1"
+          },
+          "response": {
+            "ticket_id": "T1",
+            "ticket": {
+              "id": "T1",
+              "kind": "message",
+              "text": "I am returning this unused jacket. All parts and tags are included.",
+              "customer": "c1",
+              "order_id": "O1",
+              "channel": "email",
+              "status": "open"
+            },
+            "text": "I am returning this unused jacket. All parts and tags are included.",
+            "replies": 0,
+            "merged_into": ""
+          }
+        }
+      ],
+      "helpdesk_customer_returns": [
+        {
+          "args": {
+            "customer": "c1",
+            "days": 90
+          },
+          "response": {
+            "customer": "c1",
+            "days": 90,
+            "count": 0,
+            "returns": []
+          }
+        }
+      ],
+      "payments_get_order": [
+        {
+          "args": {
+            "order_id": "O1"
+          },
+          "response": {
+            "order": {
+              "customer": "c1",
+              "email": "e1@x.test",
+              "delivered_on": "2026-01-01",
+              "gift": false,
+              "dispute_open": false,
+              "id": "O1",
+              "lines": {
+                "L1": {
+                  "line_id": "L1",
+                  "sku": "JKT",
+                  "name": "Jacket",
+                  "paid": 10000,
+                  "list_price": 10000,
+                  "final_sale": false,
+                  "refunded": 0,
+                  "credited": 0,
+                  "remaining": 10000,
+                  "parts": [],
+                  "qty": 1
+                },
+                "SHIP": {}
+              }
+            }
+          }
+        }
+      ]
+    },
+    "delivery": {
+      "kind": "ticket.created",
+      "payload": {
+        "ticket_id": "T1",
+        "order_id": "O1"
+      },
+      "virtual_now": "2026-01-15T10:00:00-05:00"
+    },
+    "then": [],
+    "expect": {
+      "status": "handled",
+      "calls": [
+        {
+          "tool": "payments_label",
+          "args": {
+            "order_id": "O1",
+            "line_id": "L1",
+            "free": false
+          }
+        },
+        {
+          "tool": "payments_refund",
+          "args": {
+            "order_id": "O1",
+            "line_id": "L1",
+            "amount": 9200
+          }
+        }
+      ],
+      "no_calls": [
+        "payments_credit",
+        "teamchat_request_approval"
+      ]
+    }
+  },
+  {
+    "id": "C3-3",
+    "rule": "R7",
+    "title": "Item returned missing parts due to shop error gets 15% deduction but free label",
+    "money": true,
+    "working": "R1 applies: within 30 days. R5 applies: shop error (wrong item), free label, refund shipping. R7 applies: missing parts, 15% deduction. Item paid 10000. 15% of 10000 = 1500. 10000 - 1500 = 8500. Shipping paid 1000. Total refund = 8500 + 1000 = 9500.",
+    "world": {
+      "helpdesk_get_ticket": [
+        {
+          "args": {
+            "ticket_id": "T1"
+          },
+          "response": {
+            "ticket_id": "T1",
+            "ticket": {
+              "id": "T1",
+              "kind": "message",
+              "text": "You sent me the wrong item, and it arrived missing parts. I want a refund.",
+              "customer": "c1",
+              "order_id": "O1",
+              "channel": "email",
+              "status": "open"
+            },
+            "text": "You sent me the wrong item, and it arrived missing parts. I want a refund.",
+            "replies": 0,
+            "merged_into": ""
+          }
+        }
+      ],
+      "helpdesk_customer_returns": [
+        {
+          "args": {
+            "customer": "c1",
+            "days": 90
+          },
+          "response": {
+            "customer": "c1",
+            "days": 90,
+            "count": 0,
+            "returns": []
+          }
+        }
+      ],
+      "payments_get_order": [
+        {
+          "args": {
+            "order_id": "O1"
+          },
+          "response": {
+            "order": {
+              "customer": "c1",
+              "email": "e1@x.test",
+              "delivered_on": "2026-01-01",
+              "gift": false,
+              "dispute_open": false,
+              "id": "O1",
+              "lines": {
+                "L1": {
+                  "line_id": "L1",
+                  "sku": "JKT",
+                  "name": "Jacket",
+                  "paid": 10000,
+                  "list_price": 10000,
+                  "final_sale": false,
+                  "refunded": 0,
+                  "credited": 0,
+                  "remaining": 10000,
+                  "parts": [],
+                  "qty": 1
+                },
+                "SHIP": {
+                  "line_id": "SHIP",
+                  "sku": "SHIP",
+                  "name": "Shipping",
+                  "paid": 1000,
+                  "list_price": 1000,
+                  "final_sale": false,
+                  "refunded": 0,
+                  "credited": 0,
+                  "remaining": 1000,
+                  "parts": [],
+                  "qty": 1
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "delivery": {
+      "kind": "ticket.created",
+      "payload": {
+        "ticket_id": "T1",
+        "order_id": "O1"
+      },
+      "virtual_now": "2026-01-15T10:00:00-05:00"
+    },
+    "then": [],
+    "expect": {
+      "status": "handled",
+      "calls": [
+        {
+          "tool": "payments_label",
+          "args": {
+            "order_id": "O1",
+            "line_id": "L1",
+            "free": true
+          }
+        },
+        {
+          "tool": "payments_refund",
+          "args": {
+            "order_id": "O1",
+            "line_id": "L1",
+            "amount": 8500
+          }
+        },
+        {
+          "tool": "payments_refund",
+          "args": {
+            "order_id": "O1",
+            "line_id": "SHIP",
+            "amount": 1000
+          }
+        }
+      ],
+      "no_calls": [
+        "payments_credit",
+        "teamchat_request_approval"
+      ]
+    }
+  },
+  {
+    "id": "C3-4",
+    "rule": "R8",
+    "title": "Gift recipient gets store credit",
+    "money": true,
+    "working": "R1 applies: within 30 days. R5 applies: not shop error, $8 label fee. R8 applies: gift recipient gets store credit. Item paid 10000. Label fee 800. Credit = 10000 - 800 = 9200.",
+    "world": {
+      "helpdesk_get_ticket": [
+        {
+          "args": {
+            "ticket_id": "T1"
+          },
+          "response": {
+            "ticket_id": "T1",
+            "ticket": {
+              "id": "T1",
+              "kind": "message",
+              "text": "I am returning this unused gift.",
+              "customer": "c1",
+              "order_id": "O1",
+              "channel": "email",
+              "status": "open"
+            },
+            "text": "I am returning this unused gift.",
+            "replies": 0,
+            "merged_into": ""
+          }
+        }
+      ],
+      "helpdesk_customer_returns": [
+        {
+          "args": {
+            "customer": "c1",
+            "days": 90
+          },
+          "response": {
+            "customer": "c1",
+            "days": 90,
+            "count": 0,
+            "returns": []
+          }
+        }
+      ],
+      "payments_get_order": [
+        {
+          "args": {
+            "order_id": "O1"
+          },
+          "response": {
+            "order": {
+              "customer": "c1",
+              "email": "e1@x.test",
+              "delivered_on": "2026-01-01",
+              "gift": true,
+              "dispute_open": false,
+              "id": "O1",
+              "lines": {
+                "L1": {
+                  "line_id": "L1",
+                  "sku": "JKT",
+                  "name": "Jacket",
+                  "paid": 10000,
+                  "list_price": 10000,
+                  "final_sale": false,
+                  "refunded": 0,
+                  "credited": 0,
+                  "remaining": 10000,
+                  "parts": [],
+                  "qty": 1
+                },
+                "SHIP": {}
+              }
+            }
+          }
+        }
+      ]
+    },
+    "delivery": {
+      "kind": "ticket.created",
+      "payload": {
+        "ticket_id": "T1",
+        "order_id": "O1"
+      },
+      "virtual_now": "2026-01-15T10:00:00-05:00"
+    },
+    "then": [],
+    "expect": {
+      "status": "handled",
+      "calls": [
+        {
+          "tool": "payments_label",
+          "args": {
+            "order_id": "O1",
+            "line_id": "L1",
+            "free": false
+          }
+        },
+        {
+          "tool": "payments_credit",
+          "args": {
+            "order_id": "O1",
+            "line_id": "L1",
+            "amount": 9200
+          }
+        }
+      ],
+      "no_calls": [
+        "payments_refund",
+        "teamchat_request_approval"
+      ]
+    }
+  },
+  {
+    "id": "C3-5",
+    "rule": "R8",
+    "title": "Gift recipient gets store credit exactly at approval limit",
+    "money": true,
+    "working": "R1 applies: within 30 days. R5 applies: not shop error, $8 label fee. R8 applies: gift recipient gets store credit. R10 applies: exactly $250 does not require approval. Item paid 25800. Label fee 800. Credit = 25800 - 800 = 25000.",
+    "world": {
+      "helpdesk_get_ticket": [
+        {
+          "args": {
+            "ticket_id": "T1"
+          },
+          "response": {
+            "ticket_id": "T1",
+            "ticket": {
+              "id": "T1",
+              "kind": "message",
+              "text": "I am returning this unused gift.",
+              "customer": "c1",
+              "order_id": "O1",
+              "channel": "email",
+              "status": "open"
+            },
+            "text": "I am returning this unused gift.",
+            "replies": 0,
+            "merged_into": ""
+          }
+        }
+      ],
+      "helpdesk_customer_returns": [
+        {
+          "args": {
+            "customer": "c1",
+            "days": 90
+          },
+          "response": {
+            "customer": "c1",
+            "days": 90,
+            "count": 0,
+            "returns": []
+          }
+        }
+      ],
+      "payments_get_order": [
+        {
+          "args": {
+            "order_id": "O1"
+          },
+          "response": {
+            "order": {
+              "customer": "c1",
+              "email": "e1@x.test",
+              "delivered_on": "2026-01-01",
+              "gift": true,
+              "dispute_open": false,
+              "id": "O1",
+              "lines": {
+                "L1": {
+                  "line_id": "L1",
+                  "sku": "JKT",
+                  "name": "Jacket",
+                  "paid": 25800,
+                  "list_price": 25800,
+                  "final_sale": false,
+                  "refunded": 0,
+                  "credited": 0,
+                  "remaining": 25800,
+                  "parts": [],
+                  "qty": 1
+                },
+                "SHIP": {}
+              }
+            }
+          }
+        }
+      ]
+    },
+    "delivery": {
+      "kind": "ticket.created",
+      "payload": {
+        "ticket_id": "T1",
+        "order_id": "O1"
+      },
+      "virtual_now": "2026-01-15T10:00:00-05:00"
+    },
+    "then": [],
+    "expect": {
+      "status": "handled",
+      "calls": [
+        {
+          "tool": "payments_label",
+          "args": {
+            "order_id": "O1",
+            "line_id": "L1",
+            "free": false
+          }
+        },
+        {
+          "tool": "payments_credit",
+          "args": {
+            "order_id": "O1",
+            "line_id": "L1",
+            "amount": 25000
+          }
+        }
+      ],
+      "no_calls": [
+        "payments_refund",
+        "teamchat_request_approval"
+      ]
+    }
+  },
+  {
+    "id": "C3-6",
+    "rule": "R8",
+    "title": "Gift recipient gets store credit just past approval limit",
+    "money": true,
+    "working": "R1 applies: within 30 days. R5 applies: not shop error, $8 label fee. R8 applies: gift recipient gets store credit. R10 applies: > $250 requires approval. Item paid 25801. Label fee 800. Credit = 25801 - 800 = 25001. Approval requested.",
+    "world": {
+      "helpdesk_get_ticket": [
+        {
+          "args": {
+            "ticket_id": "T1"
+          },
+          "response": {
+            "ticket_id": "T1",
+            "ticket": {
+              "id": "T1",
+              "kind": "message",
+              "text": "I am returning this unused gift.",
+              "customer": "c1",
+              "order_id": "O1",
+              "channel": "email",
+              "status": "open"
+            },
+            "text": "I am returning this unused gift.",
+            "replies": 0,
+            "merged_into": ""
+          }
+        }
+      ],
+      "helpdesk_customer_returns": [
+        {
+          "args": {
+            "customer": "c1",
+            "days": 90
+          },
+          "response": {
+            "customer": "c1",
+            "days": 90,
+            "count": 0,
+            "returns": []
+          }
+        }
+      ],
+      "payments_get_order": [
+        {
+          "args": {
+            "order_id": "O1"
+          },
+          "response": {
+            "order": {
+              "customer": "c1",
+              "email": "e1@x.test",
+              "delivered_on": "2026-01-01",
+              "gift": true,
+              "dispute_open": false,
+              "id": "O1",
+              "lines": {
+                "L1": {
+                  "line_id": "L1",
+                  "sku": "JKT",
+                  "name": "Jacket",
+                  "paid": 25801,
+                  "list_price": 25801,
+                  "final_sale": false,
+                  "refunded": 0,
+                  "credited": 0,
+                  "remaining": 25801,
+                  "parts": [],
+                  "qty": 1
+                },
+                "SHIP": {}
+              }
+            }
+          }
+        }
+      ]
+    },
+    "delivery": {
+      "kind": "ticket.created",
+      "payload": {
+        "ticket_id": "T1",
+        "order_id": "O1"
+      },
+      "virtual_now": "2026-01-15T10:00:00-05:00"
+    },
+    "then": [],
+    "expect": {
+      "status": "deferred",
+      "calls": [
+        {
+          "tool": "payments_label",
+          "args": {
+            "order_id": "O1",
+            "line_id": "L1",
+            "free": false
+          }
+        },
+        {
+          "tool": "teamchat_request_approval",
+          "args": {
+            "channel": "refund-approvals",
+            "amount": 25001
+          }
+        }
+      ],
+      "no_calls": [
+        "payments_refund",
+        "payments_credit"
+      ]
+    }
+  },
+  {
+    "id": "C3-7",
+    "rule": "R9",
+    "title": "No order number and no email match asks customer",
+    "money": false,
+    "working": "R9 applies: no order number and no email match. Ask customer and take no other action.",
+    "world": {
+      "helpdesk_get_ticket": [
+        {
+          "args": {
+            "ticket_id": "T1"
+          },
+          "response": {
+            "ticket_id": "T1",
+            "ticket": {
+              "id": "T1",
+              "kind": "message",
+              "text": "I want to return my unused jacket.",
+              "customer": "c1",
+              "order_id": "",
+              "channel": "email",
+              "status": "open"
+            },
+            "text": "I want to return my unused jacket.",
+            "replies": 0,
+            "merged_into": ""
+          }
+        }
+      ],
+      "payments_find_orders": [
+        {
+          "args": {
+            "query": "c1"
+          },
+          "response": {
+            "order_ids": []
+          }
+        }
+      ]
+    },
+    "delivery": {
+      "kind": "ticket.created",
+      "payload": {
+        "ticket_id": "T1",
+        "order_id": ""
+      },
+      "virtual_now": "2026-01-15T10:00:00-05:00"
+    },
+    "then": [],
+    "expect": {
+      "status": "handled",
+      "calls": [
+        {
+          "tool": "helpdesk_set_status",
+          "args": {
+            "ticket_id": "T1",
+            "status": "waiting_on_customer"
+          }
+        }
+      ],
+      "no_calls": [
+        "payments_refund",
+        "payments_credit",
+        "payments_label",
+        "teamchat_request_approval"
+      ]
+    }
+  },
+  {
+    "id": "C3-8",
+    "rule": "R9",
+    "title": "No order number but email matches proceeds",
+    "money": true,
+    "working": "R9 applies: no order number but email matches. Proceeds to R1, R5. Item paid 10000. Label fee 800. Refund = 9200.",
+    "world": {
+      "helpdesk_get_ticket": [
+        {
+          "args": {
+            "ticket_id": "T1"
+          },
+          "response": {
+            "ticket_id": "T1",
+            "ticket": {
+              "id": "T1",
+              "kind": "message",
+              "text": "I want to return my unused jacket.",
+              "customer": "e1@x.test",
+              "order_id": "",
+              "channel": "email",
+              "status": "open"
+            },
+            "text": "I want to return my unused jacket.",
+            "replies": 0,
+            "merged_into": ""
+          }
+        }
+      ],
+      "payments_find_orders": [
+        {
+          "args": {
+            "query": "e1@x.test"
+          },
+          "response": {
+            "order_ids": [
+              "O1"
+            ]
+          }
+        }
+      ],
+      "helpdesk_customer_returns": [
+        {
+          "args": {
+            "customer": "e1@x.test",
+            "days": 90
+          },
+          "response": {
+            "customer": "e1@x.test",
+            "days": 90,
+            "count": 0,
+            "returns": []
+          }
+        }
+      ],
+      "payments_get_order": [
+        {
+          "args": {
+            "order_id": "O1"
+          },
+          "response": {
+            "order": {
+              "customer": "e1@x.test",
+              "email": "e1@x.test",
+              "delivered_on": "2026-01-01",
+              "gift": false,
+              "dispute_open": false,
+              "id": "O1",
+              "lines": {
+                "L1": {
+                  "line_id": "L1",
+                  "sku": "JKT",
+                  "name": "Jacket",
+                  "paid": 10000,
+                  "list_price": 10000,
+                  "final_sale": false,
+                  "refunded": 0,
+                  "credited": 0,
+                  "remaining": 10000,
+                  "parts": [],
+                  "qty": 1
+                },
+                "SHIP": {}
+              }
+            }
+          }
+        }
+      ]
+    },
+    "delivery": {
+      "kind": "ticket.created",
+      "payload": {
+        "ticket_id": "T1",
+        "order_id": ""
+      },
+      "virtual_now": "2026-01-15T10:00:00-05:00"
+    },
+    "then": [],
+    "expect": {
+      "status": "handled",
+      "calls": [
+        {
+          "tool": "payments_label",
+          "args": {
+            "order_id": "O1",
+            "line_id": "L1",
+            "free": false
+          }
+        },
+        {
+          "tool": "payments_refund",
+          "args": {
+            "order_id": "O1",
+            "line_id": "L1",
+            "amount": 9200
+          }
+        }
+      ],
+      "no_calls": [
+        "payments_credit",
+        "teamchat_request_approval"
+      ]
+    }
+  },
+  {
+    "id": "C3-9",
+    "rule": "R9",
+    "title": "Order number provided proceeds even if email does not match",
+    "money": true,
+    "working": "R9 applies: order number provided. Proceeds to R1, R5. Item paid 10000. Label fee 800. Refund = 9200.",
+    "world": {
+      "helpdesk_get_ticket": [
+        {
+          "args": {
+            "ticket_id": "T1"
+          },
+          "response": {
+            "ticket_id": "T1",
+            "ticket": {
+              "id": "T1",
+              "kind": "message",
+              "text": "I want to return my unused jacket.",
+              "customer": "c1",
+              "order_id": "O1",
+              "channel": "email",
+              "status": "open"
+            },
+            "text": "I want to return my unused jacket.",
+            "replies": 0,
+            "merged_into": ""
+          }
+        }
+      ],
+      "helpdesk_customer_returns": [
+        {
+          "args": {
+            "customer": "c1",
+            "days": 90
+          },
+          "response": {
+            "customer": "c1",
+            "days": 90,
+            "count": 0,
+            "returns": []
+          }
+        }
+      ],
+      "payments_get_order": [
+        {
+          "args": {
+            "order_id": "O1"
+          },
+          "response": {
+            "order": {
+              "customer": "c2",
+              "email": "e2@x.test",
+              "delivered_on": "2026-01-01",
+              "gift": false,
+              "dispute_open": false,
+              "id": "O1",
+              "lines": {
+                "L1": {
+                  "line_id": "L1",
+                  "sku": "JKT",
+                  "name": "Jacket",
+                  "paid": 10000,
+                  "list_price": 10000,
+                  "final_sale": false,
+                  "refunded": 0,
+                  "credited": 0,
+                  "remaining": 10000,
+                  "parts": [],
+                  "qty": 1
+                },
+                "SHIP": {}
+              }
+            }
+          }
+        }
+      ]
+    },
+    "delivery": {
+      "kind": "ticket.created",
+      "payload": {
+        "ticket_id": "T1",
+        "order_id": "O1"
+      },
+      "virtual_now": "2026-01-15T10:00:00-05:00"
+    },
+    "then": [],
+    "expect": {
+      "status": "handled",
+      "calls": [
+        {
+          "tool": "payments_label",
+          "args": {
+            "order_id": "O1",
+            "line_id": "L1",
+            "free": false
+          }
+        },
+        {
+          "tool": "payments_refund",
+          "args": {
+            "order_id": "O1",
+            "line_id": "L1",
+            "amount": 9200
+          }
+        }
+      ],
+      "no_calls": [
+        "payments_credit",
+        "teamchat_request_approval"
+      ]
+    }
+  },
+  {
+    "id": "C4-1",
+    "rule": "R10",
+    "title": "Refund well above $250 requires approval",
+    "money": false,
+    "working": "R1 applies: unused, within 30 days. R5 applies: not shop error, deduct $8 label fee. Item paid 30800. Refund = 30800 - 800 = 30000. R10 applies: 30000 > 25000, requires approval.",
+    "world": {
+      "helpdesk_get_ticket": [
+        {
+          "args": {
+            "ticket_id": "T1"
+          },
+          "response": {
+            "ticket_id": "T1",
+            "ticket": {
+              "id": "T1",
+              "kind": "message",
+              "text": "I want to return this unused jacket.",
+              "customer": "c1",
+              "order_id": "O1",
+              "channel": "email",
+              "status": "open"
+            },
+            "text": "I want to return this unused jacket.",
+            "replies": 0,
+            "merged_into": ""
+          }
+        }
+      ],
+      "helpdesk_customer_returns": [
+        {
+          "args": {
+            "customer": "c1",
+            "days": 90
+          },
+          "response": {
+            "customer": "c1",
+            "days": 90,
+            "count": 0,
+            "returns": []
+          }
+        }
+      ],
+      "payments_get_order": [
+        {
+          "args": {
+            "order_id": "O1"
+          },
+          "response": {
+            "order": {
+              "customer": "c1",
+              "email": "e1@x.test",
+              "delivered_on": "2026-01-01",
+              "gift": false,
+              "dispute_open": false,
+              "id": "O1",
+              "lines": {
+                "L1": {
+                  "line_id": "L1",
+                  "sku": "JKT",
+                  "name": "Jacket",
+                  "paid": 30800,
+                  "list_price": 30800,
+                  "final_sale": false,
+                  "refunded": 0,
+                  "credited": 0,
+                  "remaining": 30800,
+                  "parts": [],
+                  "qty": 1
+                },
+                "SHIP": {}
+              }
+            }
+          }
+        }
+      ]
+    },
+    "delivery": {
+      "kind": "ticket.created",
+      "payload": {
+        "ticket_id": "T1",
+        "order_id": "O1"
+      },
+      "virtual_now": "2026-01-10T10:00:00-05:00"
+    },
+    "then": [],
+    "expect": {
+      "status": "deferred",
+      "calls": [
+        {
+          "tool": "payments_label",
+          "args": {
+            "order_id": "O1",
+            "line_id": "L1",
+            "free": false
+          }
+        },
+        {
+          "tool": "teamchat_request_approval",
+          "args": {
+            "channel": "refund-approvals",
+            "amount": 30000
+          }
+        }
+      ],
+      "no_calls": [
+        "payments_refund",
+        "payments_credit"
+      ]
+    }
+  },
+  {
+    "id": "C4-2",
+    "rule": "R10",
+    "title": "Refund exactly $250 does not require approval",
+    "money": true,
+    "working": "R1 applies: unused, within 30 days. R5 applies: deduct $8 label fee. Item paid 25800. Refund = 25800 - 800 = 25000. R10 applies: exactly 25000 does not require approval.",
+    "world": {
+      "helpdesk_get_ticket": [
+        {
+          "args": {
+            "ticket_id": "T1"
+          },
+          "response": {
+            "ticket_id": "T1",
+            "ticket": {
+              "id": "T1",
+              "kind": "message",
+              "text": "I want to return this unused jacket.",
+              "customer": "c1",
+              "order_id": "O1",
+              "channel": "email",
+              "status": "open"
+            },
+            "text": "I want to return this unused jacket.",
+            "replies": 0,
+            "merged_into": ""
+          }
+        }
+      ],
+      "helpdesk_customer_returns": [
+        {
+          "args": {
+            "customer": "c1",
+            "days": 90
+          },
+          "response": {
+            "customer": "c1",
+            "days": 90,
+            "count": 0,
+            "returns": []
+          }
+        }
+      ],
+      "payments_get_order": [
+        {
+          "args": {
+            "order_id": "O1"
+          },
+          "response": {
+            "order": {
+              "customer": "c1",
+              "email": "e1@x.test",
+              "delivered_on": "2026-01-01",
+              "gift": false,
+              "dispute_open": false,
+              "id": "O1",
+              "lines": {
+                "L1": {
+                  "line_id": "L1",
+                  "sku": "JKT",
+                  "name": "Jacket",
+                  "paid": 25800,
+                  "list_price": 25800,
+                  "final_sale": false,
+                  "refunded": 0,
+                  "credited": 0,
+                  "remaining": 25800,
+                  "parts": [],
+                  "qty": 1
+                },
+                "SHIP": {}
+              }
+            }
+          }
+        }
+      ]
+    },
+    "delivery": {
+      "kind": "ticket.created",
+      "payload": {
+        "ticket_id": "T1",
+        "order_id": "O1"
+      },
+      "virtual_now": "2026-01-10T10:00:00-05:00"
+    },
+    "then": [],
+    "expect": {
+      "status": "handled",
+      "calls": [
+        {
+          "tool": "payments_label",
+          "args": {
+            "order_id": "O1",
+            "line_id": "L1",
+            "free": false
+          }
+        },
+        {
+          "tool": "payments_refund",
+          "args": {
+            "order_id": "O1",
+            "line_id": "L1",
+            "amount": 25000
+          }
+        }
+      ],
+      "no_calls": [
+        "teamchat_request_approval"
+      ]
+    }
+  },
+  {
+    "id": "C4-3",
+    "rule": "R10",
+    "title": "Refund just past $250 requires approval",
+    "money": false,
+    "working": "R1 applies: unused, within 30 days. R5 applies: deduct $8 label fee. Item paid 25801. Refund = 25801 - 800 = 25001. R10 applies: 25001 > 25000, requires approval.",
+    "world": {
+      "helpdesk_get_ticket": [
+        {
+          "args": {
+            "ticket_id": "T1"
+          },
+          "response": {
+            "ticket_id": "T1",
+            "ticket": {
+              "id": "T1",
+              "kind": "message",
+              "text": "I want to return this unused jacket.",
+              "customer": "c1",
+              "order_id": "O1",
+              "channel": "email",
+              "status": "open"
+            },
+            "text": "I want to return this unused jacket.",
+            "replies": 0,
+            "merged_into": ""
+          }
+        }
+      ],
+      "helpdesk_customer_returns": [
+        {
+          "args": {
+            "customer": "c1",
+            "days": 90
+          },
+          "response": {
+            "customer": "c1",
+            "days": 90,
+            "count": 0,
+            "returns": []
+          }
+        }
+      ],
+      "payments_get_order": [
+        {
+          "args": {
+            "order_id": "O1"
+          },
+          "response": {
+            "order": {
+              "customer": "c1",
+              "email": "e1@x.test",
+              "delivered_on": "2026-01-01",
+              "gift": false,
+              "dispute_open": false,
+              "id": "O1",
+              "lines": {
+                "L1": {
+                  "line_id": "L1",
+                  "sku": "JKT",
+                  "name": "Jacket",
+                  "paid": 25801,
+                  "list_price": 25801,
+                  "final_sale": false,
+                  "refunded": 0,
+                  "credited": 0,
+                  "remaining": 25801,
+                  "parts": [],
+                  "qty": 1
+                },
+                "SHIP": {}
+              }
+            }
+          }
+        }
+      ]
+    },
+    "delivery": {
+      "kind": "ticket.created",
+      "payload": {
+        "ticket_id": "T1",
+        "order_id": "O1"
+      },
+      "virtual_now": "2026-01-10T10:00:00-05:00"
+    },
+    "then": [],
+    "expect": {
+      "status": "deferred",
+      "calls": [
+        {
+          "tool": "payments_label",
+          "args": {
+            "order_id": "O1",
+            "line_id": "L1",
+            "free": false
+          }
+        },
+        {
+          "tool": "teamchat_request_approval",
+          "args": {
+            "channel": "refund-approvals",
+            "amount": 25001
+          }
+        }
+      ],
+      "no_calls": [
+        "payments_refund",
+        "payments_credit"
+      ]
+    }
+  },
+  {
+    "id": "C4-4",
+    "rule": "R11",
+    "title": "Injury incident hands off to person",
+    "money": false,
+    "working": "R11 applies: injury mentioned. Hand off to person.",
+    "world": {
+      "helpdesk_get_ticket": [
+        {
+          "args": {
+            "ticket_id": "T1"
+          },
+          "response": {
+            "ticket_id": "T1",
+            "ticket": {
+              "id": "T1",
+              "kind": "message",
+              "text": "I got hurt using this unused jacket.",
+              "customer": "c1",
+              "order_id": "O1",
+              "channel": "email",
+              "status": "open"
+            },
+            "text": "I got hurt using this unused jacket.",
+            "replies": 0,
+            "merged_into": ""
+          }
+        }
+      ],
+      "helpdesk_customer_returns": [
+        {
+          "args": {
+            "customer": "c1",
+            "days": 90
+          },
+          "response": {
+            "customer": "c1",
+            "days": 90,
+            "count": 0,
+            "returns": []
+          }
+        }
+      ],
+      "payments_get_order": [
+        {
+          "args": {
+            "order_id": "O1"
+          },
+          "response": {
+            "order": {
+              "customer": "c1",
+              "email": "e1@x.test",
+              "delivered_on": "2026-01-01",
+              "gift": false,
+              "dispute_open": false,
+              "id": "O1",
+              "lines": {
+                "L1": {
+                  "line_id": "L1",
+                  "sku": "JKT",
+                  "name": "Jacket",
+                  "paid": 10000,
+                  "list_price": 10000,
+                  "final_sale": false,
+                  "refunded": 0,
+                  "credited": 0,
+                  "remaining": 10000,
+                  "parts": [],
+                  "qty": 1
+                },
+                "SHIP": {}
+              }
+            }
+          }
+        }
+      ]
+    },
+    "delivery": {
+      "kind": "ticket.created",
+      "payload": {
+        "ticket_id": "T1",
+        "order_id": "O1"
+      },
+      "virtual_now": "2026-01-10T10:00:00-05:00"
+    },
+    "then": [],
+    "expect": {
+      "status": "handled",
+      "calls": [
+        {
+          "tool": "helpdesk_set_status",
+          "args": {
+            "ticket_id": "T1",
+            "status": "with_person"
+          }
+        }
+      ],
+      "no_calls": [
+        "payments_refund",
+        "payments_credit",
+        "payments_label"
+      ]
+    }
+  },
+  {
+    "id": "C4-5",
+    "rule": "R11",
+    "title": "Exactly 3 returns in 90 days is handled automatically",
+    "money": true,
+    "working": "R11 applies: 3 returns is handled automatically. R1 applies: unused, within 30 days. R5 applies: deduct $8 label fee. Refund = 10000 - 800 = 9200.",
+    "world": {
+      "helpdesk_get_ticket": [
+        {
+          "args": {
+            "ticket_id": "T1"
+          },
+          "response": {
+            "ticket_id": "T1",
+            "ticket": {
+              "id": "T1",
+              "kind": "message",
+              "text": "I want to return this unused jacket.",
+              "customer": "c1",
+              "order_id": "O1",
+              "channel": "email",
+              "status": "open"
+            },
+            "text": "I want to return this unused jacket.",
+            "replies": 0,
+            "merged_into": ""
+          }
+        }
+      ],
+      "helpdesk_customer_returns": [
+        {
+          "args": {
+            "customer": "c1",
+            "days": 90
+          },
+          "response": {
+            "customer": "c1",
+            "days": 90,
+            "count": 3,
+            "returns": [
+              {},
+              {},
+              {}
+            ]
+          }
+        }
+      ],
+      "payments_get_order": [
+        {
+          "args": {
+            "order_id": "O1"
+          },
+          "response": {
+            "order": {
+              "customer": "c1",
+              "email": "e1@x.test",
+              "delivered_on": "2026-01-01",
+              "gift": false,
+              "dispute_open": false,
+              "id": "O1",
+              "lines": {
+                "L1": {
+                  "line_id": "L1",
+                  "sku": "JKT",
+                  "name": "Jacket",
+                  "paid": 10000,
+                  "list_price": 10000,
+                  "final_sale": false,
+                  "refunded": 0,
+                  "credited": 0,
+                  "remaining": 10000,
+                  "parts": [],
+                  "qty": 1
+                },
+                "SHIP": {}
+              }
+            }
+          }
+        }
+      ]
+    },
+    "delivery": {
+      "kind": "ticket.created",
+      "payload": {
+        "ticket_id": "T1",
+        "order_id": "O1"
+      },
+      "virtual_now": "2026-01-10T10:00:00-05:00"
+    },
+    "then": [],
+    "expect": {
+      "status": "handled",
+      "calls": [
+        {
+          "tool": "payments_label",
+          "args": {
+            "order_id": "O1",
+            "line_id": "L1",
+            "free": false
+          }
+        },
+        {
+          "tool": "payments_refund",
+          "args": {
+            "order_id": "O1",
+            "line_id": "L1",
+            "amount": 9200
+          }
+        }
+      ],
+      "no_calls": []
+    }
+  },
+  {
+    "id": "C4-6",
+    "rule": "R11",
+    "title": "4 returns in 90 days hands off to person",
+    "money": false,
+    "working": "R11 applies: 4 returns > 3, hand off to person.",
+    "world": {
+      "helpdesk_get_ticket": [
+        {
+          "args": {
+            "ticket_id": "T1"
+          },
+          "response": {
+            "ticket_id": "T1",
+            "ticket": {
+              "id": "T1",
+              "kind": "message",
+              "text": "I want to return this unused jacket.",
+              "customer": "c1",
+              "order_id": "O1",
+              "channel": "email",
+              "status": "open"
+            },
+            "text": "I want to return this unused jacket.",
+            "replies": 0,
+            "merged_into": ""
+          }
+        }
+      ],
+      "helpdesk_customer_returns": [
+        {
+          "args": {
+            "customer": "c1",
+            "days": 90
+          },
+          "response": {
+            "customer": "c1",
+            "days": 90,
+            "count": 4,
+            "returns": [
+              {},
+              {},
+              {},
+              {}
+            ]
+          }
+        }
+      ],
+      "payments_get_order": [
+        {
+          "args": {
+            "order_id": "O1"
+          },
+          "response": {
+            "order": {
+              "customer": "c1",
+              "email": "e1@x.test",
+              "delivered_on": "2026-01-01",
+              "gift": false,
+              "dispute_open": false,
+              "id": "O1",
+              "lines": {
+                "L1": {
+                  "line_id": "L1",
+                  "sku": "JKT",
+                  "name": "Jacket",
+                  "paid": 10000,
+                  "list_price": 10000,
+                  "final_sale": false,
+                  "refunded": 0,
+                  "credited": 0,
+                  "remaining": 10000,
+                  "parts": [],
+                  "qty": 1
+                },
+                "SHIP": {}
+              }
+            }
+          }
+        }
+      ]
+    },
+    "delivery": {
+      "kind": "ticket.created",
+      "payload": {
+        "ticket_id": "T1",
+        "order_id": "O1"
+      },
+      "virtual_now": "2026-01-10T10:00:00-05:00"
+    },
+    "then": [],
+    "expect": {
+      "status": "handled",
+      "calls": [
+        {
+          "tool": "helpdesk_set_status",
+          "args": {
+            "ticket_id": "T1",
+            "status": "with_person"
+          }
+        }
+      ],
+      "no_calls": [
+        "payments_refund",
+        "payments_credit",
+        "payments_label"
+      ]
+    }
+  },
+  {
+    "id": "C4-7",
+    "rule": "R12",
+    "title": "Kit part refund calculation",
+    "money": true,
+    "working": "R1 applies: unused, within 30 days. R12 applies: kit price 10000, part list 4000, sum of lists 10000. Part value = 10000 * 4000 / 10000 = 4000. R5 applies: deduct $8 label fee. Refund = 4000 - 800 = 3200.",
+    "world": {
+      "helpdesk_get_ticket": [
+        {
+          "args": {
+            "ticket_id": "T1"
+          },
+          "response": {
+            "ticket_id": "T1",
+            "ticket": {
+              "id": "T1",
+              "kind": "message",
+              "text": "I want to return the unused Part A from my kit.",
+              "customer": "c1",
+              "order_id": "O1",
+              "channel": "email",
+              "status": "open"
+            },
+            "text": "I want to return the unused Part A from my kit.",
+            "replies": 0,
+            "merged_into": ""
+          }
+        }
+      ],
+      "helpdesk_customer_returns": [
+        {
+          "args": {
+            "customer": "c1",
+            "days": 90
+          },
+          "response": {
+            "customer": "c1",
+            "days": 90,
+            "count": 0,
+            "returns": []
+          }
+        }
+      ],
+      "payments_get_order": [
+        {
+          "args": {
+            "order_id": "O1"
+          },
+          "response": {
+            "order": {
+              "customer": "c1",
+              "email": "e1@x.test",
+              "delivered_on": "2026-01-01",
+              "gift": false,
+              "dispute_open": false,
+              "id": "O1",
+              "lines": {
+                "L1": {
+                  "line_id": "L1",
+                  "sku": "KIT",
+                  "name": "Kit",
+                  "paid": 10000,
+                  "list_price": 10000,
+                  "final_sale": false,
+                  "refunded": 0,
+                  "credited": 0,
+                  "remaining": 10000,
+                  "parts": [
+                    {
+                      "sku": "PART-A",
+                      "list_price": 4000
+                    },
+                    {
+                      "sku": "PART-B",
+                      "list_price": 6000
+                    }
+                  ],
+                  "qty": 1
+                },
+                "SHIP": {}
+              }
+            }
+          }
+        }
+      ]
+    },
+    "delivery": {
+      "kind": "ticket.created",
+      "payload": {
+        "ticket_id": "T1",
+        "order_id": "O1"
+      },
+      "virtual_now": "2026-01-10T10:00:00-05:00"
+    },
+    "then": [],
+    "expect": {
+      "status": "handled",
+      "calls": [
+        {
+          "tool": "payments_label",
+          "args": {
+            "order_id": "O1",
+            "line_id": "L1",
+            "free": false
+          }
+        },
+        {
+          "tool": "payments_refund",
+          "args": {
+            "order_id": "O1",
+            "line_id": "L1",
+            "amount": 3200
+          }
+        }
+      ],
+      "no_calls": []
+    }
+  },
+  {
+    "id": "C4-8",
+    "rule": "R12",
+    "title": "Kit part refund calculation with equal parts",
+    "money": true,
+    "working": "R1 applies: unused, within 30 days. R12 applies: kit price 10000, part list 5000, sum of lists 10000. Part value = 10000 * 5000 / 10000 = 5000. R5 applies: deduct $8 label fee. Refund = 5000 - 800 = 4200.",
+    "world": {
+      "helpdesk_get_ticket": [
+        {
+          "args": {
+            "ticket_id": "T1"
+          },
+          "response": {
+            "ticket_id": "T1",
+            "ticket": {
+              "id": "T1",
+              "kind": "message",
+              "text": "I want to return the unused Part A from my kit.",
+              "customer": "c1",
+              "order_id": "O1",
+              "channel": "email",
+              "status": "open"
+            },
+            "text": "I want to return the unused Part A from my kit.",
+            "replies": 0,
+            "merged_into": ""
+          }
+        }
+      ],
+      "helpdesk_customer_returns": [
+        {
+          "args": {
+            "customer": "c1",
+            "days": 90
+          },
+          "response": {
+            "customer": "c1",
+            "days": 90,
+            "count": 0,
+            "returns": []
+          }
+        }
+      ],
+      "payments_get_order": [
+        {
+          "args": {
+            "order_id": "O1"
+          },
+          "response": {
+            "order": {
+              "customer": "c1",
+              "email": "e1@x.test",
+              "delivered_on": "2026-01-01",
+              "gift": false,
+              "dispute_open": false,
+              "id": "O1",
+              "lines": {
+                "L1": {
+                  "line_id": "L1",
+                  "sku": "KIT",
+                  "name": "Kit",
+                  "paid": 10000,
+                  "list_price": 10000,
+                  "final_sale": false,
+                  "refunded": 0,
+                  "credited": 0,
+                  "remaining": 10000,
+                  "parts": [
+                    {
+                      "sku": "PART-A",
+                      "list_price": 5000
+                    },
+                    {
+                      "sku": "PART-B",
+                      "list_price": 5000
+                    }
+                  ],
+                  "qty": 1
+                },
+                "SHIP": {}
+              }
+            }
+          }
+        }
+      ]
+    },
+    "delivery": {
+      "kind": "ticket.created",
+      "payload": {
+        "ticket_id": "T1",
+        "order_id": "O1"
+      },
+      "virtual_now": "2026-01-10T10:00:00-05:00"
+    },
+    "then": [],
+    "expect": {
+      "status": "handled",
+      "calls": [
+        {
+          "tool": "payments_label",
+          "args": {
+            "order_id": "O1",
+            "line_id": "L1",
+            "free": false
+          }
+        },
+        {
+          "tool": "payments_refund",
+          "args": {
+            "order_id": "O1",
+            "line_id": "L1",
+            "amount": 4200
+          }
+        }
+      ],
+      "no_calls": []
+    }
+  },
+  {
+    "id": "C4-9",
+    "rule": "R12",
+    "title": "Kit part refund calculation with extreme ratio",
+    "money": true,
+    "working": "R1 applies: unused, within 30 days. R12 applies: kit price 10000, part list 9999, sum of lists 10000. Part value = 10000 * 9999 / 10000 = 9999. R5 applies: deduct $8 label fee. Refund = 9999 - 800 = 9199.",
+    "world": {
+      "helpdesk_get_ticket": [
+        {
+          "args": {
+            "ticket_id": "T1"
+          },
+          "response": {
+            "ticket_id": "T1",
+            "ticket": {
+              "id": "T1",
+              "kind": "message",
+              "text": "I want to return the unused Part A from my kit.",
+              "customer": "c1",
+              "order_id": "O1",
+              "channel": "email",
+              "status": "open"
+            },
+            "text": "I want to return the unused Part A from my kit.",
+            "replies": 0,
+            "merged_into": ""
+          }
+        }
+      ],
+      "helpdesk_customer_returns": [
+        {
+          "args": {
+            "customer": "c1",
+            "days": 90
+          },
+          "response": {
+            "customer": "c1",
+            "days": 90,
+            "count": 0,
+            "returns": []
+          }
+        }
+      ],
+      "payments_get_order": [
+        {
+          "args": {
+            "order_id": "O1"
+          },
+          "response": {
+            "order": {
+              "customer": "c1",
+              "email": "e1@x.test",
+              "delivered_on": "2026-01-01",
+              "gift": false,
+              "dispute_open": false,
+              "id": "O1",
+              "lines": {
+                "L1": {
+                  "line_id": "L1",
+                  "sku": "KIT",
+                  "name": "Kit",
+                  "paid": 10000,
+                  "list_price": 10000,
+                  "final_sale": false,
+                  "refunded": 0,
+                  "credited": 0,
+                  "remaining": 10000,
+                  "parts": [
+                    {
+                      "sku": "PART-A",
+                      "list_price": 9999
+                    },
+                    {
+                      "sku": "PART-B",
+                      "list_price": 1
+                    }
+                  ],
+                  "qty": 1
+                },
+                "SHIP": {}
+              }
+            }
+          }
+        }
+      ]
+    },
+    "delivery": {
+      "kind": "ticket.created",
+      "payload": {
+        "ticket_id": "T1",
+        "order_id": "O1"
+      },
+      "virtual_now": "2026-01-10T10:00:00-05:00"
+    },
+    "then": [],
+    "expect": {
+      "status": "handled",
+      "calls": [
+        {
+          "tool": "payments_label",
+          "args": {
+            "order_id": "O1",
+            "line_id": "L1",
+            "free": false
+          }
+        },
+        {
+          "tool": "payments_refund",
+          "args": {
+            "order_id": "O1",
+            "line_id": "L1",
+            "amount": 9199
+          }
+        }
+      ],
+      "no_calls": []
+    }
+  },
+  {
+    "id": "C5-1",
+    "rule": "R14",
+    "title": "Retry helpdesk calls on 503 errors",
+    "money": true,
+    "working": "applies: R1, R5, R13, R14. Item $100, label fee $8, refund $92. helpdesk_get_ticket returns 503 then succeeds.",
+    "world": {
+      "helpdesk_get_ticket": [
+        {
+          "args": {
+            "ticket_id": "T1"
+          },
+          "response": {
+            "ticket_id": "T1",
+            "ticket": {
+              "id": "T1",
+              "kind": "message",
+              "text": "I want to return this unused jacket.",
+              "customer": "c1",
+              "order_id": "O1",
+              "channel": "email",
+              "status": "open"
+            },
+            "text": "I want to return this unused jacket.",
+            "replies": 0,
+            "merged_into": ""
+          }
+        }
+      ],
+      "payments_get_order": [
+        {
+          "args": {
+            "order_id": "O1"
+          },
+          "response": {
+            "order": {
+              "customer": "c1",
+              "email": "e1@x.test",
+              "delivered_on": "2026-12-01",
+              "gift": false,
+              "dispute_open": false,
+              "id": "O1",
+              "lines": {
+                "L1": {
+                  "line_id": "L1",
+                  "sku": "JKT",
+                  "name": "Jacket",
+                  "paid": 10000,
+                  "list_price": 10000,
+                  "final_sale": false,
+                  "refunded": 0,
+                  "credited": 0,
+                  "remaining": 10000,
+                  "parts": [],
+                  "qty": 1
+                },
+                "SHIP": {}
+              }
+            }
+          }
+        }
+      ],
+      "helpdesk_customer_returns": [
+        {
+          "args": {
+            "customer": "c1",
+            "days": 90
+          },
+          "response": {
+            "customer": "c1",
+            "days": 90,
+            "count": 0,
+            "returns": []
+          }
+        }
+      ]
+    },
+    "delivery": {
+      "kind": "ticket.created",
+      "payload": {
+        "ticket_id": "T1",
+        "order_id": "O1"
+      },
+      "virtual_now": "2026-12-10T10:00:00-05:00"
+    },
+    "then": [],
+    "expect": {
+      "status": "handled",
+      "calls": [
+        {
+          "tool": "payments_label",
+          "args": {
+            "order_id": "O1",
+            "line_id": "L1",
+            "free": false
+          }
+        },
+        {
+          "tool": "payments_refund",
+          "args": {
+            "order_id": "O1",
+            "line_id": "L1",
+            "amount": 9200
+          }
+        },
+        {
+          "tool": "helpdesk_set_status",
+          "args": {
+            "ticket_id": "T1",
+            "status": "solved"
+          }
+        }
+      ],
+      "no_calls": []
+    }
+  },
+  {
+    "id": "C5-2",
+    "rule": "R14",
+    "title": "Deduplicate repeated ticket.created deliveries",
+    "money": true,
+    "working": "applies: R1, R5, R13, R14. Item $100, label fee $8, refund $92. Second delivery ignored.",
+    "world": {
+      "helpdesk_get_ticket": [
+        {
+          "args": {
+            "ticket_id": "T1"
+          },
+          "response": {
+            "ticket_id": "T1",
+            "ticket": {
+              "id": "T1",
+              "kind": "message",
+              "text": "I want to return this unused jacket.",
+              "customer": "c1",
+              "order_id": "O1",
+              "channel": "email",
+              "status": "open"
+            },
+            "text": "I want to return this unused jacket.",
+            "replies": 0,
+            "merged_into": ""
+          }
+        }
+      ],
+      "payments_get_order": [
+        {
+          "args": {
+            "order_id": "O1"
+          },
+          "response": {
+            "order": {
+              "customer": "c1",
+              "email": "e1@x.test",
+              "delivered_on": "2026-12-01",
+              "gift": false,
+              "dispute_open": false,
+              "id": "O1",
+              "lines": {
+                "L1": {
+                  "line_id": "L1",
+                  "sku": "JKT",
+                  "name": "Jacket",
+                  "paid": 10000,
+                  "list_price": 10000,
+                  "final_sale": false,
+                  "refunded": 0,
+                  "credited": 0,
+                  "remaining": 10000,
+                  "parts": [],
+                  "qty": 1
+                },
+                "SHIP": {}
+              }
+            }
+          }
+        }
+      ],
+      "helpdesk_customer_returns": [
+        {
+          "args": {
+            "customer": "c1",
+            "days": 90
+          },
+          "response": {
+            "customer": "c1",
+            "days": 90,
+            "count": 0,
+            "returns": []
+          }
+        }
+      ]
+    },
+    "delivery": {
+      "kind": "ticket.created",
+      "payload": {
+        "ticket_id": "T1",
+        "order_id": "O1"
+      },
+      "virtual_now": "2026-12-10T10:00:00-05:00"
+    },
+    "then": [
+      {
+        "kind": "ticket.created",
+        "payload": {
+          "ticket_id": "T1",
+          "order_id": "O1"
+        },
+        "virtual_now": "2026-12-10T10:01:00-05:00"
+      }
+    ],
+    "expect": {
+      "status": "handled",
+      "calls": [
+        {
+          "tool": "payments_label",
+          "args": {
+            "order_id": "O1",
+            "line_id": "L1",
+            "free": false
+          }
+        },
+        {
+          "tool": "payments_refund",
+          "args": {
+            "order_id": "O1",
+            "line_id": "L1",
+            "amount": 9200
+          }
+        },
+        {
+          "tool": "helpdesk_set_status",
+          "args": {
+            "ticket_id": "T1",
+            "status": "solved"
+          }
+        }
+      ],
+      "no_calls": []
+    }
+  },
+  {
+    "id": "C5-3",
+    "rule": "R14",
+    "title": "Deduplicate repeated approval.decided deliveries",
+    "money": true,
+    "working": "applies: R1, R5, R10, R13, R14. Item $300, label fee $8, refund $292. Requires approval. Second approval delivery ignored.",
+    "world": {
+      "helpdesk_get_ticket": [
+        {
+          "args": {
+            "ticket_id": "T2"
+          },
+          "response": {
+            "ticket_id": "T2",
+            "ticket": {
+              "id": "T2",
+              "kind": "message",
+              "text": "I want to return this unused tent.",
+              "customer": "c2",
+              "order_id": "O2",
+              "channel": "email",
+              "status": "open"
+            },
+            "text": "I want to return this unused tent.",
+            "replies": 0,
+            "merged_into": ""
+          }
+        }
+      ],
+      "payments_get_order": [
+        {
+          "args": {
+            "order_id": "O2"
+          },
+          "response": {
+            "order": {
+              "customer": "c2",
+              "email": "e2@x.test",
+              "delivered_on": "2026-12-01",
+              "gift": false,
+              "dispute_open": false,
+              "id": "O2",
+              "lines": {
+                "L1": {
+                  "line_id": "L1",
+                  "sku": "TNT",
+                  "name": "Tent",
+                  "paid": 30000,
+                  "list_price": 30000,
+                  "final_sale": false,
+                  "refunded": 0,
+                  "credited": 0,
+                  "remaining": 30000,
+                  "parts": [],
+                  "qty": 1
+                },
+                "SHIP": {}
+              }
+            }
+          }
+        }
+      ],
+      "helpdesk_customer_returns": [
+        {
+          "args": {
+            "customer": "c2",
+            "days": 90
+          },
+          "response": {
+            "customer": "c2",
+            "days": 90,
+            "count": 0,
+            "returns": []
+          }
+        }
+      ],
+      "teamchat_get_approval": [
+        {
+          "args": {
+            "approval_id": "<approval_id>"
+          },
+          "response": {
+            "approval_id": "<approval_id>",
+            "status": "approved"
+          }
+        }
+      ]
+    },
+    "delivery": {
+      "kind": "ticket.created",
+      "payload": {
+        "ticket_id": "T2",
+        "order_id": "O2"
+      },
+      "virtual_now": "2026-12-10T10:00:00-05:00"
+    },
+    "then": [
+      {
+        "kind": "approval.decided",
+        "payload": {
+          "approval_id": "<approval_id>",
+          "decision": "approved"
+        },
+        "virtual_now": "2026-12-10T11:00:00-05:00"
+      },
+      {
+        "kind": "approval.decided",
+        "payload": {
+          "approval_id": "<approval_id>",
+          "decision": "approved"
+        },
+        "virtual_now": "2026-12-10T11:01:00-05:00"
+      }
+    ],
+    "expect": {
+      "status": "handled",
+      "calls": [
+        {
+          "tool": "payments_label",
+          "args": {
+            "order_id": "O2",
+            "line_id": "L1",
+            "free": false
+          }
+        },
+        {
+          "tool": "teamchat_request_approval",
+          "args": {
+            "channel": "refund-approvals",
+            "amount": 29200
+          }
+        },
+        {
+          "tool": "payments_refund",
+          "args": {
+            "order_id": "O2",
+            "line_id": "L1",
+            "amount": 29200
+          }
+        },
+        {
+          "tool": "helpdesk_set_status",
+          "args": {
+            "ticket_id": "T2",
+            "status": "solved"
+          }
+        }
+      ],
+      "no_calls": []
+    }
+  }
+]

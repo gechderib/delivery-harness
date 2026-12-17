@@ -1,0 +1,64 @@
+# Releases
+
+Every release of every product, from the `release` rows of `ledger/<product>.jsonl`. Written by `python -m harness.ops.records`; do not edit by hand.
+
+- **Commit**: the release commit in the product's repository. "In repository" is checked against the repository on the machine that wrote this file.
+- **Run**: the Sim Hours run id that came with the order. `local-trial-1` is a run against a local copy of the Halden Trail world, not a Sim Hours run.
+- **Gate**: checks passed of checks in force at release, and planted bugs caught, from the last `evaluate` and `mutate` rows before the release.
+
+## contract-check-shop-57e549e0
+
+| Version | Commit | Released (UTC) | Run | Order | Gate | Planted bugs | Push | In repository |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1.0.0 | `8551ab76eb8e6f218022a6fa8acfb59da64ec03f` | 2026-12-17T15:41:18+00:00 | `01a284a4-5eeb-77ab-995e-1254863a3bb8` | check-order-1 | 14 of 16 checks | 12 of 12 planted bugs caught | pushed to https://github.com/delivery-harness-labs/contract-check-shop-57e549e0 | yes |
+| 1.1.0 | `85276748a16ff418fe9edf170aa60f6790a04a6f` | 2026-12-17T15:43:42+00:00 | `01a284a4-5eeb-77ab-995e-1254863a3bb8` | check-change-1 | 18 of 19 checks | 12 of 12 planted bugs caught | pushed to https://github.com/delivery-harness-labs/contract-check-shop-57e549e0 | yes |
+
+## contract-check-shop-cac159bb
+
+| Version | Commit | Released (UTC) | Run | Order | Gate | Planted bugs | Push | In repository |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1.0.0 | `07b5019bf2781a9e607989d475683a2bdf3c2836` | 2026-12-17T15:20:43+00:00 | `01a28495-d42a-7368-91d9-52b0705bda2a` | check-order-1 | 16 of 16 checks | 4 of 12 planted bugs caught | not pushed: no remote | yes |
+| 1.1.0 | `01cc49046cab7fb2651b8db3f855a5d80a499433` | 2026-12-17T15:21:34+00:00 | `01a28495-d42a-7368-91d9-52b0705bda2a` | check-change-1 | 19 of 19 checks | 4 of 12 planted bugs caught | not pushed: no remote | yes |
+
+## halden-trail-e387b442
+
+| Version | Commit | Released (UTC) | Run | Order | Gate | Planted bugs | Push | In repository |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1.0.0 | `397cb4d0e82da836b37a44a9c5610a3346eeda32` | 2026-12-17T12:44:31+00:00 | `local-trial-1` | trial-order-1 | 36 of 39 checks | 12 of 12 planted bugs caught | not pushed: no remote | yes |
+
+## Products with deliveries and no ledger
+
+These were served before the stage loop and its ledger existed (see the notes below). They have no product repository and no release commit.
+
+| Product | Versions served | Deliveries | First delivery (UTC) | Last delivery (UTC) |
+| --- | --- | --- | --- | --- |
+| contract-check-shop-0a6c7f38 | 1.0.0 | 3 | 2026-12-16T08:49:20+00:00 | 2026-12-16T08:49:34+00:00 |
+| contract-check-shop-1ec5a68e | 1.0.0 | 3 | 2026-12-16T09:12:37+00:00 | 2026-12-16T09:12:52+00:00 |
+| contract-check-shop-91b9267b | 1.0.0 | 3 | 2026-12-16T11:44:32+00:00 | 2026-12-16T11:44:54+00:00 |
+| contract-check-shop-d67916 | 1.0.0 | 3 | 2026-12-16T08:15:31+00:00 | 2026-12-16T08:15:42+00:00 |
+| contract-check-shop-f4b6e0a4 | 1.0.0 | 3 | 2026-12-16T10:27:45+00:00 | 2026-12-16T10:27:59+00:00 |
+| halden-trail-1607f05a | 1.0.0, 1.1.0 | 47 | 2026-12-16T11:57:29+00:00 | 2026-12-16T12:18:36+00:00 |
+| halden-trail-5f55fd60 | 1.0.0, 1.1.0 | 47 | 2026-12-16T09:30:56+00:00 | 2026-12-16T09:51:21+00:00 |
+| halden-trail-a7d9a723 | 1.0.0, 1.1.0 | 47 | 2026-12-16T10:42:02+00:00 | 2026-12-16T11:02:15+00:00 |
+
+## Notes on these records
+
+- **Product repositories on GitHub.** All are created and pushed by the harness's GitHub App
+  (`delivery-harness-labs`), not by a personal account.
+  - `contract-check-shop-57e549e0`: https://github.com/delivery-harness-labs/contract-check-shop-57e549e0
+  - `halden-trail-e387b442`: https://github.com/delivery-harness-labs/halden-trail-e387b442
+  - `contract-check-shop-cac159bb` was not pushed. The GitHub App's key file was not mounted in the relay
+    container during that run; its repository exists only on the build machine. Fixed in commit `a422c27`.
+- **`halden-trail-e387b442` was built against a local copy of the Halden Trail world**, not in a Sim Hours run
+  (run id `local-trial-1`). Its ledger row says "not pushed: no remote" because the trial ran without a remote;
+  the repository was pushed afterwards with the same GitHub App.
+- **Five commits in `halden-trail-e387b442` after the release commit `397cb4d` match no ledger row**
+  (`be904f6`, `7706344`, `71bebc7`, `819169a`, `90ee0fe`). They add the web console files and were made by a
+  script while the console templates were being developed, not by a stage of the stage loop. From
+  `contract-check-shop-57e549e0` on, the console files are part of the release commit itself.
+- **The three `halden-trail-*` products with no ledger are the interim's three Sim Hours runs** (16 December).
+  They were served by the hand-written Halden Trail desk in `src/harness/halden/`, which builds no repository.
+  The stage loop that builds products from a conversation was added on 17 December (commit `34842f2`).
+- **Run ids of the interim runs** are not in the delivery files of that date. The run of
+  `halden-trail-1607f05a` is `01a27eb0-6756-7023-be0b-3ee6b4c2ec8c` (from the harness database); the other two
+  are not recorded in any kept file.

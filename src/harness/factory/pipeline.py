@@ -457,8 +457,16 @@ async def examine(b: Build, rule_ids: list, prefix: str) -> list:
                                      for n, ids in enumerate(batches)], return_exceptions=True)
         checks = gate.fill_checks([c for g in got if isinstance(g, list) for c in g], b.samples)
         failed = [str(g)[:120] for g in got if isinstance(g, Exception)]
+        missing = [r for r in rule_ids if r not in {c["rule"] for c in checks}]
+        if missing:  # a rule with no check is not gated at all: ask once more, one rule per call
+            more = await asyncio.gather(*[stages.write_checks(b.models, b.mold, [r], b.tools, b.samples, f"{prefix}x{n + 1}-")
+                                          for n, r in enumerate(missing)], return_exceptions=True)
+            checks += gate.fill_checks([c for g in more if isinstance(g, list) for c in g if c.get("rule") in missing],
+                                       b.samples)
         run.note = f"{len(checks)} checks for {len(rule_ids)} rules" + (f"; {len(failed)} batches failed" if failed else "")
         covered = {c["rule"] for c in checks}
+        if missing:
+            run.note += f"; asked again for {len(missing)} rules, {len([r for r in missing if r not in covered])} still without a check"
         run.extra = {"rules_without_check": [r for r in rule_ids if r not in covered]}
         return checks
 
