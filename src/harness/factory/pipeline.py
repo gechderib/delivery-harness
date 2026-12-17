@@ -1,0 +1,509 @@
+"""The stage loop: an order goes in, a checked, released, running app comes out. No part of it knows the client.
+
+  new product:  discover -> explore -> analyse -> [examine || implement] -> evaluate (repair, referee) -> release
+  change order: analyse -> [examine || implement] -> evaluate -> release beside the old version -> switch
+
+Every stage run is a ledger line. Every build or repair is a commit that names its issue and the run. The checks
+live in examiner/<product>/ on the harness side; the product repository never holds them."""
+import asyncio
+import json
+import logging
+import pathlib
+import re
+from datetime import datetime, timezone
+
+from sqlalchemy import select
+
+from harness.db.models import QA
+from harness.factory import gate, stages
+from harness.factory.conversation import ask as ask_person, write_conversation
+from harness.factory.repo import ProductRepo
+from harness.live.apphost import AppRejected, version_from_files, vet
+from harness.world.client import WorldError, is_real_world_url
+
+log = logging.getLogger("harness.factory")
+ID_LIKE = re.compile(r"\b[A-Z]{2,}[-_ ]?\d{2,}\b|\bpractice\b|\bexample\b", re.I)
+
+
+class Held(Exception):
+    """The gate did not release. The order stops before the shift starts, with the reason in its status."""
+
+
+def shrink(o, depth: int = 0):
+    """A sample answer cut to its shape: long lists to two items, long strings to their start."""
+    if isinstance(o, dict):
+        return {k: shrink(v, depth + 1) for k, v in list(o.items())[:40]}
+    if isinstance(o, list):
+        return [shrink(v, depth + 1) for v in o[:2]]
+    if isinstance(o, str) and len(o) > 300:
+        return o[:300] + "…"
+    return o
+
+
+def _load(path: pathlib.Path):
+    return json.loads(path.read_text()) if path.exists() else None
+
+
+def _dump(path: pathlib.Path, obj) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(obj, indent=2, ensure_ascii=False, default=str))
+
+
+# ---- discover ------------------------------------------------------------------------------------------------------
+async def discover(rt, models, world, order: dict, people: list, brief: str, tools: list) -> list[dict]:
+    """Ask in rounds: the people's own suggested questions, a planned first round, then follow-ups on what the
+    answers left open. Every answer is saved as it arrives, so a restart continues instead of asking again."""
+    oid, cap = order["order_id"], min(rt.settings.max_questions, stages.MAX_QUESTIONS)
+    async with rt.sessions() as db:
+        rows = (await db.execute(select(QA).where(QA.order_id == oid).order_by(QA.idx))).scalars().all()
+    done = {r.key: (r.persona, r.answer, r.question) for r in rows}
+
+    def qa_list():
+        return [{"key": k, "persona": p, "question": q, "answer": a} for k, (p, a, q) in done.items()]
+
+    async def ask(batch):
+        for q in batch:
+            if len(done) >= cap:
+                return
+            if q["key"] not in done:
+                await ask_person(world, rt.sessions, oid, len(done), q["persona"], q["key"], q["question"], done)
+
+    await ask([{"key": f"s_{p['id']}_{n}", "persona": p["id"], "question": t.strip()}
+               for p in people for n, t in enumerate(p.get("suggested_questions") or []) if isinstance(t, str) and t.strip()])
+    # one open question each: people name the rules they own, and the planner then asks about each by name
+    await ask([{"key": f"own_{p['id']}", "persona": p["id"],
+                "question": "Which rules and numbers in your area must the software follow? Please name each one."}
+               for p in people])
+    # real ids to explore the practice copy with: without them the builder and the examiner guess the same shapes
+    tech = [p for p in people if re.search(r"\b(it|engineer|system|tech|developer|platform|data)\b", str(p.get("role") or "").lower().replace("-", " "))]
+    await ask([{"key": f"ids_{p['id']}", "persona": p["id"],
+                "question": "Which example ids exist in the practice copy of your systems that I can test with?"}
+               for p in (tech or people[-1:])])
+    public = [{"id": p["id"], "name": p.get("display_name"), "role": p.get("role")} for p in people]
+    for first, budget in ((True, 26), (False, 14), (False, 10)):
+        left = cap - len(done)
+        if left <= 0:
+            break
+        try:
+            batch = await stages.plan_questions(models, order["request_text"], brief, public, tools, qa_list(),
+                                                min(budget, left), first)
+        except Exception as e:  # this round is lost; the next one still sees every answer so far
+            log.warning("could not plan questions: %s", e)
+            continue
+        if not batch:
+            break
+        await ask(batch)
+    return qa_list()
+
+
+# ---- explore -------------------------------------------------------------------------------------------------------
+async def explore(models, world, tools: list, qa: list) -> list[dict]:
+    """Real answers from the practice copy, cut to their shapes. Reads first; then one call per mutating tool,
+    and the practice copy is reset."""
+    hints = "\n".join(f"{q['persona']}: {q['answer']}" for q in qa if ID_LIKE.search(q["answer"] or ""))
+    seen: list[dict] = []
+
+    async def run(calls, mutating):
+        for n, c in enumerate(calls):
+            args = dict(c.get("args") or {})
+            if mutating:
+                args["idempotency_key"] = f"explore-{len(seen)}-{n}"
+            try:
+                seen.append({"tool": c["tool"], "args": c.get("args") or {}, "answer": shrink(await world.call(c["tool"], args))})
+            except WorldError as e:
+                seen.append({"tool": c["tool"], "args": c.get("args") or {}, "error": str(e.code or e)[:120]})
+            except Exception as e:
+                seen.append({"tool": c["tool"], "args": c.get("args") or {}, "error": type(e).__name__})
+
+    await run([{"tool": t["name"], "args": {}} for t in tools if not t["mutating"] and not t["args"]], False)
+    try:
+        for _ in range(2):
+            await run(await stages.plan_calls(models, tools, seen, hints, False, 8), False)
+        await run(await stages.plan_calls(models, tools, seen, hints, True, 6), True)
+    except Exception as e:
+        log.warning("exploring stopped early: %s", e)
+    try:
+        await world.practice_reset()
+    except Exception as e:
+        log.warning("practice_reset failed: %s", e)
+    return seen
+
+
+# ---- the mold ------------------------------------------------------------------------------------------------------
+def finish_mold(raw: dict, *, product_id: str, version: int, client: str, request: str, conversation: str,
+                tools: list, qa: list, order_id: str) -> dict:
+    """The model's mold, made checkable: every `confirmed` source must name a real answer in the logged
+    conversation, or it is marked unverified. Nothing here is taken on the model's word."""
+    keys = {q["key"]: q for q in qa}
+    by_person: dict = {}
+    for q in qa:
+        by_person.setdefault(q["persona"], []).append(q["key"])
+    notes = []
+
+    def check(source, what):
+        s = str(source or "default")
+        if s.startswith("confirmed:"):
+            parts = s.split(":")
+            if len(parts) >= 3 and parts[2] in keys:
+                return s
+            if len(parts) >= 2 and parts[1] in by_person:
+                notes.append(f"{what}: the model named {parts[1]} without a question key")
+                return f"confirmed:{parts[1]}:?"
+            notes.append(f"{what}: cited a conversation line that does not exist ({s})")
+            return "unverified"
+        return s
+
+    rules = []
+    for n, r in enumerate(raw.get("rules") or []):
+        if isinstance(r, dict) and r.get("text"):
+            rid = str(r.get("id") or f"R{n + 1}")
+            rules.append({"id": rid, "text": str(r["text"]), "source": check(r.get("source"), f"rule {rid}")})
+    params = {}
+    for k, v in (raw.get("params") or {}).items():
+        v = v if isinstance(v, dict) else {"value": v}
+        params[str(k)] = {"value": v.get("value"), "unit": v.get("unit"), "source": check(v.get("source"), f"param {k}")}
+    names = {t["name"] for t in tools}
+    g = raw.get("guards") or {}
+    guards = {"money_tools": {t: a for t, a in (g.get("money_tools") or {}).items() if t in names and isinstance(a, str)},
+              "limit_param": g.get("limit_param") if g.get("limit_param") in params else None}
+    return {"product_id": product_id, "version": version, "client": client, "request": request, "order_id": order_id,
+            "summary": raw.get("summary"), "timezone": raw.get("timezone") or None,
+            "kinds": raw.get("kinds") or [], "rules": rules, "params": params,
+            "defaults": [d for d in raw.get("defaults") or [] if isinstance(d, dict)],
+            "guards": guards, "approval": raw.get("approval") or {}, "reply_style": raw.get("reply_style"),
+            "success": raw.get("success"), "examples": raw.get("examples") or [],
+            "changes": raw.get("changes") or [], "conversation": conversation, "tools": tools, "notes": notes}
+
+
+def mold_readme(mold: dict, gate_report: dict | None, version: str) -> str:
+    lines = [f"# {mold['client']}: {mold['product_id']}", "", str(mold.get("summary") or ""), "",
+             f"Version {version}, built from `mold.json` (mold version {mold['version']}) by the Verified Delivery "
+             "Harness. Nobody edits this repository by hand: the code is regenerated from the mold.", "", "## Rules", ""]
+    lines += [f"- **{r['id']}** {r['text']} _(source: {r['source']})_" for r in mold["rules"]]
+    if mold.get("defaults"):
+        lines += ["", "## Decisions taken where nobody answered", ""]
+        lines += [f"- **{d.get('id')}** {d.get('decision')} Reason: {d.get('reason')}" for d in mold["defaults"]]
+    if gate_report:
+        lines += ["", "## Gate", "", f"{gate_report['total'] - gate_report['failed']} of {gate_report['total']} checks "
+                  "passed. The checks are kept outside this repository."]
+    return "\n".join(lines) + "\n"
+
+
+# ---- build + gate --------------------------------------------------------------------------------------------------
+class Build:
+    """One version being built: its files, its commits, its gate record."""
+
+    def __init__(self, rt, order: dict, models, version: str, mold: dict, tools: list, samples: list):
+        self.rt, self.order, self.models, self.version, self.mold = rt, order, models, version, mold
+        self.tools, self.samples = tools, samples
+        self.pid = order["product_id"]
+        self.repo: ProductRepo = rt.repo(self.pid)
+        self.dir = pathlib.Path(rt.settings.examiner_dir) / self.pid
+        self.gate_log: list[dict] = []
+        self.source, self.commit, self.av = "", None, None
+
+    def stage(self, name: str):
+        return self.rt.ledger.stage(self.pid, name, run_id=self.order["run_id"], order_id=self.order["order_id"],
+                                    version=self.version, models=self.models)
+
+    def _tag(self, issue: int) -> str:
+        return f"(#{issue}) [run {self.order['run_id']}]"
+
+    async def commit_source(self, source: str, message: str) -> str:
+        self.source = source
+        self.repo.write({"app.py": source, "mold.json": json.dumps(self.mold, indent=2, ensure_ascii=False),
+                         "README.md": mold_readme(self.mold, None, self.version)})
+        self.commit = await self.repo.commit(message)
+        return self.commit
+
+    def load(self) -> str | None:
+        try:
+            self.av = version_from_files(self.version, str(self.repo.path / "app.py"), self.mold,
+                                         str(self.repo.path / "mold.json"), self.commit)
+        except AppRejected as e:
+            self.av = None
+            return str(e)
+        return None
+
+    async def evaluate(self, checks: list, round_: int) -> dict:
+        async with self.stage("evaluate") as run:
+            problem = self.load()
+            if problem:
+                report = {"passed": False, "total": len(checks), "failed": len(checks), "results": [],
+                          "rejected": problem}
+            else:
+                report = await gate.run_checks(self.av, checks, self.models, gate.shapes_of(self.samples))
+            run.outcome, run.commit = ("pass" if report["passed"] else "fail"), self.commit
+            run.note = report.get("rejected") or f"{report['total'] - report['failed']}/{report['total']} checks"
+            self.gate_log.append({"round": round_, "commit": self.commit, "passed": report["passed"],
+                                  "total": report["total"], "failed": report["failed"],
+                                  "rejected": report.get("rejected"),
+                                  "results": [{k: r[k] for k in ("id", "rule", "passed", "miss", "runs")}
+                                              for r in report["results"]]})
+            return report
+
+    async def gate_loop(self, checks: list, issue: int) -> tuple[list, dict]:
+        """Evaluate; on a miss, let the referee rule on the failing checks once, then have the builder repair.
+        Returns the checks still in force and the last report. Raises Held when the gate does not release."""
+        s, rules = self.rt.settings, {r["id"]: r["text"] for r in self.mold["rules"]}
+        refereed = False
+        dropped: list = []
+        best = None   # (checks passed, source, report): a repair that makes things worse is undone
+        for round_ in range(s.gate_rounds + 1):
+            report = await self.evaluate(checks, round_)
+            if report["passed"]:
+                break
+            score = report["total"] - report["failed"]
+            if best is None or score >= best[0]:
+                best = (score, self.source, report)
+            elif round_ < s.gate_rounds:
+                await self.commit_source(best[1], f"{self.version}: undo a repair that passed fewer checks "
+                                                  f"({score} < {best[0]}) {self._tag(issue)}")
+                self.gate_log.append({"round": round_, "undone": True, "passed_before": best[0], "passed_after": score})
+                report = best[2]
+            failing = [r for r in report["results"] if not r["passed"]]
+            if failing and not refereed and round_ >= 1:
+                refereed = True
+                async with self.stage("referee") as run:
+                    by_id = {c["id"]: c for c in checks}
+                    for r in failing:
+                        try:
+                            v = await stages.referee(self.models, self.mold, by_id[r["id"]], r)
+                        except Exception as e:
+                            log.warning("referee failed on %s: %s", r["id"], e)
+                            continue
+                        if v["wrong"] == "check":
+                            dropped.append({"id": r["id"], "rule": r["rule"], "why": v["why"]})
+                    run.note = f"{len(dropped)} of {len(failing)} failing checks withdrawn"
+                if dropped:
+                    gone = {d["id"] for d in dropped}
+                    checks = [c for c in checks if c["id"] not in gone]
+                    self.gate_log.append({"round": round_, "withdrawn": dropped})
+                    continue  # judge the same build again on the checks that stand
+            if round_ >= s.gate_rounds:
+                break
+            if report["total"] == 0:
+                break  # no checks at all: nothing can be repaired against nothing, and nothing may be released
+            problems = report.get("rejected") or gate.feedback(report, rules)
+            n = await self.repo.open_issue(
+                f"Gate round {round_ + 1} failed for {self.version}",
+                f"The gate reported:\n\n{problems}\n\nThe builder is asked to repair the app. "
+                "The checks themselves are not shown to the builder.")
+            async with self.stage("repair") as run:
+                try:
+                    source = await stages.repair_app(self.models, self.mold, self.tools, self.samples, self.source, problems)
+                    bad = vet(source)
+                except Exception as e:
+                    source, bad = "", [f"{type(e).__name__}: {str(e)[:120]}"]
+                if bad and not report.get("rejected"):
+                    run.outcome, run.note = "discarded", f"the repair was not usable ({bad[0]}); the build stays as it was"
+                    continue
+                run.commit = await self.commit_source(source, f"{self.version}: repair after gate round {round_ + 1} {self._tag(n)}")
+            await self.repo.close_issue(n, f"Repaired in {self.commit}.")
+        if best is not None and not report["passed"] and (report["total"] - report["failed"]) < best[0]:
+            await self.commit_source(best[1], f"{self.version}: keep the best build of the gate rounds {self._tag(issue)}")
+            report = best[2]
+            self.load()
+        passed = report["total"] - report["failed"]
+        ok = report["passed"] or (report["total"] > 0 and not report.get("rejected")
+                                  and passed / report["total"] >= s.gate_min_pass)
+        self.gate_log.append({"released": ok, "commit": self.commit, "checks_in_force": len(checks),
+                              "withdrawn": len(dropped), "min_pass": s.gate_min_pass})
+        _dump(self.dir / f"gate.{self.version}.json", self.gate_log)
+        if not ok:
+            raise Held(f"gate did not release {self.version}: {report['failed']} of {report['total']} checks fail"
+                       + (f" ({report['rejected']})" if report.get("rejected") else ""))
+        return checks, report
+
+    async def release(self, report: dict, checks: list, issue: int) -> None:
+        """The release commit: the README carries the gate's verdict, the tag carries the version."""
+        try:
+            async with self.stage("mutate") as run:
+                mut = await gate.mutation_report(self.av, checks, models=gate.MemoModels(self.models),
+                                                 shapes=gate.shapes_of(self.samples))
+                _dump(self.dir / f"planted-bugs.{self.version}.json", mut)
+                run.note, run.commit = f"{mut['caught']}/{mut['planted']} planted bugs caught", self.commit
+        except Exception as e:
+            log.warning("planted-bug run failed: %s", e)
+        self.repo.write({"README.md": mold_readme(self.mold, report, self.version)})
+        self.commit = await self.repo.commit(f"{self.version}: release, gate passed {self._tag(issue)}")
+        await self.repo.tag(f"v{self.version}")
+        kept = pathlib.Path(self.rt.settings.workdir) / "releases" / self.pid / self.version
+        _dump(kept / "mold.json", self.mold)
+        (kept / "app.py").write_text(self.source)
+        self.av = version_from_files(self.version, str(kept / "app.py"), self.mold, str(kept / "mold.json"), self.commit)
+        pushed = await self.repo.push()
+        await self.repo.close_issue(issue, f"Released as {self.version} in {self.commit}.")
+        self.rt.ledger.write(self.pid, {
+            "at": datetime.now(timezone.utc).isoformat(timespec="seconds"), "run_id": self.order["run_id"],
+            "order_id": self.order["order_id"], "product": self.pid, "version": self.version, "stage": "release",
+            "harness": "stage-loop", "model": None, "model_calls": 0, "tokens_in": 0, "tokens_out": 0,
+            "cost_usd": 0.0, "seconds": 0.0, "outcome": "ok", "commit": self.commit,
+            "note": f"pushed to {self.repo.url}" if pushed else "not pushed: no remote"})
+
+
+def _split(rule_ids: list, size: int = 3) -> list[list]:
+    return [rule_ids[i:i + size] for i in range(0, len(rule_ids), size)]
+
+
+async def examine(b: Build, rule_ids: list, prefix: str) -> list:
+    """The examiner writes checks a few rules at a time (small answers break less), all batches at once."""
+    async with b.stage("examine") as run:
+        batches = _split(rule_ids)
+        got = await asyncio.gather(*[stages.write_checks(b.models, b.mold, ids, b.tools, b.samples, f"{prefix}{n + 1}-")
+                                     for n, ids in enumerate(batches)], return_exceptions=True)
+        checks = gate.fill_checks([c for g in got if isinstance(g, list) for c in g], b.samples)
+        failed = [str(g)[:120] for g in got if isinstance(g, Exception)]
+        run.note = f"{len(checks)} checks for {len(rule_ids)} rules" + (f"; {len(failed)} batches failed" if failed else "")
+        covered = {c["rule"] for c in checks}
+        run.extra = {"rules_without_check": [r for r in rule_ids if r not in covered]}
+        return checks
+
+
+# ---- the two pipelines ---------------------------------------------------------------------------------------------
+async def run_new_product(rt, order_id: str) -> None:
+    order = await rt.order(order_id)
+    ws, pid, version = order["world"], order["product_id"], "1.0.0"
+    if not is_real_world_url(ws["mcp_url"]):
+        return  # the contract check's synthetic world: nothing to build
+    models = rt.models(order)
+    world = rt.world(ws, "factory", order_id)
+    work = pathlib.Path(rt.settings.workdir) / "build" / pid
+    ledger = lambda name: rt.ledger.stage(pid, name, run_id=order["run_id"], order_id=order_id, version=version, models=models)  # noqa: E731
+
+    await rt.set_state(order_id, "discovering", "reading the brief and asking the people")
+    async with ledger("discover") as run:
+        try:
+            view = await world.view()
+        except Exception as e:
+            log.warning("view failed: %s", e)
+            view = {}
+        people = [p for p in (view.get("personas") or view.get("people") or []) if isinstance(p, dict) and p.get("id")]
+        brief = str((view.get("scenario") or {}).get("instruction_md") or "")
+        tools = stages.tool_catalog(await world.list_tools())
+        qa = await discover(rt, models, world, order, people, brief, tools)
+        conv = write_conversation(pid, {q["key"]: (q["persona"], q["answer"], q["question"]) for q in qa})
+        run.note = f"{len(qa)} questions to {len(people)} people"
+
+    samples = _load(work / "samples.json")
+    if samples is None:
+        async with ledger("explore") as run:
+            samples = await explore(models, world, tools, qa)
+            _dump(work / "samples.json", samples)
+            run.note = f"{len(samples)} practice calls, {sum('answer' in s for s in samples)} answered"
+
+    await rt.set_state(order_id, "building", "writing the mold, the checks and the app")
+    mold_path = pathlib.Path(rt.mold_dir) / f"{pid}.v1.json"
+    mold = _load(mold_path)
+    if mold is None:
+        async with ledger("analyse") as run:
+            raw = await stages.write_mold(models, order["request_text"], brief, qa, tools, samples)
+            mold = finish_mold(raw, product_id=pid, version=1, client=order["client_name"], request=order["request_text"],
+                               conversation=conv, tools=tools, qa=qa, order_id=order_id)
+            _dump(mold_path, mold)
+            run.note = (f"{len(mold['rules'])} rules, {len(mold['params'])} params, {len(mold['defaults'])} defaults"
+                        + (f", {len(mold['notes'])} sources unverified" if mold["notes"] else ""))
+    if not mold["rules"]:
+        raise Held("the mold has no rules: nothing to build or check")
+
+    b = Build(rt, order, models, version, mold, tools, samples)
+    await b.repo.init(f"{order['client_name']}: built by the Verified Delivery Harness")
+    issue = await b.repo.open_issue(f"Build {order['client_name']} app {version} from mold v1",
+                                    f"{mold.get('summary')}\n\nRules: {', '.join(r['id'] for r in mold['rules'])}\n\n"
+                                    f"Order {order_id}, run {order['run_id']}.")
+
+    async def implement():
+        async with b.stage("implement") as run:
+            source = await stages.write_app(models, mold, tools, samples)
+            run.commit = await b.commit_source(source, f"{version}: build from mold v1 {b._tag(issue)}")
+
+    checks = _load(b.dir / "checks.v1.json")
+    if not checks:
+        checks, _ = await asyncio.gather(examine(b, [r["id"] for r in mold["rules"]], "C"), implement())
+        _dump(b.dir / "checks.v1.json", checks)
+    else:
+        await implement()
+
+    await rt.set_state(order_id, "testing", "running the examiner's checks against the app")
+    checks, report = await b.gate_loop(checks, issue)
+    _dump(b.dir / f"checks.{version}.in-force.json", checks)
+
+    await rt.set_state(order_id, "deploying", "releasing and registering the live version")
+    await b.release(report, checks, issue)
+    await rt.install_app(order, b.av, ws, order_id)
+    release = {"product_id": pid, "version": version, "notes": (
+        f"{len(mold['rules'])} rules, {report['total']} checks passed, {len(qa)} questions asked.")}
+    if b.repo.url:
+        release["repo_url"] = b.repo.url
+    if b.commit:
+        release["commit_sha"] = b.commit
+    try:
+        await world.mark_build_complete(order_id, release)
+    except Exception as e:  # the shift cannot start without this call: try once more with the bare minimum
+        log.warning("mark_build_complete refused the full release (%s); sending the minimum", e)
+        await world.mark_build_complete(order_id, {"product_id": pid, "version": version})
+    await rt.set_state(order_id, "live", "live", release={"version": version, "commit": b.commit, "mold": str(mold_path)})
+
+
+async def run_change(rt, order_id: str) -> None:
+    order = await rt.order(order_id)
+    ws, pid = order["world"], order["product_id"]
+    if not is_real_world_url(ws["mcp_url"]):
+        return
+    current = rt.live.get(pid)
+    if current is None or current.app is None:
+        raise Held(f"change order for {pid}, which has no live generated version")
+    models = rt.models(order)
+    n = len(await rt.history(pid))
+    version = f"1.{n}.0"
+    old = json.loads(pathlib.Path(current.app.mold_path).read_text())
+    old_source = pathlib.Path(current.app.source_path).read_text()
+    tools = old["tools"]
+    samples = _load(pathlib.Path(rt.settings.workdir) / "build" / pid / "samples.json") or []
+
+    await rt.set_state(order_id, "building", "reading the change order into the mold")
+    b = Build(rt, order, models, version, old, tools, samples)
+    await b.repo.init()
+    async with b.stage("analyse") as run:
+        raw = await stages.change_mold(models, old, order["request_text"], order_id, order.get("virtual_now") or "")
+        mold = finish_mold(raw, product_id=pid, version=old["version"] + 1, client=old["client"],
+                           request=old["request"], conversation=old["conversation"], tools=tools, qa=[], order_id=order_id)
+        # sources of unchanged rules were verified when the first mold was written: carry them over as they were
+        was = {r["id"]: r for r in old["rules"]}
+        for r in mold["rules"]:
+            if r["id"] in was and r["text"] == was[r["id"]]["text"]:
+                r["source"] = was[r["id"]]["source"]
+        for k, v in mold["params"].items():
+            if k in old["params"] and old["params"][k]["value"] == v["value"]:
+                v["source"] = old["params"][k]["source"]
+        mold["notes"], mold["change_request"] = [], order["request_text"]
+        changed = [r["id"] for r in mold["rules"] if r["id"] not in was or r["text"] != was[r["id"]]["text"]]
+        changed_params = [k for k, v in mold["params"].items() if k not in old["params"] or old["params"][k]["value"] != v["value"]]
+        mold_path = pathlib.Path(rt.mold_dir) / f"{pid}.v{mold['version']}.json"
+        _dump(mold_path, mold)
+        run.note = f"rules changed: {', '.join(changed) or 'none'}; params changed: {', '.join(changed_params) or 'none'}"
+    b.mold = mold
+    issue = await b.repo.open_issue(f"Change order {order_id}: {version}",
+                                    f"{order['request_text']}\n\nChanged: {', '.join(changed + changed_params) or 'nothing found'}\n\n"
+                                    f"Run {order['run_id']}.")
+
+    async def implement():
+        async with b.stage("implement") as run:
+            source = await stages.change_app(models, mold, tools, samples, old_source,
+                                             mold["changes"] or [{"what": c} for c in changed + changed_params])
+            run.commit = await b.commit_source(source, f"{version}: change order {order_id} {b._tag(issue)}")
+
+    # rules that mention a changed number changed in effect too: their old checks no longer hold
+    touched = set(changed) | {r["id"] for r in mold["rules"] if any(p.replace("_", " ") in r["text"].lower() for p in changed_params)}
+    kept = [c for c in (_load(b.dir / f"checks.{current.version}.in-force.json") or []) if c["rule"] not in touched]
+    await rt.set_state(order_id, "testing", "checks for the changed rules, then the gate")
+    new_checks, _ = await asyncio.gather(examine(b, sorted(touched) or [r["id"] for r in mold["rules"]][:4], f"V{n}C"), implement())
+    checks, report = await b.gate_loop(kept + new_checks, issue)
+    _dump(b.dir / f"checks.{version}.in-force.json", checks)
+
+    await rt.set_state(order_id, "deploying", "starting the new version beside the old one")
+    await b.release(report, checks, issue)
+    await rt.switch_app(pid, b.av, order_id)  # the old version finishes what it started; new work goes to this one
+    world = rt.world(ws, "factory", order_id)
+    await world.report_change_live(order_id, version, b.commit)
+    await rt.set_state(order_id, "live", "live", release={"version": version, "commit": b.commit, "changes": mold["changes"]})

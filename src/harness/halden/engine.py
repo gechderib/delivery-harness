@@ -7,9 +7,9 @@ import re
 from dataclasses import asdict, dataclass, field
 from datetime import date
 
-from ..world import idem_key
-from .intent import Intent, interpret
-from .policy import Policy, half_up_div, local_date, money, pct
+from harness.halden.intent import Intent, interpret
+from harness.halden.policy import Policy, half_up_div, local_date, money, pct
+from harness.world.client import idem_key
 
 SIGN = "Halden Trail Support"
 

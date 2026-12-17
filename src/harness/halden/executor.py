@@ -12,9 +12,9 @@ import logging
 from collections import defaultdict
 from typing import Protocol
 
-from ..world import WorldClient, WorldError, idem_key
-from .engine import Facts, Plan, Step, decide
-from .policy import POLICY_V1, Policy, money
+from harness.halden.engine import Facts, Plan, Step, decide
+from harness.halden.policy import POLICY_V1, Policy, money
+from harness.world.client import WorldClient, WorldError, idem_key
 
 log = logging.getLogger("harness.desk")
 

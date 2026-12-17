@@ -1,0 +1,327 @@
+"""The gate: runs the examiner's checks against a built version, and decides whether it may be released.
+
+A CHECK is a small scene, written by the examiner from the client's rules:
+    {"id", "rule", "title", "money": bool,
+     "delivery": {"kind", "payload", "virtual_now"},
+     "world":    {tool: [{"args": {...}, "response": {...}} | {"args": {...}, "error": "code"}]},
+     "then":     [{"kind", "payload"}]            # later deliveries of the scene (an approval decision)
+     "expect":   {"status": "handled"|"deferred",
+                  "calls": [{"tool", "args": {...}}],   # each must have happened, with these argument values
+                  "no_calls": ["tool", ...]}}           # none of these may have happened
+The check runs the app's real handler on the real SDK against a fixture world that answers from the scene and
+records every action. After the scene, the same delivery is sent again: nothing new may happen (exactly once).
+
+Checks never leave this side: the builder is a model call that receives only what `feedback()` returns, which
+names the rule and the kind of miss, not the scene or its numbers."""
+import asyncio
+import copy
+import json
+import random
+import re
+
+from harness.live import sdk
+from harness.live.apphost import AppRejected, AppVersion, load_app
+
+MONEY_REPEATS = 3   # money-moving checks are run this many times; all runs must pass (pass^k)
+
+
+class FixtureWorld:
+    def __init__(self, stubs: dict, mutating: set | None, defaults: dict | None = None):
+        self.stubs, self.mutating, self.defaults = stubs or {}, mutating, defaults or {}
+        self.calls: list[dict] = []
+        self._by_key: dict = {}
+        self._n = 0
+
+    def _made(self, tool: str) -> dict:
+        """The answer to an action the scene gave no answer for: the real answer's shape, with a fresh id in every
+        id field (an approval asked for in a scene must come back with an id to wait on)."""
+        res = copy.deepcopy(self.defaults.get(tool) or {"ok": True})
+        if isinstance(res, dict):
+            for k, v in res.items():
+                if (k == "id" or k.endswith("_id")) and isinstance(v, str):
+                    res[k] = f"{k.removesuffix('_id')}_{self._n}"
+            if "approv" in tool:
+                res.setdefault("approval_id", f"ap_{self._n}")
+                res["status"] = "pending"
+        return res
+
+    def _match(self, tool: str, args: dict):
+        for stub in self.stubs.get(tool) or []:
+            want = stub.get("args") or {}
+            if all(str(args.get(k)) == str(v) for k, v in want.items()):
+                return stub
+        return None
+
+    async def call(self, tool: str, args: dict):
+        key = args.get("idempotency_key")
+        plain = {k: v for k, v in args.items() if k != "idempotency_key"}
+        if key and key in self._by_key:
+            return copy.deepcopy(self._by_key[key])      # the world's own replay: not a new effect
+        stub = self._match(tool, plain)
+        changes = key is not None or (self.mutating is not None and tool in self.mutating)
+        if changes:
+            self.calls.append({"tool": tool, "args": plain})
+            if stub and stub.get("error"):
+                raise sdk.Refused(str(stub["error"]), tool)
+            self._n += 1
+            res = _answer(stub) if stub and _answer(stub) is not None else self._made(tool)
+            if key:
+                self._by_key[key] = res
+            return copy.deepcopy(res)
+        if stub is None:
+            # A lookup the scene did not describe. By id: that thing does not exist. Anything else (a search, a
+            # history, a count): it exists and is empty, in the real answer's shape.
+            by_id = any(k == "id" or k.endswith("_id") for k in plain)
+            if by_id or tool not in self.defaults:
+                raise sdk.Refused("not_found", f"{tool}: nothing matches {plain}")
+            return empty_shape(self.defaults[tool])
+        if stub.get("error"):
+            raise sdk.Refused(str(stub["error"]), tool)
+        return copy.deepcopy(_answer(stub))
+
+
+def _answer(stub: dict):
+    return stub.get("response", stub.get("answer"))
+
+
+def empty_shape(v):
+    if isinstance(v, dict):
+        return {k: empty_shape(x) for k, x in v.items()}
+    return _neutral(v)
+
+
+def shapes_of(samples: list) -> dict:
+    out = {}
+    for s in samples or []:
+        if "answer" in s:
+            out.setdefault(s["tool"], s["answer"])
+    return out
+
+
+def _neutral(v):
+    return {bool: False, int: 0, float: 0, str: "", list: [], dict: {}}.get(type(v), None) if v is not None else None
+
+
+def shape_fill(got, sample):
+    """Give a scene's answer every key the real answer has (with an empty value), so an app that reads a field the
+    examiner left out meets an empty value, as it could in the world, and not a crash that says nothing."""
+    if isinstance(got, dict) and isinstance(sample, dict) and sample:
+        both = set(got) & set(sample)
+        if not both and got and all(isinstance(v, dict) for v in list(got.values()) + list(sample.values())):
+            first = next(iter(sample.values()))          # a table keyed by id: every row takes the row shape
+            return {k: shape_fill(v, first) for k, v in got.items()}
+        out = {k: (shape_fill(got[k], sample[k]) if k in sample else got[k]) for k in got}
+        out.update({k: _neutral(v) for k, v in sample.items() if k not in got})
+        return out
+    if isinstance(got, list) and isinstance(sample, list) and sample:
+        return [shape_fill(v, sample[0]) for v in got]
+    return got
+
+
+def _own_id(resp, ident: str):
+    """A thing looked up by its id carries that id: fill an `id` the examiner left empty, one level down at most."""
+    if isinstance(resp, dict):
+        if resp.get("id") == "":
+            resp["id"] = ident
+        for v in resp.values():
+            if isinstance(v, dict) and v.get("id") == "" and not any(isinstance(x, dict) and "id" in x for x in v.values()):
+                v["id"] = ident
+
+
+def fill_checks(checks: list, samples: list) -> list:
+    shapes = shapes_of(samples)
+    for c in checks:
+        for tool, stubs in (c.get("world") or {}).items():
+            for stub in stubs:
+                if tool in shapes and _answer(stub) is not None and not stub.get("error"):
+                    stub["response"] = shape_fill(_answer(stub), shapes[tool])
+                    stub.pop("answer", None)
+                    ids = [v for k, v in (stub.get("args") or {}).items() if k == "id" or k.endswith("_id")]
+                    if len(ids) == 1 and isinstance(ids[0], str):
+                        _own_id(stub["response"], ids[0])
+    return checks
+
+
+class MemoModels:
+    """Reads each distinct text once. Used where the same scenes are replayed many times (planted bugs)."""
+
+    def __init__(self, models):
+        self.models, self._memo, self.available = models, {}, bool(models and models.available)
+
+    async def chat(self, messages, **kw):
+        key = json.dumps(messages, sort_keys=True)
+        if key not in self._memo:
+            self._memo[key] = await self.models.chat(messages, **kw)
+        return self._memo[key]
+
+
+def _same(got, want) -> bool:
+    if isinstance(want, (int, float)) and not isinstance(want, bool) and isinstance(got, (int, float)):
+        return abs(got - want) < 0.5
+    if isinstance(want, str) and isinstance(got, str):
+        return got.strip().lower() == want.strip().lower()
+    return got == want
+
+
+def _has_call(calls: list, want: dict) -> bool:
+    return any(c["tool"] == want.get("tool") and all(_same(c["args"].get(k), v)
+               for k, v in (want.get("args") or {}).items()) for c in calls)
+
+
+async def run_check(av: AppVersion, check: dict, models=None, shapes: dict | None = None) -> dict:
+    """-> {"id", "rule", "passed", "miss": kind of miss, "detail": for our records only}"""
+    out = {"id": check.get("id"), "rule": check.get("rule"), "title": check.get("title", ""), "passed": False,
+           "miss": "", "detail": ""}
+    world = FixtureWorld(check.get("world"), av.mutating, shapes)
+    store: dict = {}
+
+    async def deliver(kind, payload, now):
+        payload = payload or {}
+        open_waits = [w for w, s in waits.items() if not store[s]["approvals"].get(w)]
+        if waits and "<approval_id>" in json.dumps(payload):  # the scene's decision; sent twice, it names the same id
+            payload = json.loads(json.dumps(payload).replace("<approval_id>", (open_waits or list(waits))[-1]))
+        carried = [w for w in waits if w in set(sdk.strings_in(payload))]
+        if not carried and len(open_waits) == 1 and sdk.decision_of(payload) and "decid" in str(kind):
+            carried = open_waits  # the scene's decision names no id: it can only mean the one that is waiting
+        for wid in carried:
+            subject = waits[wid]
+            rec = store[subject]
+            if rec["state"] == "done" or rec["approvals"].get(wid):
+                return {"status": "handled", "summary": "duplicate"}
+            rec["approvals"][wid] = sdk.decision_of(payload) or "approved"
+            return await run(subject, rec)
+        subject = av.subject(kind, payload)
+        rec = store.get(subject)
+        if rec is None:
+            rec = store[subject] = sdk.new_record(kind, payload, now, av.version)
+        elif rec["state"] == "done":
+            return rec["result"]
+        return await run(subject, rec)
+
+    async def run(subject, rec):
+        ctx = sdk.Ctx(world=world, record=rec, subject=subject, params=av.params, guards=av.guards,
+                      mutating=av.mutating, models=models, tz=av.tz)
+        res = await av.module.handle(ctx, rec["kind"], rec["payload"])
+        if not (isinstance(res, dict) and res.get("status") in ("handled", "deferred", "rejected")):
+            raise TypeError("handle did not return ctx.done(...) or ctx.defer(...)")
+        rec["state"], rec["result"] = ("waiting" if res["status"] == "deferred" else "done"), res
+        waits.update({wid: subject for wid in rec["waits"]})
+        return res
+
+    waits: dict = {}
+    d, exp = check.get("delivery") or {}, check.get("expect") or {}
+    now = d.get("virtual_now") or "2026-01-05T10:00:00Z"
+    try:
+        res = await deliver(d.get("kind"), d.get("payload"), now)
+        for later in check.get("then") or []:
+            res = await deliver(later.get("kind"), later.get("payload"), later.get("virtual_now") or now)
+        before = len(world.calls)
+        again = await deliver(d.get("kind"), d.get("payload"), now)   # the same request, sent again
+    except sdk.GuardError as e:
+        return {**out, "miss": "stopped by the money guard", "detail": str(e)}
+    except Exception as e:
+        return {**out, "miss": f"crashed: {type(e).__name__}: {str(e)[:160]}", "detail": repr(e)}
+    if len(world.calls) != before:
+        extra = world.calls[before:]
+        return {**out, "miss": f"acted again when the same request was repeated ({extra[0]['tool']})",
+                "detail": json.dumps(extra)[:500]}
+    if again.get("status") != res.get("status"):
+        return {**out, "miss": "gave a different answer when the same request was repeated"}
+    if exp.get("status") and res.get("status") != exp["status"]:
+        return {**out, "miss": f"ended '{res.get('status')}' where '{exp['status']}' was expected",
+                "detail": json.dumps(world.calls)[:800]}
+    for want in exp.get("calls") or []:
+        if not _has_call(world.calls, want):
+            same_tool = [c for c in world.calls if c["tool"] == want.get("tool")]
+            miss = (f"called {want['tool']} with a wrong value for {_wrong_args(same_tool, want)}" if same_tool
+                    else f"did not call {want.get('tool')}")
+            return {**out, "miss": miss, "detail": f"want {json.dumps(want)} got {json.dumps(world.calls)[:700]}"}
+    for banned in exp.get("no_calls") or []:
+        name = banned if isinstance(banned, str) else banned.get("tool")
+        if any(c["tool"] == name for c in world.calls):
+            return {**out, "miss": f"called {name}, which this case must not do",
+                    "detail": json.dumps(world.calls)[:800]}
+    return {**out, "passed": True}
+
+
+def _wrong_args(calls: list, want: dict) -> str:
+    keys = [k for k, v in (want.get("args") or {}).items() if not any(_same(c["args"].get(k), v) for c in calls)]
+    return ", ".join(keys) or "its arguments"
+
+
+async def run_checks(av: AppVersion, checks: list, models=None, shapes: dict | None = None) -> dict:
+    """Every check once; money-moving checks MONEY_REPEATS times, and they pass only if every run passes."""
+    limit = asyncio.Semaphore(6)
+
+    async def one(c):
+        runs = MONEY_REPEATS if c.get("money") else 1
+        async with limit:
+            for _ in range(runs):
+                r = await run_check(av, c, models, shapes)
+                if not r["passed"]:
+                    break
+        return {**r, "runs": runs}
+
+    results = list(await asyncio.gather(*[one(c) for c in checks]))
+    failed = [r for r in results if not r["passed"]]
+    return {"passed": not failed and bool(results), "total": len(results), "failed": len(failed),
+            "results": results}
+
+
+def feedback(report: dict, rules: dict) -> str:
+    """What the builder is told about a failed gate: the rule, and the kind of miss. Never the scene."""
+    lines = []
+    for r in report["results"]:
+        if not r["passed"]:
+            lines.append(f"- rule {r['rule']} ({rules.get(r['rule'], '')[:160]}): the app {r['miss']}.")
+    return "\n".join(lines)
+
+
+# ---- planted bugs: how we know the checks can catch anything -----------------------------------------------------
+_MUTATIONS = [
+    ("comparison", r"(?<![<>=!])>(?!=)", ">="), ("comparison", r">=", ">"), ("comparison", r"(?<![<>=!])<(?!=)", "<="),
+    ("comparison", r"<=", "<"), ("comparison", r"==", "!="), ("arithmetic", r" - ", " + "), ("arithmetic", r" \+ ", " - "),
+    ("arithmetic", r" \* ", " / "), ("arithmetic", r" -= ", " += "),
+    ("constant", r"\b(\d{2,})\b", None), ("logic", r"\band\b", "or"), ("logic", r"\bnot \b", ""),
+]
+
+
+def plant_bugs(source: str, n: int = 12, seed: int = 7) -> list[dict]:
+    """n single-point mutants of the app's source: a flipped comparison, a wrong sign, a changed number."""
+    rng, lines, out = random.Random(seed), source.splitlines(), []
+    spots = []
+    for i, line in enumerate(lines):
+        code = line.split("#")[0]
+        if not code.strip() or code.lstrip().startswith(("import", "from", '"""', "def ", "async def ")):
+            continue
+        # text inside quotes is blanked first: a changed reply wording is not a planted rule bug
+        bare = re.sub(r"""(["']).*?\1""", lambda m: " " * len(m.group(0)), code)
+        for kind, pat, repl in _MUTATIONS:
+            for m in re.finditer(pat, bare):
+                spots.append((i, kind, m.start(), m.end(), repl))
+    rng.shuffle(spots)
+    used = set()
+    for i, kind, a, b, repl in spots:
+        if len(out) >= n or i in used:
+            continue
+        old = lines[i][a:b]
+        new = repl if repl is not None else str(int(old) + (1 if int(old) < 100 else int(old) // 10))
+        mutated = lines[:i] + [lines[i][:a] + new + lines[i][b:]] + lines[i + 1:]
+        out.append({"line": i + 1, "kind": kind, "was": lines[i].strip()[:120],
+                    "now": mutated[i].strip()[:120], "source": "\n".join(mutated) + "\n"})
+        used.add(i)
+    return out
+
+
+async def mutation_report(av: AppVersion, checks: list, n: int = 12, models=None, shapes: dict | None = None) -> dict:
+    """Plant bugs one at a time and see which the checks catch. A bug no check catches is a weak spot, listed."""
+    rows = []
+    for m in plant_bugs(open(av.source_path).read() if av.source_path else "", n):
+        try:
+            mutant = AppVersion(av.version, load_app(m["source"], "mutant"), av.params, av.guards, av.mutating, av.tz)
+        except AppRejected:
+            rows.append({k: m[k] for k in ("line", "kind", "was", "now")} | {"caught": True, "by": ["does not load"]})
+            continue
+        caught = [r["id"] for c in checks if not (r := await run_check(mutant, c, models, shapes))["passed"]]
+        rows.append({k: m[k] for k in ("line", "kind", "was", "now")} | {"caught": bool(caught), "by": caught[:6]})
+    return {"planted": len(rows), "caught": sum(r["caught"] for r in rows), "bugs": rows}

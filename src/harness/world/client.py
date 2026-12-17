@@ -17,7 +17,7 @@ import time
 
 import httpx
 
-from .mcp_client import McpClient, McpError, redact
+from harness.world.mcp_client import McpClient, McpError, redact
 
 log = logging.getLogger("harness.world")
 RETRYABLE_STATUS = {429, 500, 502, 503, 504}
@@ -49,6 +49,17 @@ class WorldError(McpError):
         if self.status in (401, 403):
             return False
         return not any(n in (self.code or str(self)).lower() for n in FINAL)
+
+
+TRANSIENT = ("unavailable", "timeout", "timed_out", "temporar", "overload", "busy", "rate_limit", "too_many",
+             "network", "503", "502", "504", "429", "try_again", "retry")
+
+
+def is_transient(err: "WorldError") -> bool:
+    """For clients we have never met: only what plainly looks like an outage is retried. Any other coded answer
+    is the world saying no, and the app must hear it at once (Halden's `retryable` assumes the opposite)."""
+    text = f"{err.code or ''} {err}".lower()
+    return err.status in RETRYABLE_STATUS or any(t in text for t in TRANSIENT)
 
 
 _FINE = ("", "ok", "success", "accepted", "replayed", "duplicate", "pending", "queued", "created", "sent")
@@ -101,7 +112,8 @@ class WorldClient(McpClient):
 
     def __init__(self, mcp_url: str, token: str, *, transport: httpx.AsyncBaseTransport | None = None,
                  retries: int = 3, backoff: float = 0.5, log_path: str | pathlib.Path | None = None,
-                 timeout: float = 30):
+                 timeout: float = 30, transient_only: bool = False):
+        self.transient_only = transient_only  # generated apps: retry outages only (see is_transient)
         if not is_real_world_url(mcp_url):
             raise WorldError(f"refusing to call a synthetic world url: {mcp_url!r}", code="synthetic_url")
         super().__init__(mcp_url, token, transport=transport, timeout=timeout)
@@ -131,7 +143,8 @@ class WorldClient(McpClient):
                 err = e if isinstance(e, WorldError) else WorldError(f"{tool}: {e}", code="network")
                 self._record(tool, args, {"ok": False, "code": err.code, "error": str(err)},
                              (time.time() - start) * 1000)
-                retry = (err.retryable or isinstance(e, httpx.HTTPError)) and attempt < self.retries
+                again = is_transient(err) if self.transient_only else err.retryable
+                retry = (again or isinstance(e, httpx.HTTPError)) and attempt < self.retries
                 if not retry:
                     raise err
                 log.warning("%s failed (%s), retry %d/%d", tool, err, attempt + 1, self.retries)

@@ -6,7 +6,7 @@ from fastapi.testclient import TestClient
 
 from harness.config import get_settings
 from harness.main import create_app
-from harness.security import sign
+from harness.door.security import sign
 
 pytestmark = pytest.mark.integration
 import base64, uuid
@@ -117,7 +117,7 @@ def test_repeated_delivery_returns_first_result(client):
 def test_extra_world_fields_are_kept(client):
     import asyncio
     from sqlalchemy import select
-    from harness.models import Order
+    from harness.db.models import Order
     oid = f"ord-{time.time_ns()}"
     o = ORDER(oid)
     o["world"]["webhook_url"] = "https://w/hook"

@@ -8,7 +8,7 @@ import json
 import pathlib
 from dataclasses import dataclass, field
 
-from .desk.policy import POLICY_V1, Policy
+from harness.halden.policy import POLICY_V1, Policy
 
 
 @dataclass

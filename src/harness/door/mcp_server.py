@@ -1,7 +1,7 @@
 """Minimal MCP server over HTTP (JSON-RPC 2.0): initialize, ping, tools/list, tools/call."""
 import json
 
-from .front_door import FrontDoor, ToolError
+from harness.door.front_door import FrontDoor, ToolError
 
 PROTOCOL_VERSION = "2025-03-26"
 _OBJ = {"type": "object"}

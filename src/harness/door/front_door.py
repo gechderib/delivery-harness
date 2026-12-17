@@ -4,6 +4,7 @@ import json
 import logging
 import pathlib
 import re
+import shutil
 import time
 from datetime import datetime, timezone
 
@@ -12,10 +13,10 @@ from sqlalchemy import delete
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
-from . import __version__
-from .config import Settings
-from .models import QA, Delivery, Order
-
+from harness import __version__
+from harness.config import Settings
+from harness.db.models import QA, Delivery, Order
+from harness.factory.llm import parse_routes
 
 log = logging.getLogger("harness.front_door")
 
@@ -85,13 +86,15 @@ class FrontDoor:
 
     async def describe(self, _args: dict) -> dict:
         s = self.settings
+        models = sorted({m for route in parse_routes(s.model_routes).values() for m in route})
         return _clean({
             "contract_version": "1",
             "name": s.harness_name,
             "version": __version__,
             "repo_url": s.harness_repo_url,
-            "harnesses": [s.coding_harness],
-            "models": [s.coding_model],
+            "harnesses": [s.coding_harness] + (["antigravity-cli"] if any(m.startswith("agy:") for m in models)
+                                                and shutil.which("agy") else []),
+            "models": [m for m in models if not m.startswith("agy:") or shutil.which("agy")] or [s.coding_model],
         })
 
     async def submit_order(self, args: dict) -> dict:
@@ -159,11 +162,12 @@ class FrontDoor:
             ).on_conflict_do_nothing())  # two copies of one request race here: the first stored answer wins
             await db.commit()
             stored = await db.get(Delivery, (d.product_id, d.request_id))
+        usage = self.runtime.usage.pop((d.product_id, d.request_id), []) if self.runtime is not None else []
         if ins.rowcount:
-            self._record_delivery(d, stored.result, time.monotonic() - started)
+            self._record_delivery(d, stored.result, time.monotonic() - started, usage)
         return _clean(stored.result)
 
-    def _record_delivery(self, d: DeliverIn, result: dict, seconds: float) -> None:
+    def _record_delivery(self, d: DeliverIn, result: dict, seconds: float, usage: list | None = None) -> None:
         """deliveries/<product>.jsonl: one line per delivery served (request id, version, status, time)."""
         try:
             folder = pathlib.Path(self.settings.deliveries_dir)
@@ -173,7 +177,10 @@ class FrontDoor:
                     "at": datetime.now(timezone.utc).isoformat(timespec="seconds"), "request_id": d.request_id,
                     "kind": d.kind, "ticket_id": d.payload.get("ticket_id"), "virtual_now": d.virtual_now,
                     "served_by_version": result.get("served_by_version"), "status": result.get("status"),
-                    "summary": result.get("summary"), "seconds": round(seconds, 3)}) + "\n")
+                    "summary": result.get("summary"), "seconds": round(seconds, 3),
+                    "model_calls": len(usage or []), "tokens_in": sum(u.tokens_in for u in usage or []),
+                    "tokens_out": sum(u.tokens_out for u in usage or []),
+                    "cost_usd": round(sum(u.cost_usd for u in usage or []), 6)}) + "\n")
         except OSError as e:  # a record that cannot be written must never cost a delivery
             log.warning("delivery record not written: %s", e)
 

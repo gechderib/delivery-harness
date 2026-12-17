@@ -6,11 +6,11 @@ from datetime import date
 
 import pytest
 
-from harness.desk.executor import approval_decision, normalize_order
-from harness.desk.policy import POLICY_V1
-from harness.discovery import QUESTIONS, _extract
-from harness.pipeline import parse_change
-from harness.world import WorldError
+from harness.halden.executor import approval_decision, normalize_order
+from harness.halden.policy import POLICY_V1
+from harness.halden.discovery import QUESTIONS, _extract
+from harness.halden.pipeline import parse_change
+from harness.world.client import WorldError
 from tests.integration.helpers import CHANGE, DEC14, deliver, go_live, order_args
 
 pytestmark = pytest.mark.integration
@@ -210,7 +210,7 @@ async def test_a_restart_after_a_second_run_starts_cleanly_and_serves_only_that_
 
 def test_real_halden_order_shape_is_read():
     """Attempt 1 failed every ticket here: the real order keys its lines by id (records/world_log)."""
-    from harness.desk.executor import normalize_order
+    from harness.halden.executor import normalize_order
     real = {"order": {"id": "HO-109", "customer": "cust-109", "email": "h@example.com", "delivered_on": "2026-12-02",
                       "gift": False, "dispute_open": False, "lines": {
         "L1": {"line_id": "L1", "sku": "cook-kit", "name": "Cook kit", "qty": 1, "paid": 12000, "list_price": 14000,
@@ -229,8 +229,8 @@ def test_real_halden_order_shape_is_read():
 
 def test_real_shift_wordings_are_read():
     """Ticket texts from attempt 1 that the reader got wrong when replayed offline."""
-    from harness.desk.engine import resolve_items
-    from harness.desk.intent import interpret
+    from harness.halden.engine import resolve_items
+    from harness.halden.intent import interpret
     for text in ("The sole of my approach shoes (HO-115) split along the side after normal hiking.",
                  "The tent stakes from HO-127 arrived bent, half of them are unusable.",
                  "The clearance wool socks from HO-130 got a hole on the first short walk."):
@@ -253,7 +253,7 @@ async def test_practice_rehearsal_runs_before_go_live_and_leaves_practice_clean(
 async def test_a_crash_in_the_practice_rehearsal_holds_the_order_and_a_restart_resumes_it(env, monkeypatch):
     """Attempt 1 lost every ticket to an unreadable order shape. The same bug now stops the order BEFORE
     mark_build_complete, so the shift does not start until it is fixed."""
-    from harness.desk import executor
+    from harness.halden import executor
     good = executor.normalize_order
     monkeypatch.setattr(executor, "normalize_order", lambda raw: raw["lines"][0])   # the planted shape bug
     out = await env.door.submit_order(order_args(env))
@@ -272,8 +272,8 @@ async def test_a_crash_in_the_practice_rehearsal_holds_the_order_and_a_restart_r
 
 
 def test_a_reply_after_approval_names_R10():
-    from harness.desk.engine import Facts, decide
-    from harness.desk.policy import POLICY_V1
+    from harness.halden.engine import Facts, decide
+    from harness.halden.policy import POLICY_V1
     order = {"order_id": "O2", "customer": "c2", "delivered_on": "2026-11-28", "gift": False, "dispute_open": False,
              "lines": [{"line_id": "L1", "sku": "tent", "name": "Two-person tent", "paid": 42000, "list_price": 42000,
                         "final_sale": False, "kit_parts": [], "refunded": 0, "credited": 0, "remaining": 42000}]}

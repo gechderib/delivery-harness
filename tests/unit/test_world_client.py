@@ -2,7 +2,7 @@ import json
 
 import pytest
 
-from harness.world import WorldClient, WorldError, idem_key, is_real_world_url
+from harness.world.client import WorldClient, WorldError, idem_key, is_real_world_url
 from tests.fakes.fake_world import APP, FACTORY, FakeWorld
 
 

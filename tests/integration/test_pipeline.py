@@ -10,15 +10,15 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 
 
-from harness.desk import selftest
-from harness.desk.policy import POLICY_V1, replace
-from harness.discovery import ask_all
-from harness.front_door import FrontDoor
-from harness.models import Base, Delivery
-from harness.pipeline import PipelineError, parse_change
-from harness.relay import _webhook_body
-from harness.runtime import Runtime
-from harness.world import WorldClient
+from harness.halden import selftest
+from harness.halden.policy import POLICY_V1, replace
+from harness.halden.discovery import ask_all
+from harness.door.front_door import FrontDoor
+from harness.db.models import Base, Delivery
+from harness.halden.pipeline import PipelineError, parse_change
+from harness.door.relay import _webhook_body
+from harness.live.runtime import Runtime
+from harness.world.client import WorldClient
 from tests.fakes.fake_world import FACTORY, FakeWorld
 from tests.integration.helpers import CHANGE, DEC14, deliver, go_live, order_args
 
@@ -82,7 +82,7 @@ async def test_synthetic_contract_check_world_builds_nothing(env):
 
 
 async def test_failed_self_test_blocks_the_release(env, monkeypatch):
-    monkeypatch.setattr("harness.pipeline.selftest", lambda p: ["planted failure"])
+    monkeypatch.setattr("harness.halden.pipeline.selftest", lambda p: ["planted failure"])
     await env.door.submit_order(order_args(env))
     await env.rt.idle()
     st = await env.door.order_status({"order_id": f"o{env.uid}"})
@@ -90,7 +90,7 @@ async def test_failed_self_test_blocks_the_release(env, monkeypatch):
 
 
 def test_selftest_passes_the_real_policies_and_catches_a_broken_one():
-    from harness.desk.policy import POLICY_V2
+    from harness.halden.policy import POLICY_V2
     assert selftest.run(POLICY_V1) == [] and selftest.run(POLICY_V2) == []
     assert selftest.run(replace(POLICY_V1, late_days=1))  # late period shorter than the window: caught
 

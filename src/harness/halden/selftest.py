@@ -3,8 +3,8 @@ They test properties that must hold under ANY policy numbers, so they stay valid
 number. Synthetic data only; no network."""
 from datetime import timedelta
 
-from .engine import Facts, decide
-from .policy import Policy, local_date
+from harness.halden.engine import Facts, decide
+from harness.halden.policy import Policy, local_date
 
 NOW = "2026-12-14T09:00:00-05:00"
 

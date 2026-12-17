@@ -6,14 +6,13 @@ import asyncio
 import logging
 import os
 import re
+from dataclasses import replace
 from datetime import date, datetime
 
-from dataclasses import replace
-
-from .desk.policy import Policy
-from .desk.selftest import run as selftest
-from .discovery import discover
-from .world import WorldError, is_real_world_url
+from harness.halden.discovery import discover
+from harness.halden.policy import Policy
+from harness.halden.selftest import run as selftest
+from harness.world.client import WorldError, is_real_world_url
 
 log = logging.getLogger("harness.pipeline")
 VERSION = "1.0.0"
@@ -72,7 +71,9 @@ async def rehearse_on_practice(factory, policy, virtual_now: str, ticket_ids: st
     """Run the real desk on the practice copy, with the factory token, before anything is live. Every answer is
     written to records/world_log, so the real shape of each tool is seen before the shift. Returns the crashes
     (our bugs). A refusal from the world (unknown ticket, out of stock) is a normal answer, not a crash."""
-    from .desk.executor import Desk  # a throwaway desk: its decisions live in memory and are never served
+    from harness.halden.executor import (
+        Desk,  # a throwaway desk: its decisions live in memory and are never served
+    )
     desk, crashed, done = Desk(factory, None, policy), [], 0
     for tid in [t.strip() for t in ticket_ids.split(",") if t.strip()]:
         try:

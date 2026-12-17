@@ -7,9 +7,9 @@ from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import create_async_engine
 
 from harness.config import get_settings
-from harness.models import Order
-from harness.relay import RelayClient, RelayWorker, parse_item, redact
-from harness.runtime import make_door
+from harness.db.models import Order
+from harness.door.relay import RelayClient, RelayWorker, parse_item, redact
+from harness.live.runtime import make_door
 from tests.fakes.fake_relay import FakeRelay
 
 pytestmark = pytest.mark.integration
@@ -17,7 +17,7 @@ pytestmark = pytest.mark.integration
 
 @pytest.fixture(autouse=True)
 def _samples_in_tmp(tmp_path, monkeypatch):
-    monkeypatch.setattr("harness.relay.SAMPLES_DIR", tmp_path)  # tests must not write real samples
+    monkeypatch.setattr("harness.door.relay.SAMPLES_DIR", tmp_path)  # tests must not write real samples
 
 
 def order_args(oid):
@@ -100,7 +100,7 @@ async def test_deliver_over_relay_is_idempotent():
 
 
 async def test_wrong_relay_key_raises():
-    from harness.relay import RelayError
+    from harness.door.relay import RelayError
     relay = FakeRelay()
     client = RelayClient("https://relay.test/x", "wrong", transport=relay.transport())
     with pytest.raises(RelayError):

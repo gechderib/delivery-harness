@@ -3,8 +3,8 @@ import copy
 
 import pytest
 
-from harness.desk.engine import Facts, decide
-from harness.desk.policy import POLICY_V1, POLICY_V2, local_date, pct
+from harness.halden.engine import Facts, decide
+from harness.halden.policy import POLICY_V1, POLICY_V2, local_date, pct
 from tests.fakes.fake_world import make_services
 
 SV = make_services()

@@ -11,20 +11,20 @@ Real inbox item (confirmed from a live health check, see tests/fixtures/relay_he
 other field names. The worker saves the first raw item of each kind (secrets redacted) to records/relay_samples/.
 """
 import asyncio
-from datetime import datetime, timezone
 import json
 import logging
 import pathlib
 import time
+from datetime import datetime, timezone
 
 import httpx
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 
-from .config import get_settings
-from .front_door import FrontDoor, ToolError
-from .mcp_client import McpClient, McpError, redact  # noqa: F401  (redact is re-exported)
-from .models import WebhookSeen
-from .runtime import make_door
+from harness.config import get_settings
+from harness.db.models import WebhookSeen
+from harness.door.front_door import FrontDoor, ToolError
+from harness.live.runtime import make_door
+from harness.world.mcp_client import McpClient, McpError, redact  # noqa: F401  (redact is re-exported)
 
 log = logging.getLogger("harness.relay")
 MAX_OUTPUT_BYTES = 64 * 1024

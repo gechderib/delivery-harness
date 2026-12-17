@@ -3,17 +3,16 @@ import json
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request, Response
-
-from . import __version__
-from .config import Settings, get_settings
-from .deps import check_postgres, check_redis
-from .front_door import FrontDoor
-from .mcp import handle_message
-from .runtime import make_door
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 
-from .models import WebhookSeen
-from .security import AuthError, verify
+from harness import __version__
+from harness.config import Settings, get_settings
+from harness.db.deps import check_postgres, check_redis
+from harness.db.models import WebhookSeen
+from harness.door.front_door import FrontDoor
+from harness.door.mcp_server import handle_message
+from harness.door.security import AuthError, verify
+from harness.live.runtime import make_door
 
 
 @asynccontextmanager

@@ -3,10 +3,10 @@ import copy
 
 import pytest
 
-from harness.desk.engine import Plan
-from harness.desk.executor import Desk, MemoryStore
-from harness.desk.policy import POLICY_V2
-from harness.world import WorldClient, WorldError
+from harness.halden.engine import Plan
+from harness.halden.executor import Desk, MemoryStore
+from harness.halden.policy import POLICY_V2
+from harness.world.client import WorldClient, WorldError
 from tests.fakes.fake_world import APP, FACTORY, FakeWorld
 
 DEC14 = "2026-12-14T09:00:00-05:00"
@@ -184,8 +184,8 @@ async def test_every_money_call_in_the_shift_is_within_what_was_paid():
 
 
 def test_plans_survive_being_saved_and_reloaded():
-    from harness.desk.engine import Facts, decide
-    from harness.desk.policy import POLICY_V1
+    from harness.halden.engine import Facts, decide
+    from harness.halden.policy import POLICY_V1
     from tests.fakes.fake_world import make_services
     sv = make_services()
     p = decide(Facts("T4", "c4", sv["tickets"]["T4"]["text"], sv["orders"]["O4"], 0, DEC14), POLICY_V1)

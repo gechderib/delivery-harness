@@ -17,8 +17,29 @@ class Settings(BaseSettings):
     simhours_relay_key: str = ""  # swrelay.v1..., Relay transport only
     simhours_relay_url: str = ""
     gemini_api_key: str = ""
-    coding_harness: str = "gemini-cli"
-    coding_model: str = "gemini-2.5-pro"
+    coding_harness: str = "stage-loop"   # our own loop of stages; each stage is one or more direct model calls
+    coding_model: str = "gemini-3.5-flash-lite"
+    # Routing: tier=model,model (first that answers). builder and examiner are kept on different first choices.
+    # "agy:<model>" goes through the Antigravity CLI where it is installed; elsewhere those entries are dropped.
+    # The examiner's first choice differs from the builder's (another effort level of the same family here,
+    # another model on the API), so a check is a second opinion and not a copy.
+    # MEASURED 2026-12-17: one build with strong=agy:gemini-4-hydrogen-medium and examiner=agy:...-high used
+    # 91% of the account's WEEKLY allowance (about 560,000 output and thinking tokens in implement + examine).
+    # So the CLI is off by default. To use it, name it in MODEL_ROUTES for chosen tiers only, at low effort.
+    model_routes: str = ("strong=gemini-3.5-flash-lite,gemini-3.1-flash-lite;"
+                         "examiner=gemini-3.1-flash-lite,gemini-3.5-flash-lite;"
+                         "cheap=gemini-3.5-flash-lite,gemini-3.1-flash-lite")
+    model_timeout_s: float = 240.0
+    model_prices: str = ""               # model=in/out in USD per million tokens; empty = the free tier bills 0
+    build_mode: str = "generated"        # generated: the stage loop builds the app | hand_desk: the interim's desk
+    workdir: str = "workdir"             # product repositories and working files (SIMHOURS_WORKDIR in the sandbox)
+    ledger_dir: str = "ledger"
+    examiner_dir: str = "examiner"       # the checks and gate records: never given to a builder stage
+    git_remote: str = ""                 # overrides SIMHOURS_GIT_REMOTE; {product} is replaced when present
+    github_private: bool = True
+    max_questions: int = 56              # of the 60 an order allows
+    gate_rounds: int = 6                 # build, then up to this many repairs
+    gate_min_pass: float = 1.0           # share of checks that must pass to release (1.0 = all)
     anthropic_api_key: str = ""
     github_org_or_user: str = ""
     github_app_id: str = ""

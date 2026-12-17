@@ -10,10 +10,12 @@ from dataclasses import dataclass
 
 from sqlalchemy import select
 
-from .desk.policy import POLICY_V1
-from .models import QA
-from .mold import Default, Mold, Param
-from .world import WorldClient
+from harness.db.models import QA
+from harness.factory.conversation import ask as _ask
+from harness.factory.conversation import write_conversation
+from harness.halden.mold import Default, Mold, Param
+from harness.halden.policy import POLICY_V1
+from harness.world.client import WorldClient
 
 log = logging.getLogger("harness.discovery")
 MAX_QUESTIONS = 60  # per order, set by the world
@@ -130,21 +132,6 @@ def _extract(q: Q, answer: str, brief_value=None):
     return None, ("ambiguous" if nums else "no number")
 
 
-async def _ask(world: WorldClient, sessions, order_id: str, idx: int, persona: str, key: str, text: str,
-               done: dict) -> bool:
-    """One question, saved at once. A refusal (budget, unknown person) is recorded as unanswered and never stops
-    the build: the brief already holds the policy."""
-    try:
-        r = await world.ask_person(persona, text)
-        ans = str(r.get("reply") or r.get("answer") or r.get("text") or "")
-    except Exception as e:
-        log.warning("ask_person %s/%s failed: %s", persona, key, e)
-        return False
-    async with sessions() as db:
-        db.add(QA(order_id=order_id, idx=idx, persona=persona, key=key, question=text[:500], answer=ans))
-        await db.commit()
-    done[key] = (persona, ans, text[:500])
-    return True
 
 
 async def ask_all(world: WorldClient, sessions, order_id: str, people: list[dict],
@@ -173,15 +160,6 @@ async def ask_all(world: WorldClient, sessions, order_id: str, people: list[dict
     return done
 
 
-def write_conversation(name: str, qa: dict[str, tuple], directory: str = "conversations") -> str:
-    """conversations/<product>.jsonl: one file per product, so a later run never overwrites an earlier one."""
-    d = pathlib.Path(directory)
-    d.mkdir(parents=True, exist_ok=True)
-    path = d / f"{name}.jsonl"
-    with path.open("w") as f:
-        for key, (persona, ans, question) in qa.items():
-            f.write(json.dumps({"key": key, "persona": persona, "question": question, "answer": ans}) + "\n")
-    return str(path)
 
 
 async def discover(world: WorldClient, sessions, order: dict, product_id: str) -> Mold:

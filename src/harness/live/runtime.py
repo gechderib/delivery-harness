@@ -1,7 +1,10 @@
 """The running harness: which version of each product is live, the traffic channel that feeds it, and the
 background pipeline that builds it. Shared by the HTTP front door and the relay worker."""
 import asyncio
+import json
 import logging
+import pathlib
+import time
 from collections import defaultdict
 from dataclasses import dataclass
 from datetime import datetime, timezone
@@ -9,14 +12,19 @@ from datetime import datetime, timezone
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 
-from . import pipeline
-from .config import Settings
-from .desk.executor import Desk
-from .desk.policy import Policy, policy_from_dict, policy_to_dict
-from .front_door import FrontDoor
-from .models import Base, Order, Product
-from .store import PgDecisionStore
-from .world import WorldClient, WorldError, is_real_world_url
+from harness.config import Settings
+from harness.db.models import Base, Order, Product
+from harness.door.front_door import FrontDoor
+from harness.factory import pipeline as factory
+from harness.factory.ledger import Ledger
+from harness.factory.llm import Models, parse_prices, parse_routes, provider_from
+from harness.factory.repo import ProductRepo
+from harness.halden import pipeline
+from harness.halden.executor import Desk
+from harness.halden.policy import Policy, policy_from_dict, policy_to_dict
+from harness.halden.store import PgDecisionStore
+from harness.live.apphost import AppHost, AppVersion, version_from_files
+from harness.world.client import WorldClient, WorldError, is_real_world_url
 
 log = logging.getLogger("harness.runtime")
 OPEN_STATES = ("queued", "discovering", "building", "testing", "deploying")
@@ -25,9 +33,10 @@ OPEN_STATES = ("queued", "discovering", "building", "testing", "deploying")
 @dataclass
 class LiveVersion:
     version: str
-    policy: Policy
-    desk: Desk
+    policy: Policy | None
+    desk: Desk | None
     world: WorldClient
+    app: AppVersion | None = None   # set for a version the stage loop built; then policy and desk are None
 
 
 def default_world_factory(url: str, token: str, tag: str) -> WorldClient:
@@ -51,6 +60,13 @@ class Runtime:
         self._locks: dict[str, dict] = {}  # per product: one lock table shared by every version of it
         self._tasks: set[asyncio.Task] = set()
         self._watching: set[tuple[str, str]] = set()
+        self.host = AppHost(sessions, settings)
+        self.ledger = Ledger(settings.ledger_dir)
+        self.app_versions: dict[str, dict[str, AppVersion]] = {}  # every loaded version of each generated product
+        self._models: dict[str, Models] = {}
+        self._repos: dict[str, ProductRepo] = {}
+        self.usage: dict[tuple, list] = {}       # model calls made while serving a delivery, for its record
+        self.model_transport = None              # tests put a scripted model here
 
     # ---- helpers ---------------------------------------------------------------------------------------------
     def world(self, world: dict, role: str, tag: str) -> WorldClient:
@@ -61,7 +77,21 @@ class Runtime:
             o = await db.get(Order, order_id)
             return {"order_id": o.order_id, "run_id": o.run_id, "kind": o.kind, "product_id": o.product_id,
                     "client_name": o.client_name, "request_text": o.request_text, "world": dict(o.world),
-                    "virtual_now": o.virtual_now}
+                    "virtual_now": o.virtual_now, "model_gateway": o.model_gateway}
+
+    def models(self, order: dict) -> Models:
+        """One model client per product: its budget and its usage log cover the build and the shift."""
+        pid, s = order["product_id"], self.settings
+        if pid not in self._models:
+            self._models[pid] = Models(provider_from(s, order.get("model_gateway")), parse_routes(s.model_routes),
+                                       parse_prices(s.model_prices), s.run_budget_usd, self.model_transport,
+                                       s.model_timeout_s, s.workdir)
+        return self._models[pid]
+
+    def repo(self, product_id: str) -> ProductRepo:
+        if product_id not in self._repos:
+            self._repos[product_id] = ProductRepo(self.settings, product_id)
+        return self._repos[product_id]
 
     async def set_state(self, order_id: str, state: str, stage: str, note: str = "", release: dict | None = None):
         async with self.sessions() as db:
@@ -103,6 +133,39 @@ class Runtime:
         await self._save(order, lv, order["order_id"])
         return lv
 
+    # ---- generated versions ------------------------------------------------------------------------------------
+    def _app_world(self, world: dict, tag: str) -> WorldClient:
+        w = self._factory(world["mcp_url"], world["app_token"], f"{tag}-app")
+        w.transient_only = True  # an unknown client's refusals are answers, not outages
+        return w
+
+    async def _save_app(self, order: dict, av: AppVersion, order_id: str) -> None:
+        entry = {"version": av.version, "kind": "generated", "source_path": av.source_path, "mold_path": av.mold_path,
+                 "commit": av.commit, "order_id": order_id, "at": datetime.now(timezone.utc).isoformat()}
+        async with self.sessions() as db:
+            p = await db.get(Product, order["product_id"])
+            if p is None:
+                p = Product(product_id=order["product_id"], order_id=order["order_id"], run_id=order["run_id"], history=[])
+                db.add(p)
+            p.live_version, p.history = av.version, list(p.history or []) + [entry]
+            await db.commit()
+
+    async def install_app(self, order: dict, av: AppVersion, world: dict, tag: str) -> LiveVersion:
+        pid = order["product_id"]
+        self.app_versions.setdefault(pid, {})[av.version] = av
+        lv = LiveVersion(av.version, None, None, self._app_world(world, tag), av)
+        self.live[pid] = lv
+        await self._save_app(order, av, order["order_id"])
+        return lv
+
+    async def switch_app(self, product_id: str, av: AppVersion, order_id: str) -> None:
+        """Blue-green for a generated product: both versions stay loaded; one assignment moves new work."""
+        order = await self.order(order_id)
+        old = self.live[product_id]
+        self.app_versions.setdefault(product_id, {})[av.version] = av
+        self.live[product_id] = LiveVersion(av.version, None, None, old.world, av)
+        await self._save_app({**order, "product_id": product_id}, av, order_id)
+
     async def switch(self, product_id: str, new: LiveVersion, order_id: str) -> None:
         """Blue-green: one assignment moves new traffic to the new version. A delivery already running keeps its
         version to the end; none waits for the switch."""
@@ -114,7 +177,8 @@ class Runtime:
     def start_order(self, order_id: str, kind: str) -> None:
         if not self.settings.pipeline_enabled:
             return
-        run = pipeline.run_new_product if kind == "new_product" else pipeline.run_change
+        mod = factory if self.settings.build_mode == "generated" else pipeline
+        run = mod.run_new_product if kind == "new_product" else mod.run_change
         t = asyncio.create_task(self._guard(run, order_id))
         self._tasks.add(t)
         t.add_done_callback(self._tasks.discard)
@@ -122,6 +186,9 @@ class Runtime:
     async def _guard(self, run, order_id: str) -> None:
         try:
             await run(self, order_id)
+        except factory.Held as e:  # the gate said no: nothing is released, and the status says why
+            log.error("order %s HELD: %s", order_id, e)
+            await self.set_state(order_id, "testing", "held", f"HELD: {str(e)[:300]}")
         except Exception as e:  # the order fails visibly; a live version keeps serving
             log.exception("order %s failed", order_id)
             await self.set_state(order_id, "failed", "failed", f"{type(e).__name__}: {str(e)[:300]}")
@@ -144,6 +211,17 @@ class Runtime:
                     continue
                 try:
                     order = {"product_id": p.product_id, "order_id": p.order_id, "run_id": p.run_id}
+                    if p.history[-1].get("kind") == "generated":
+                        self._models.pop(p.product_id, None)
+                        self.models({**order, "model_gateway": latest.model_gateway})
+                        for h in p.history:
+                            self.app_versions.setdefault(p.product_id, {})[h["version"]] = version_from_files(
+                                h["version"], h["source_path"], json.loads(pathlib.Path(h["mold_path"]).read_text()),
+                                h["mold_path"], h.get("commit"))
+                        self.live[p.product_id] = LiveVersion(
+                            p.live_version, None, None, self._app_world(dict(latest.world), "restored"),
+                            self.app_versions[p.product_id][p.live_version])
+                        continue
                     self.live[p.product_id] = await self.build(order, policy_from_dict(p.history[-1]["policy"]),
                                                                p.live_version, dict(latest.world), "restored")
                 except Exception:
@@ -154,6 +232,11 @@ class Runtime:
         for oid, kind in todo:
             self.start_order(oid, kind)
         for pid, lv in self.live.items():
+            if lv.app is not None:
+                for subject in await self.host.subjects(pid, "running"):
+                    self._spawn(self.host._run(pid, subject, lv.app, self.app_versions[pid], lambda v, w=lv.world: w,
+                                               self._models.get(pid), None))
+                continue
             for tid in await self._stores[pid].unfinished():
                 self._spawn(self._finish(lv, tid))
             for tid in await self._stores[pid].unfinished("awaiting_approval"):
@@ -178,6 +261,8 @@ class Runtime:
         if lv is None:
             return {"request_id": request_id, "status": "rejected", "summary": "no live version for this product"}
         out = {"request_id": request_id, "served_by_version": lv.version}
+        if lv.app is not None:  # a generated app takes every kind: tickets, events, scheduled jobs
+            return {**out, **await self._app_deliver(product_id, lv, request_id, kind, virtual_now or "", payload)}
         if kind == "ticket.created":
             if not payload.get("ticket_id"):
                 return {**out, "status": "rejected", "summary": "ticket.created without a ticket_id"}
@@ -192,6 +277,16 @@ class Runtime:
         if kind.startswith("schedule."):
             return {**out, "status": "handled", "summary": f"{kind}: this product has no scheduled work"}
         return {**out, "status": "rejected", "summary": f"unsupported delivery kind {kind}"}
+
+    async def _app_deliver(self, pid: str, lv: LiveVersion, request_id: str, kind: str, now: str, payload: dict) -> dict:
+        usage: list = []
+        self.usage[(pid, request_id)] = usage
+        task = self._spawn(self.host.deliver(pid, lv.app, self.app_versions[pid], lambda v: lv.world, kind, now,
+                                             payload, self._models.get(pid), usage))  # runs on if we stop waiting
+        try:
+            return await asyncio.wait_for(asyncio.shield(task), self.settings.deliver_timeout_s)
+        except asyncio.TimeoutError:
+            return {"status": "deferred", "summary": "still processing"}
 
     async def _ticket(self, pid: str, lv: LiveVersion, payload: dict, virtual_now: str) -> dict:
         task = asyncio.create_task(self._process(pid, lv, payload, virtual_now))  # runs on even if we stop waiting
@@ -222,6 +317,10 @@ class Runtime:
     async def webhook(self, body: dict) -> dict:
         """world -> app events (over relay: kind=webhook). approval.decided can arrive twice."""
         kind, data = body.get("type"), body.get("data") or {}
+        for pid, lv in list(self.live.items()):
+            if lv.app is not None and await self.host.waiting_for(pid, data):
+                r = await self._app_deliver(pid, lv, f"webhook:{kind}:{time.time_ns()}", str(kind), "", data)
+                return {"status": r.get("status"), "summary": r.get("summary")}
         if kind == "approval.decided":
             for pid, lv in list(self.live.items()):
                 try:
@@ -278,6 +377,8 @@ class Runtime:
         """One pass over every waiting approval (used by tests and by an operator)."""
         out = {}
         for pid, lv in list(self.live.items()):
+            if lv.app is not None:
+                continue
             for tid in await self._stores[pid].unfinished("awaiting_approval"):
                 out[tid] = (await lv.desk.check_approval(tid))["status"]
         return out

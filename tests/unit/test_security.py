@@ -2,7 +2,7 @@ import base64
 
 import pytest
 
-from harness.security import AuthError, sign, verify
+from harness.door.security import AuthError, sign, verify
 
 SECRET = "whsec_" + base64.b64encode(b"super-secret-key").decode()
 BODY, NOW, MID = b'{"a":1}', 1_000_000, "msg_1"

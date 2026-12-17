@@ -1,7 +1,7 @@
 """Where is the run? Prints each order's stage, the live version, and what happened to every delivery.
 
-    uv run python -m harness.status            (the latest run)
-    uv run python -m harness.status <run_id>   (a run id, or its first characters)
+    uv run python -m harness.ops.status            (the latest run)
+    uv run python -m harness.ops.status <run_id>   (a run id, or its first characters)
 
 Reads the harness's own database only; it never calls Sim Hours.
 """
@@ -12,8 +12,8 @@ from collections import Counter
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 
-from .config import get_settings
-from .models import QA, Delivery, DeskTicket, Order, Product
+from harness.config import get_settings
+from harness.db.models import QA, Delivery, DeskTicket, Order, Product
 
 STAGES = ["queued", "discovering", "building", "testing", "deploying", "live"]
 

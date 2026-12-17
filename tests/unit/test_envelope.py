@@ -1,7 +1,7 @@
 """The world's answer envelope, exactly as seen on the first real contract-check run (records/world_log)."""
 import pytest
 
-from harness.world import WorldError, unwrap
+from harness.world.client import WorldError, unwrap
 
 TICKET = {"ok": True, "data": {"status": "ok", "replayed": False, "response": {
     "merged_into": "", "replies": 0, "text": "Please refund order CKO-1, 10.00.",

@@ -85,3 +85,23 @@ class DeskTicket(Base):
     approval_id: Mapped[str | None] = mapped_column(String(128), nullable=True, index=True)
     record: Mapped[dict] = mapped_column(JSON)
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now, onupdate=_now)
+
+
+class AppSubject(Base):
+    """A generated app's work on one subject (a ticket, a job, an event): what was delivered, every fact read,
+    every action's journal entry, and the result. Running the handler again replays this record."""
+    __tablename__ = "app_subjects"
+    product_id: Mapped[str] = mapped_column(String(128), primary_key=True)
+    subject: Mapped[str] = mapped_column(String(256), primary_key=True)
+    state: Mapped[str] = mapped_column(String(32), index=True)   # running | waiting | done | failed | blocked
+    version: Mapped[str] = mapped_column(String(64))             # the version that started it, and finishes it
+    record: Mapped[dict] = mapped_column(JSON)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now, onupdate=_now)
+
+
+class AppWait(Base):
+    """An id a subject is waiting on (an approval). An event carrying that id resumes the subject."""
+    __tablename__ = "app_waits"
+    product_id: Mapped[str] = mapped_column(String(128), primary_key=True)
+    wait_id: Mapped[str] = mapped_column(String(256), primary_key=True)
+    subject: Mapped[str] = mapped_column(String(256))

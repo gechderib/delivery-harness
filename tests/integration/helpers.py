@@ -2,10 +2,10 @@
 import time
 
 from harness.config import Settings, get_settings
-from harness.front_door import FrontDoor
-from harness.models import Base
-from harness.runtime import Runtime
-from harness.world import WorldClient
+from harness.door.front_door import FrontDoor
+from harness.db.models import Base
+from harness.live.runtime import Runtime
+from harness.world.client import WorldClient
 from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 from tests.fakes.fake_world import FACTORY, FakeWorld
 
@@ -23,7 +23,7 @@ class Env:
 async def make_env(tmp_path, monkeypatch, fake=None):
     db_url = get_settings().database_url      # read .env BEFORE leaving the project folder
     monkeypatch.chdir(tmp_path)               # molds/, conversations/ and records/ go to a scratch folder
-    s = Settings(pipeline_enabled=True, app_env="test", database_url=db_url, approval_poll_s=0, deliveries_dir="deliveries", practice_tickets="T1,T4,T7,T9,NOPE")
+    s = Settings(pipeline_enabled=True, app_env="test", database_url=db_url, approval_poll_s=0, deliveries_dir="deliveries", practice_tickets="T1,T4,T7,T9,NOPE", build_mode="hand_desk")
     eng = create_async_engine(s.database_url, pool_size=20, max_overflow=30)
     async with eng.begin() as c:  # a clean slate: other tests' leftover orders must not be resumed by load()
         await c.run_sync(Base.metadata.drop_all)

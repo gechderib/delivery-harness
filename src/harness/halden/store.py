@@ -2,7 +2,7 @@
 from sqlalchemy import select
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 
-from .models import DeskTicket
+from harness.db.models import DeskTicket
 
 
 class PgDecisionStore:
