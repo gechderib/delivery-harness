@@ -384,7 +384,9 @@ class Build:
         history += (f"| {self.version} | v{self.mold['version']} | {report['total'] - report['failed']} of "
                     f"{report['total']} checks | `{(self.commit or '')[:10]}` | {self.order['run_id']} |\n")
         self.repo.write({"README.md": mold_readme(self.mold, report, self.version), "RELEASES.md": history})
-        self.commit = await self.repo.commit(f"{self.version}: release, gate passed {self._tag(issue)}")
+        ok_n = report["total"] - report["failed"]
+        self.commit = await self.repo.commit(
+            f"{self.version}: release, gate {ok_n} of {report['total']} checks {self._tag(issue)}")
         await self.repo.tag(f"v{self.version}")
         kept = pathlib.Path(self.rt.settings.workdir) / "releases" / self.pid / self.version
         _dump(kept / "mold.json", self.mold)
