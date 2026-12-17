@@ -437,6 +437,8 @@ async def _deploy_web(b: "Build", repo_url: str | None) -> None:
             urls = [f"{k} {out[k]['url']}" for k in ("frontend", "backend") if out.get(k)]
             run.note = "; ".join(urls + out["notes"])[:400]
             run.commit, run.extra = b.commit, {"web": out}
+            if out.get("database"):
+                b.rt.activity.ready(b.pid)      # deliveries served while the database was being made
             if out["notes"]:
                 run.outcome = "partial" if urls else "skipped"
     except Exception as e:

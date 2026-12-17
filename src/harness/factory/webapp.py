@@ -16,46 +16,216 @@ Nothing here is written by a model: the files are the same for every product, an
 That keeps the builder agent's job small (one file that the gate can judge) and the web side dependable."""
 import json
 
-BACKEND_MAIN = '''"""The product console's backend: what this software was built to do, and its releases."""
+ACTIVITY_TABLE = '''CREATE TABLE IF NOT EXISTS activity (
+    id BIGSERIAL PRIMARY KEY, at TIMESTAMPTZ NOT NULL DEFAULT now(), request_id TEXT UNIQUE, kind TEXT, subject TEXT,
+    status TEXT, summary TEXT, version TEXT, virtual_now TEXT, seconds DOUBLE PRECISION);'''
+
+SCHEMA_SQL = '''-- The product's own database. Created by the backend when it starts; safe to run again.
+CREATE TABLE IF NOT EXISTS product (id TEXT PRIMARY KEY, client TEXT, summary TEXT, mold_version INT,
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT now());
+CREATE TABLE IF NOT EXISTS rules (id TEXT PRIMARY KEY, text TEXT NOT NULL, source TEXT, position INT NOT NULL);
+CREATE TABLE IF NOT EXISTS params (name TEXT PRIMARY KEY, value JSONB, position INT NOT NULL);
+CREATE TABLE IF NOT EXISTS decisions (id TEXT PRIMARY KEY, decision TEXT, reason TEXT, position INT NOT NULL);
+CREATE TABLE IF NOT EXISTS kinds (kind TEXT PRIMARY KEY, work TEXT, position INT NOT NULL);
+CREATE TABLE IF NOT EXISTS releases (version TEXT PRIMARY KEY, mold_version INT, checks_passed INT, checks_total INT,
+    bugs_caught INT, bugs_planted INT, commit_sha TEXT, run_id TEXT, known_gaps JSONB, position INT NOT NULL);
+-- Every piece of work the software handled. Written by the harness as the work is done.
+''' + ACTIVITY_TABLE + '''
+'''
+
+BACKEND_DB = '''\"\"\"The product's own database (Postgres): what it was built to do, its releases, and the work it has handled.
+
+DATABASE_URL names it. On start the backend creates its tables and loads this release's product.json into them,
+so the database always matches the code that is running. The activity table is written by the harness while the
+software works, and is never touched here. Without DATABASE_URL the backend serves product.json itself.\"\"\"
 import json
 import os
 import pathlib
 
-from fastapi import FastAPI, HTTPException
+import psycopg
+from psycopg.rows import dict_row
+from psycopg.types.json import Jsonb
+
+HERE = pathlib.Path(__file__).parent
+
+
+def url() -> str:
+    return os.environ.get("DATABASE_URL", "")
+
+
+def schema() -> str:
+    """This product's own schema. One Postgres instance can hold several products, each in its schema."""
+    name = os.environ.get("DB_SCHEMA", "public")
+    if not name.replace("_", "").isalnum():
+        raise ValueError("DB_SCHEMA may hold letters, digits and underscores only")
+    return name
+
+
+def connect():
+    db = psycopg.connect(url(), row_factory=dict_row, connect_timeout=10)
+    db.execute(f'CREATE SCHEMA IF NOT EXISTS "{schema()}"')
+    db.execute(f'SET search_path TO "{schema()}"')
+    return db
+
+
+def add_activity(rows: list) -> int:
+    """Rows reported by the harness. A request id already stored is skipped, so a report can be sent again."""
+    n = 0
+    with connect() as db:
+        for r in rows[:500]:
+            n += db.execute(
+                "INSERT INTO activity (request_id, kind, subject, status, summary, version, virtual_now, seconds) "
+                "VALUES (%s, %s, %s, %s, %s, %s, %s, %s) ON CONFLICT (request_id) DO NOTHING",
+                (r.get("request_id"), r.get("kind"), r.get("subject"), r.get("status"), str(r.get("summary") or "")[:500],
+                 r.get("version"), r.get("virtual_now"), r.get("seconds"))).rowcount
+    return n
+
+
+def load_release(doc: dict) -> None:
+    \"\"\"Create the tables and replace what describes the product with this release's product.json.\"\"\"
+    with connect() as db:
+        db.execute((HERE / "schema.sql").read_text())
+        for table in ("product", "rules", "params", "decisions", "kinds", "releases"):
+            db.execute(f"DELETE FROM {table}")
+        db.execute("INSERT INTO product (id, client, summary, mold_version) VALUES (%s, %s, %s, %s)",
+                   (doc["product_id"], doc.get("client"), doc.get("summary"), doc.get("mold_version")))
+        for n, r in enumerate(doc.get("rules", [])):
+            db.execute("INSERT INTO rules VALUES (%s, %s, %s, %s) ON CONFLICT (id) DO NOTHING",
+                       (r["id"], r.get("text", ""), r.get("source"), n))
+        for n, (k, v) in enumerate(doc.get("params", {}).items()):
+            db.execute("INSERT INTO params VALUES (%s, %s, %s)", (k, Jsonb(v), n))
+        for n, d in enumerate(doc.get("defaults", [])):
+            db.execute("INSERT INTO decisions VALUES (%s, %s, %s, %s) ON CONFLICT (id) DO NOTHING",
+                       (str(d.get("id") or n), d.get("decision"), d.get("reason"), n))
+        for n, k in enumerate(doc.get("kinds", [])):
+            db.execute("INSERT INTO kinds VALUES (%s, %s, %s) ON CONFLICT (kind) DO NOTHING", (k.get("kind"), k.get("work"), n))
+        for n, r in enumerate(doc.get("releases", [])):
+            db.execute("INSERT INTO releases VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s)",
+                       (r["version"], r.get("mold_version"), r.get("checks_passed"), r.get("checks_total"),
+                        r.get("bugs_caught"), r.get("bugs_planted"), r.get("commit"), r.get("run_id"),
+                        Jsonb(r.get("known_gaps") or []), n))
+
+
+def product() -> dict:
+    with connect() as db:
+        p = db.execute("SELECT * FROM product LIMIT 1").fetchone()
+        rows = lambda q: db.execute(q).fetchall()  # noqa: E731
+        return {
+            "product_id": p["id"], "client": p["client"], "summary": p["summary"], "mold_version": p["mold_version"],
+            "rules": rows("SELECT id, text, source FROM rules ORDER BY position"),
+            "params": {r["name"]: r["value"] for r in rows("SELECT name, value FROM params ORDER BY position")},
+            "defaults": rows("SELECT id, decision, reason FROM decisions ORDER BY position"),
+            "kinds": rows("SELECT kind, work FROM kinds ORDER BY position"),
+            "releases": [{**r, "commit": r.pop("commit_sha")} for r in rows(
+                "SELECT version, mold_version, checks_passed, checks_total, bugs_caught, bugs_planted, commit_sha, "
+                "run_id, known_gaps FROM releases ORDER BY position")],
+            "activity": activity(db), "storage": "database"}
+
+
+def activity(db=None, limit: int = 50) -> dict:
+    own = db is None
+    db = db or connect()
+    try:
+        by = {r["status"] or "unknown": r["n"] for r in
+              db.execute("SELECT status, count(*) AS n FROM activity GROUP BY status").fetchall()}
+        recent = db.execute("SELECT at, kind, subject, status, summary, version, seconds FROM activity "
+                            "ORDER BY id DESC LIMIT %s", (limit,)).fetchall()
+        return {"total": sum(by.values()), "by_status": by,
+                "recent": [{**r, "at": r["at"].isoformat(timespec="seconds")} for r in recent]}
+    finally:
+        if own:
+            db.close()
+'''
+
+BACKEND_MAIN = '''\"\"\"The product console's backend: what this software was built to do, its releases, and the work it handled.
+
+With DATABASE_URL set it reads the product's own Postgres database (see db.py). Without one, or while the
+database cannot be reached, it serves the product.json that ships with the release, so the console never goes dark.\"\"\"
+import json
+import logging
+import os
+import pathlib
+from contextlib import asynccontextmanager
+
+import hmac
+
+from fastapi import FastAPI, Header, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 
+from . import db
+
+log = logging.getLogger("console")
 ROOT = pathlib.Path(os.environ.get("PRODUCT_ROOT") or pathlib.Path(__file__).resolve().parents[2])
-app = FastAPI(title="Product console")
+
+
+def _file() -> dict:
+    path = ROOT / "product.json"
+    if not path.exists():
+        raise HTTPException(404, "product.json is not in this release")
+    return {**json.loads(path.read_text()), "activity": {"total": 0, "by_status": {}, "recent": []}, "storage": "files"}
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    if db.url():
+        try:
+            db.load_release(_file())
+        except Exception as e:  # the console still works from the file
+            log.warning("database not loaded: %s", e)
+    yield
+
+
+app = FastAPI(title="Product console", lifespan=lifespan)
 app.add_middleware(CORSMiddleware, allow_origins=os.environ.get("ALLOWED_ORIGINS", "*").split(","),
                    allow_methods=["GET"], allow_headers=["*"])
 
 
-def _read(rel: str):
-    path = ROOT / rel
-    if not path.exists():
-        raise HTTPException(404, f"{rel} is not in this release")
-    return json.loads(path.read_text())
+def _product() -> dict:
+    if db.url():
+        try:
+            return db.product()
+        except Exception as e:
+            log.warning("database read failed, serving the file: %s", e)
+    return _file()
 
 
 @app.get("/api/health")
 def health() -> dict:
-    return {"status": "ok", "product": _read("product.json").get("product_id")}
+    p = _product()
+    return {"status": "ok", "product": p.get("product_id"), "storage": p["storage"]}
 
 
 @app.get("/api/product")
 def product() -> dict:
-    """Everything the console shows, in one document."""
-    return _read("product.json")
+    \"\"\"Everything the console shows, in one document.\"\"\"
+    return _product()
 
 
 @app.get("/api/rules")
 def rules() -> list:
-    return _read("mold/mold.json").get("rules", [])
+    return _product().get("rules", [])
 
 
 @app.get("/api/releases")
 def releases() -> list:
-    return _read("product.json").get("releases", [])
+    return _product().get("releases", [])
+
+
+@app.get("/api/activity")
+def activity() -> dict:
+    \"\"\"The work the software has handled, newest first.\"\"\"
+    return _product()["activity"]
+
+
+@app.post("/api/activity")
+def report_activity(rows: list[dict], authorization: str = Header(default="")) -> dict:
+    \"\"\"The harness reports each piece of work it served. Needs the token set at deployment.\"\"\"
+    token = os.environ.get("ACTIVITY_TOKEN", "")
+    if not token or not hmac.compare_digest(authorization, f"Bearer {token}"):
+        raise HTTPException(401, "not allowed")
+    if not db.url():
+        raise HTTPException(503, "this console has no database")
+    return {"stored": db.add_activity(rows)}
 '''
 
 BACKEND_DOCKERFILE = '''# Build from the repository root:  docker build -f backend/Dockerfile .
@@ -203,7 +373,8 @@ export default function App() {
   const live = releases[releases.length - 1];
   const allPassed = live && live.checks_passed === live.checks_total;
   const confirmed = p.rules.filter((r) => (r.source || "").startsWith("confirmed")).length;
-  const nav = [["rules", "Rules"], ["work", "Work"], ["numbers", "Numbers"], ["decisions", "Decisions"], ["releases", "Releases"]];
+  const act = p.activity || { total: 0, by_status: {}, recent: [] };
+  const nav = [["activity", "Work handled"], ["rules", "Rules"], ["work", "Work"], ["numbers", "Numbers"], ["decisions", "Decisions"], ["releases", "Releases"]];
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-800">
@@ -235,7 +406,7 @@ export default function App() {
                 sub="written by an examiner the builder never sees" tone={allPassed ? "text-emerald-600" : "text-amber-600"} />
           <Stat label="Planted bugs caught" value={live?.bugs_planted ? `${live.bugs_caught}/${live.bugs_planted}` : "–"}
                 sub="bugs put in on purpose to test the checks" />
-          <Stat label="Releases" value={releases.length} sub={live ? `latest from run ${live.run_id}` : "none yet"} />
+          <Stat label="Work handled" value={act.total} sub={p.storage === "database" ? "recorded in the product's database" : "no database connected"} />
         </div>
 
         {live?.known_gaps?.length > 0 && (
@@ -249,6 +420,39 @@ export default function App() {
             </ul>
           </div>
         )}
+
+        <Card id="activity" title="Work handled" hint={p.storage === "database" ? "from the product's own database" : "no database connected"}>
+          {act.total === 0 ? (
+            <p className="text-sm text-slate-500">No work recorded yet. Each ticket or event the software handles appears here.</p>
+          ) : (
+            <>
+              <div className="mb-4 flex flex-wrap gap-2">
+                <Pill tone="indigo">{act.total} in total</Pill>
+                {Object.entries(act.by_status).map(([k, n]) => (
+                  <Pill key={k} tone={k === "handled" ? "green" : k === "deferred" ? "amber" : "slate"}>{n} {k}</Pill>
+                ))}
+              </div>
+              <div className="overflow-x-auto">
+                <table className="w-full min-w-[40rem] text-left text-sm">
+                  <thead className="text-xs uppercase tracking-wide text-slate-500">
+                    <tr><th className="pb-3">When</th><th className="pb-3">Work</th><th className="pb-3">Outcome</th><th className="pb-3">What was done</th><th className="pb-3">Version</th></tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100">
+                    {act.recent.map((a, i) => (
+                      <tr key={i} className="align-top">
+                        <td className="whitespace-nowrap py-2.5 text-xs text-slate-500">{(a.at || "").replace("T", " ").slice(0, 19)}</td>
+                        <td className="py-2.5"><span className="font-mono text-xs text-indigo-700">{a.kind}</span><br /><span className="text-xs text-slate-500">{a.subject}</span></td>
+                        <td className="py-2.5"><Pill tone={a.status === "handled" ? "green" : a.status === "deferred" ? "amber" : "slate"}>{a.status}</Pill></td>
+                        <td className="py-2.5 text-slate-700">{a.summary}</td>
+                        <td className="py-2.5 text-xs text-slate-500">v{a.version}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </>
+          )}
+        </Card>
 
         <Card id="rules" title="Rules the software follows" hint={`${rules.length} of ${p.rules.length} shown`}>
           <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search the rules…"
@@ -366,9 +570,17 @@ NGINX = '''server {
 COMPOSE = '''# The product console on your own machine:  docker compose up --build
 #   frontend  http://localhost:8080      backend  http://localhost:8000/api/product
 services:
+  db:
+    image: postgres:16
+    environment: {POSTGRES_USER: product, POSTGRES_PASSWORD: product, POSTGRES_DB: product}
+    volumes: [dbdata:/var/lib/postgresql/data]
+    healthcheck: {test: ["CMD-SHELL", "pg_isready -U product"], interval: 3s, retries: 20}
   backend:
     build: {context: ., dockerfile: backend/Dockerfile}
+    environment: {DATABASE_URL: "postgresql://product:product@db:5432/product", ACTIVITY_TOKEN: "local-only"}
     ports: ["8000:8000"]
+    depends_on:
+      db: {condition: service_healthy}
   frontend:
     build:
       context: .
@@ -376,6 +588,8 @@ services:
       args: {VITE_API_URL: "http://localhost:8000"}
     ports: ["8080:80"]
     depends_on: [backend]
+volumes:
+  dbdata:
 '''
 
 RENDER = '''# Render blueprint: the backend as a free web service, built from backend/Dockerfile.
@@ -388,6 +602,9 @@ services:
     dockerContext: .
     healthCheckPath: /api/health
     autoDeploy: true
+    # DATABASE_URL, DB_SCHEMA and ACTIVITY_TOKEN are set by the harness when it deploys: this product's own
+    # schema inside the workspace's Postgres instance, reached over Render's internal network only. Add REDIS_URL the same way (a Render Key Value instance) if a later
+    # version needs a cache or a queue; this version does not.
 '''
 
 NETLIFY = '''# Netlify: the frontend. Set VITE_API_URL to the backend's address in the site's environment.
@@ -423,7 +640,9 @@ def web_files(mold: dict, releases: list) -> dict:
         "backend/app/__init__.py": "",
         "backend/app/main.py": BACKEND_MAIN,
         "backend/__init__.py": "",
-        "backend/requirements.txt": "fastapi>=0.115\nuvicorn[standard]>=0.30\n",
+        "backend/requirements.txt": "fastapi>=0.115\nuvicorn[standard]>=0.30\npsycopg[binary]>=3.2\n",
+        "backend/app/db.py": BACKEND_DB,
+        "backend/app/schema.sql": SCHEMA_SQL,
         "backend/Dockerfile": BACKEND_DOCKERFILE,
         "frontend/package.json": json.dumps(FRONTEND_PACKAGE, indent=2) + "\n",
         "frontend/index.html": FRONTEND_INDEX.replace("__TITLE__", f"{mold.get('client') or name}: product console"),

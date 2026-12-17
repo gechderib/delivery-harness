@@ -44,6 +44,7 @@ class Settings(BaseSettings):
     github_private: bool = False         # public, so Render can build the product's backend from the repository
     render_api_key: str = ""             # the product console's backend (factory/deploy.py)
     render_region: str = "oregon"
+    render_postgres_name: str = "delivery-harness-products"   # one instance; a database in it per product
     netlify_auth_token: str = ""         # the product console's frontend
     web_deploy: bool = True              # off: releases are not put on Render and Netlify
     max_questions: int = 56              # of the 60 an order allows

@@ -183,6 +183,13 @@ class FrontDoor:
                     "cost_usd": round(sum(u.cost_usd for u in usage or []), 6)}) + "\n")
         except OSError as e:  # a record that cannot be written must never cost a delivery
             log.warning("delivery record not written: %s", e)
+        if self.runtime is not None:   # and into the product's own database, for its console (queued, never awaited)
+            ident = next((f"{k.removesuffix('_id')}:{v}" for k, v in d.payload.items()
+                          if k.endswith("_id") and isinstance(v, str) and v), d.kind)
+            self.runtime.activity.add(d.product_id, request_id=d.request_id, kind=d.kind, subject=ident,
+                                      status=str(result.get("status")), summary=str(result.get("summary") or ""),
+                                      version=str(result.get("served_by_version") or ""),
+                                      virtual_now=d.virtual_now or "", seconds=round(seconds, 3))
 
     def tools(self) -> dict:
         return {"describe": self.describe, "submit_order": self.submit_order,

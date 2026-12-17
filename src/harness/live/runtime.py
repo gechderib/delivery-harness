@@ -24,6 +24,7 @@ from harness.halden import pipeline
 from harness.halden.executor import Desk
 from harness.halden.policy import Policy, policy_from_dict, policy_to_dict
 from harness.halden.store import PgDecisionStore
+from harness.live.activity import ActivityLog
 from harness.live.apphost import AppHost, AppVersion, version_from_files
 from harness.world.client import WorldClient, WorldError, is_real_world_url
 
@@ -69,6 +70,7 @@ class Runtime:
         self.usage: dict[tuple, list] = {}       # model calls made while serving a delivery, for its record
         self.model_transport = None              # tests put a scripted model here
         self.deploy_transport = None      # tests: a stand-in for Render and Netlify
+        self.activity = ActivityLog(settings)   # each handled delivery, into the product's own database
         self.background: set = set()      # tasks that outlive an order's pipeline (web deployment)
 
     # ---- helpers ---------------------------------------------------------------------------------------------
