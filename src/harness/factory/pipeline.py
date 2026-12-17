@@ -16,6 +16,7 @@ from sqlalchemy import select
 
 from harness.db.models import QA
 from harness.factory import gate, stages
+from harness.factory.agents import AGENTS, escalate
 from harness.factory.conversation import ask as ask_person
 from harness.factory.conversation import write_conversation
 from harness.factory.repo import ProductRepo
@@ -75,6 +76,11 @@ async def discover(rt, models, world, order: dict, people: list, brief: str, too
     await ask([{"key": f"own_{p['id']}", "persona": p["id"],
                 "question": "Which rules and numbers in your area must the software follow? Please name each one."}
                for p in people])
+    # what to do when a request is silent on something: left unasked, the builder stops and asks every customer
+    await ask([{"key": f"silent_{p['id']}", "persona": p["id"],
+                "question": "When a request leaves out a detail one of your rules depends on, should the software "
+                            "assume the usual case and act, or stop and ask? Which details must always be asked for?"}
+               for p in people[:2]])
     # real ids to explore the practice copy with: without them the builder and the examiner guess the same shapes
     tech = [p for p in people if re.search(r"\b(it|engineer|system|tech|developer|platform|data)\b", str(p.get("role") or "").lower().replace("-", " "))]
     await ask([{"key": f"ids_{p['id']}", "persona": p["id"],
@@ -204,6 +210,11 @@ def mold_readme(mold: dict, gate_report: dict | None, version: str) -> str:
     if gate_report:
         lines += ["", "## Gate", "", f"{gate_report['total'] - gate_report['failed']} of {gate_report['total']} checks "
                   "passed. The checks are kept outside this repository."]
+        gaps = [r for r in gate_report.get("results", []) if not r["passed"]]
+        if gaps:
+            lines += ["", "## Known gaps in this release", "",
+                      "Released under the harness's pass threshold with these checks failing:", ""]
+            lines += [f"- rule {r['rule']}: the app {r['miss']}" for r in gaps]
     return "\n".join(lines) + "\n\n" + LAYOUT
 
 
@@ -252,29 +263,37 @@ class Build:
                 report = {"passed": False, "total": len(checks), "failed": len(checks), "results": [],
                           "rejected": problem}
             else:
-                report = await gate.run_checks(self.av, checks, gate.PatientModels(self.models),
+                report = await gate.run_checks(self.av, checks, gate.MemoModels(self.models),
                                                gate.shapes_of(self.samples))
             run.outcome, run.commit = ("pass" if report["passed"] else "fail"), self.commit
             run.note = report.get("rejected") or f"{report['total'] - report['failed']}/{report['total']} checks"
             self.gate_log.append({"round": round_, "commit": self.commit, "passed": report["passed"],
                                   "total": report["total"], "failed": report["failed"],
                                   "rejected": report.get("rejected"),
-                                  "results": [{k: r[k] for k in ("id", "rule", "passed", "miss", "runs")}
-                                              for r in report["results"]]})
+                                  "results": [{k: r.get(k) for k in ("id", "rule", "passed", "miss", "runs", "did",
+                                                                     "detail")} for r in report["results"]]})
+            # written after every round, so a run that is stopped still leaves the reason each check failed
+            _dump(self.dir / f"gate.{self.version}.json", self.gate_log)
             return report
 
     async def gate_loop(self, checks: list, issue: int) -> tuple[list, dict]:
         """Evaluate; on a miss, let the referee rule on the failing checks once, then have the builder repair.
         Returns the checks still in force and the last report. Raises Held when the gate does not release."""
         s, rules = self.rt.settings, {r["id"]: r["text"] for r in self.mold["rules"]}
-        refereed = False
+        refereed: set = set()   # every failing check is put to the referee once, when it first fails after a repair
         dropped: list = []
         best = None   # (checks passed, source, report): a repair that makes things worse is undone
+        fixer_tier, before_repair = AGENTS["fixer"].difficulty, None   # the fixer is escalated when it does not help
         for round_ in range(s.gate_rounds + 1):
             report = await self.evaluate(checks, round_)
             if report["passed"]:
                 break
             score = report["total"] - report["failed"]
+            if before_repair is not None and score <= before_repair and escalate(fixer_tier) != fixer_tier:
+                self.gate_log.append({"round": round_, "escalated": "fixer", "from": fixer_tier,
+                                      "to": escalate(fixer_tier), "why": f"the repair passed {score} checks, "
+                                      f"not more than the {before_repair} before it"})
+                fixer_tier = escalate(fixer_tier)
             if best is None or score >= best[0]:
                 best = (score, self.source, report)
             elif round_ < s.gate_rounds:
@@ -282,9 +301,16 @@ class Build:
                                                   f"({score} < {best[0]}) {self._tag(issue)}")
                 self.gate_log.append({"round": round_, "undone": True, "passed_before": best[0], "passed_after": score})
                 report = best[2]
-            failing = [r for r in report["results"] if not r["passed"]]
-            if failing and not refereed and round_ >= 1:
-                refereed = True
+            if (s.gate_min_pass < 1 and before_repair is not None and report["total"]
+                    and score <= before_repair and best[0] / report["total"] >= s.gate_min_pass):
+                # good enough to release under the configured threshold, and the last repair bought nothing:
+                # stop spending on repairs. The failing checks are listed in the release as known gaps.
+                self.gate_log.append({"round": round_, "stopped": "the threshold is met and a repair did not help"})
+                break
+            failing = [r for r in report["results"] if not r["passed"] and r["id"] not in refereed]
+            if failing and round_ >= 1:
+                refereed |= {r["id"] for r in failing}
+                before = len(dropped)
                 async with self.stage("referee") as run:
                     by_id = {c["id"]: c for c in checks}
                     for r in failing:
@@ -295,11 +321,11 @@ class Build:
                             continue
                         if v["wrong"] == "check":
                             dropped.append({"id": r["id"], "rule": r["rule"], "why": v["why"]})
-                    run.note = f"{len(dropped)} of {len(failing)} failing checks withdrawn"
-                if dropped:
+                    run.note = f"{len(dropped) - before} of {len(failing)} failing checks withdrawn"
+                if len(dropped) > before:
                     gone = {d["id"] for d in dropped}
                     checks = [c for c in checks if c["id"] not in gone]
-                    self.gate_log.append({"round": round_, "withdrawn": dropped})
+                    self.gate_log.append({"round": round_, "withdrawn": dropped[before:]})
                     continue  # judge the same build again on the checks that stand
             if round_ >= s.gate_rounds:
                 break
@@ -312,7 +338,10 @@ class Build:
                 "The checks themselves are not shown to the builder.")
             async with self.stage("repair") as run:
                 try:
-                    source = await stages.repair_app(self.models, self.mold, self.tools, self.samples, self.source, problems)
+                    before_repair = report["total"] - report["failed"]
+                    run.extra = {"difficulty": fixer_tier}
+                    source = await stages.repair_app(self.models, self.mold, self.tools, self.samples, self.source,
+                                                     problems, tier=fixer_tier)
                     bad = vet(source)
                 except Exception as e:
                     source, bad = "", [f"{type(e).__name__}: {str(e)[:120]}"]

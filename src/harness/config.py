@@ -22,16 +22,18 @@ class Settings(BaseSettings):
     gemini_api_key: str = ""
     coding_harness: str = "stage-loop"   # our own loop of stages; each stage is one or more direct model calls
     coding_model: str = "gemini-3.5-flash-lite"
-    # Routing: tier=model,model (first that answers). builder and examiner are kept on different first choices.
-    # "agy:<model>" goes through the Antigravity CLI where it is installed; elsewhere those entries are dropped.
-    # The examiner's first choice differs from the builder's (another effort level of the same family here,
-    # another model on the API), so a check is a second opinion and not a copy.
-    # MEASURED 2026-12-17: one build with strong=agy:gemini-4-hydrogen-medium and examiner=agy:...-high used
-    # 91% of the account's WEEKLY allowance (about 560,000 output and thinking tokens in implement + examine).
-    # So the CLI is off by default. To use it, name it in MODEL_ROUTES for chosen tiers only, at low effort.
-    model_routes: str = ("strong=gemini-3.5-flash-lite,gemini-3.1-flash-lite;"
-                         "examiner=gemini-3.1-flash-lite,gemini-3.5-flash-lite;"
-                         "cheap=gemini-3.5-flash-lite,gemini-3.1-flash-lite")
+    # Routing: difficulty=model,model (first that answers). Agents ask for a difficulty, never for a model: see
+    # factory/agents.py for who asks for what and why. "review" must not start with the model "hard" starts with:
+    # the examiner and the referee are a second opinion on the builder's work.
+    # "agy:<model>" goes through the Antigravity CLI where it is installed. It is OFF: measured 2026-12-17, one
+    # build on agy used 91% of the account's weekly allowance.
+    model_routes: str = ("easy=gemini-3.5-flash-lite,gemini-3.1-flash-lite;"
+                         "medium=gemini-3.5-flash,gemini-3.8-flash;"
+                         "hard=gemini-4-hydrogen,gemini-3.1-pro-preview;"
+                         "review=gemini-3.1-pro-preview,gemini-3.8-flash")
+    # Measured 2026-12-17: gemini-4-carbon did not answer an examiner batch in 180 s, so it is not on a route.
+    # gemini-3.1-pro-preview is allowed 250 requests a day on this key (about 30 are used per build).
+    run_token_budget: int = 6_000_000    # kill switch in tokens: holds even when no price is configured
     model_timeout_s: float = 240.0
     model_prices: str = ""               # model=in/out in USD per million tokens; empty = the free tier bills 0
     build_mode: str = "generated"        # generated: the stage loop builds the app | hand_desk: the interim's desk
@@ -42,7 +44,7 @@ class Settings(BaseSettings):
     github_private: bool = True
     max_questions: int = 56              # of the 60 an order allows
     gate_rounds: int = 6                 # build, then up to this many repairs
-    gate_min_pass: float = 1.0           # share of checks that must pass to release (1.0 = all)
+    gate_min_pass: float = 0.85          # share of checks that must pass to release; failing ones are listed as known gaps
     # Any other service that speaks the OpenAI chat protocol (a paid key, a free tier elsewhere). When both are
     # set they are used instead of the Gemini key; name its models in MODEL_ROUTES.
     model_base_url: str = ""

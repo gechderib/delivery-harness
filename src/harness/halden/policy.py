@@ -1,7 +1,7 @@
 """Policy values as versioned config. The rules (R1-R12) live in engine.py; the NUMBERS live here, so a policy
 change is a new version of this config, not a code change. Source of v1: the Week 2 brief and the people's answers.
 Source of v2: the holiday change order. Amounts are US cents."""
-from dataclasses import asdict, dataclass, replace
+from dataclasses import asdict, dataclass
 from datetime import date, datetime
 from zoneinfo import ZoneInfo
 

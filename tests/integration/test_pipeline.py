@@ -11,7 +11,9 @@ from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 
 
 from harness.halden import selftest
-from harness.halden.policy import POLICY_V1, replace
+from dataclasses import replace
+
+from harness.halden.policy import POLICY_V1
 from harness.halden.discovery import ask_all
 from harness.door.front_door import FrontDoor
 from harness.db.models import Base, Delivery

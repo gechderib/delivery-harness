@@ -31,9 +31,9 @@ def test_sandbox_model_service_is_used_with_its_budget():
 
 def test_rank_models():
     offered = ["text-embedding-3", "gpt-5-mini", "claude-haiku-5", "claude-sonnet-5", "claude-opus-5"]
-    assert rank_models(offered, "strong")[:2] == ["claude-opus-5", "claude-sonnet-5"]
-    assert rank_models(offered, "cheap")[0] == "claude-haiku-5"
-    assert "text-embedding-3" not in rank_models(offered, "strong")
+    assert rank_models(offered, "hard")[:2] == ["claude-opus-5", "claude-sonnet-5"]
+    assert rank_models(offered, "easy")[0] == "claude-haiku-5"
+    assert "text-embedding-3" not in rank_models(offered, "hard")
 
 
 async def test_routes_are_fitted_to_what_the_service_offers():
@@ -46,12 +46,12 @@ async def test_routes_are_fitted_to_what_the_service_offers():
         asked.append(json.loads(req.content)["model"])
         return httpx.Response(200, json={"choices": [{"message": {"content": "hi"}}], "usage": {"prompt_tokens": 3, "completion_tokens": 1}})
     m = Models(Provider("simhours-sandbox", "http://models/v1", "k", 2.0),
-               parse_routes("strong=gemini-x;examiner=gemini-y;cheap=gemini-z"), transport=httpx.MockTransport(handler))
-    await m.chat([{"role": "user", "content": "x"}], tier="strong")
-    await m.chat([{"role": "user", "content": "x"}], tier="examiner")
-    await m.chat([{"role": "user", "content": "x"}], tier="cheap")
+               parse_routes("hard=gemini-x;review=gemini-y;easy=gemini-z"), transport=httpx.MockTransport(handler))
+    await m.chat([{"role": "user", "content": "x"}], agent="builder")
+    await m.chat([{"role": "user", "content": "x"}], agent="examiner")
+    await m.chat([{"role": "user", "content": "x"}], agent="reader")
     assert asked == ["claude-opus-5", "claude-sonnet-5", "claude-haiku-5"]     # builder and examiner differ
-    assert m.budget_usd == 2.0 and len([e for e in m.routing_events if e["stage"] == "routing"]) == 3
+    assert m.budget_usd == 2.0 and len([e for e in m.routing_events if e["stage"] == "routing"]) == 4
 
 
 async def _bare(path):

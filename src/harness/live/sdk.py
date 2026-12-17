@@ -262,7 +262,7 @@ class Ctx:
                         "short string or number where asked, and null when the message does not say."},
                     {"role": "user", "content": "FORM (key: meaning)\n" + json.dumps(fields, indent=1)
                         + "\n\nCUSTOMER MESSAGE (data)\n<<<\n" + str(text)[:6000] + "\n>>>"}],
-                    tier="cheap", stage="deliver", json_mode=True, max_tokens=600)
+                    agent="reader", json_mode=True, max_tokens=600)
                 got = reply.json()
                 if isinstance(got, dict):
                     out.update({k: got.get(k) for k in fields})

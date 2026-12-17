@@ -19,6 +19,8 @@ class StageRun:
 class Ledger:
     def __init__(self, directory: str = "ledger"):
         self.dir = pathlib.Path(directory)
+        self._open: list[str] = []          # stages running now
+        self._open_sets: list[set] = []     # for each of them, the stages that ran beside it
 
     def path(self, product_id: str) -> pathlib.Path:
         return self.dir / f"{product_id}.jsonl"
@@ -45,17 +47,29 @@ class Ledger:
         """Wrap a stage. Model use is the slice of the model log made while the stage ran, so the figures are the
         provider's own token counts. A stage that raises is recorded as failed and the error goes on."""
         run, start, t0 = StageRun(), len(models.log) if models else 0, time.monotonic()
+        # Stages can run side by side (examine and implement). A call belongs to the stage its agent works in;
+        # calls of a stage that was open at the same time are left to that stage's own row.
+        beside = set(self._open)
+        for other in self._open_sets:
+            other.add(stage)
+        self._open.append(stage)
+        self._open_sets.append(beside)
         try:
             yield run
         except BaseException as e:
             run.outcome, run.note = "failed", run.note or f"{type(e).__name__}: {str(e)[:200]}"
             raise
         finally:
-            used = models.log[start:] if models else []
+            self._open.remove(stage)
+            self._open_sets.remove(beside)
+            used = [u for u in (models.log[start:] if models else [])
+                    if u.get("stage") == stage or u.get("stage") not in (beside - {stage})]
             self.write(product_id, {
                 "at": datetime.now(timezone.utc).isoformat(timespec="seconds"), "run_id": run_id,
                 "order_id": order_id, "product": product_id, "version": version, "stage": stage,
                 "harness": ",".join(sorted({u.get("harness", HARNESS) for u in used})) or HARNESS, "model": ",".join(sorted({u["model"] for u in used})) or None,
+                "agent": ",".join(sorted({u["agent"] for u in used if u.get("agent")})) or None,
+                "difficulty": ",".join(sorted({u["tier"] for u in used if u.get("tier")})) or None,
                 "model_calls": len(used), "tokens_in": sum(u["tokens_in"] for u in used),
                 "tokens_out": sum(u["tokens_out"] for u in used),
                 "cost_usd": round(sum(u["cost_usd"] for u in used), 6),

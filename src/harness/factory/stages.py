@@ -1,19 +1,20 @@
-"""The model-driven stages of a build. Each is a function that takes what it may see and returns data.
+"""The stages of the loop. Each stage is the work of one AGENT (factory/agents.py), and the agent's difficulty
+decides the model it is routed to. Prompts in, structured answers out.
 
-  discover   ask the client's people until we know enough           (strong model)
-  explore    learn the services' real answers on the practice copy  (strong model + plain calls)
-  analyse    turn the request and the answers into a mold           (strong model)
-  examine    write checks from the mold's rules                     (examiner model: not the builder's route)
-  implement  write the app from the mold                            (builder model)
-  repair     fix the app from the gate's feedback                   (builder model)
-  referee    a failed check: is the check wrong, or the app?        (examiner model)
-  change     apply a change order to the mold                       (strong model)
-
-What each stage is GIVEN is the point: `implement` and `repair` never receive a check. They receive the mold, the
-tool list, sample answers, and (repair only) gate.feedback(): the rule and the kind of miss."""
+  stage      agent         what it does
+  discover   interviewer   ask the client's people until we know enough
+  explore    explorer      learn the services' real answers on the practice copy
+  analyse    analyst       turn the request and the answers into a mold; apply a change order to a mold
+  examine    examiner      write checks from the mold's rules (a different model from the builder's)
+  implement  builder       write the app from the mold
+  repair     fixer         correct the app from the gate's report (escalated when a repair does not help)
+  referee    referee       a failed check: is the check wrong, or the app?
+"""
 import json
 import logging
+import pathlib
 import re
+import time
 
 from harness.factory.llm import ModelError, Models, parse_code
 
@@ -28,18 +29,24 @@ def _j(o, limit: int = 0) -> str:
     return s if not limit or len(s) <= limit else s[:limit] + "\n... (cut)"
 
 
-async def _json(models: Models, stage: str, system: str, user: str, tier: str = "strong", max_tokens: int = 8000):
+async def _json(models: Models, agent: str, system: str, user: str, max_tokens: int = 8000, tier: str = ""):
     """One JSON answer; a broken one is asked for once more."""
     msgs = [{"role": "system", "content": system}, {"role": "user", "content": user}]
     for attempt in range(2):
-        reply = await models.chat(msgs, tier=tier, stage=stage, json_mode=True, max_tokens=max_tokens)
+        reply = await models.chat(msgs, agent=agent, tier=tier, json_mode=True, max_tokens=max_tokens)
         try:
             return reply.json()
         except ModelError as e:
-            log.warning("%s: %s (attempt %d)", stage, e, attempt + 1)
+            log.warning("%s: %s (attempt %d)", agent, e, attempt + 1)
+            try:
+                d = pathlib.Path(models.workdir) / "build" / "unparsed"
+                d.mkdir(parents=True, exist_ok=True)
+                (d / f"{agent}-{time.time_ns()}.txt").write_text(reply.text)
+            except OSError:
+                pass
             msgs = msgs[:2] + [{"role": "assistant", "content": reply.text[:2000]},
                                {"role": "user", "content": "That was not valid JSON. Send the complete JSON object only."}]
-    raise ModelError(f"{stage}: no valid JSON after two tries")
+    raise ModelError(f"{agent}: no valid JSON after two tries")
 
 
 def _items(out, name: str) -> list:
@@ -106,7 +113,7 @@ async def plan_questions(models: Models, request: str, brief: str, people: list,
             f"ASKED SO FAR\n{_j(qa) if qa else '(nothing yet)'}\n\n{ask}\n\n"
             'Answer as JSON: {"still_unknown": ["..."], "questions": [{"key": "short_snake_case_topic", '
             '"persona": "<a person id from PEOPLE>", "question": "..."}]}')
-    out = await _json(models, "discover", DISCOVER, user)
+    out = await _json(models, "interviewer", DISCOVER, user)
     seen = {q["key"] for q in qa}
     good = []
     for q in _items(out, "questions")[:budget]:
@@ -148,7 +155,7 @@ async def plan_calls(models: Models, tools: list, seen: list, hints: str, mutati
             f"WHAT THE CLIENT'S PEOPLE SAID ABOUT IDS AND SYSTEMS\n{hints[:3000] or '(nothing)'}\n\n"
             f"CALLS MADE SO FAR AND THEIR ANSWERS\n{_j(seen, 14000) if seen else '(none)'}\n\n{what}\n"
             'Answer as JSON: {"calls": [{"tool": "name", "args": {...}}]}')
-    out = await _json(models, "explore", EXPLORE, user, max_tokens=3000)
+    out = await _json(models, "explorer", EXPLORE, user, max_tokens=6000)
     names = {t["name"]: t for t in tools}
     return [c for c in _items(out, "calls")[:budget]
             if isinstance(c, dict) and c.get("tool") in names and isinstance(c.get("args", {}), dict)
@@ -168,6 +175,11 @@ and checked against. Everything downstream trusts it, so:
   with the reason and what the alternatives were. Never present a guess as a confirmed rule. There are always
   gaps: what to do when a message is unclear, when a rule's order of steps was not said, when two rules meet,
   when a lookup finds nothing, how long to wait for an approval. List each one you had to decide.
+- A request that is SILENT on a detail is not an unclear request. Unless a person said to ask, a detail the
+  request does not mention is taken as the usual case (the item is as it was sold; nothing special happened),
+  and the app acts. Asking the customer is for what a rule says must be known before acting, or for a choice
+  only the customer can make. Stopping to ask every customer is not the cautious option: it leaves the work
+  undone. Write this as one of the defaults, naming the details taken as usual.
 - Do not invent rules, people, tools or fields. Use only tool names from TOOLS."""
 
 MOLD_SHAPE = """{
@@ -189,7 +201,7 @@ async def write_mold(models: Models, request: str, brief: str, qa: list, tools: 
     user = (f"ORDER TEXT\n{request}\n\nBRIEF\n{brief[:8000]}\n\nCONVERSATION (key, persona, question, answer)\n{_j(qa)}\n\n"
             f"TOOLS\n{_j(tools)}\n\nSAMPLE ANSWERS FROM THE PRACTICE COPY\n{_j(samples, 9000)}\n\n"
             f"Write the mold as one JSON object of exactly this shape:\n{MOLD_SHAPE}")
-    out = await _json(models, "analyse", ANALYSE, user, max_tokens=12000)
+    out = await _json(models, "analyst", ANALYSE, user, max_tokens=32000)
     if not isinstance(out, dict):
         raise ModelError("analyse: the mold is not a JSON object")
     return out
@@ -207,7 +219,7 @@ async def change_mold(models: Models, mold: dict, change_text: str, order_id: st
     user = (f"CURRENT MOLD\n{_j(keep)}\n\nCHANGE ORDER {order_id} (virtual time {now})\n{change_text}\n\n"
             "Return the complete new mold as one JSON object of the same shape, plus a key "
             '"changes": [{"what": "rule id or param name", "was": "...", "now": "..."}].')
-    out = await _json(models, "analyse", CHANGE, user, max_tokens=12000)
+    out = await _json(models, "analyst", CHANGE, user, max_tokens=32000)
     if not isinstance(out, dict) or not out.get("rules"):
         raise ModelError("analyse: the changed mold is not a JSON object with rules")
     return out
@@ -231,7 +243,12 @@ A check is a scene: what the client's systems hold, the delivery that arrives, a
   payload must carry the id the app was given; the harness fills it in.
 - `expect.calls`: the mutating calls that MUST have happened, with only the argument values that matter (the
   amount in cents, the status, the line). Leave free text out.
-- `expect.no_calls`: mutating tools that must NOT have been called in this scene.
+- `expect.no_calls`: mutating tools that must NOT have been called AT ALL in this scene (money that must not
+  move, a hand-off that must not happen). A tool the app also uses in the ordinary course (setting a status,
+  replying, adding a note) does not belong here: to forbid one value, expect the right value under `calls`.
+- The mold's `defaults` are decisions already taken (the order of deductions and caps, what a silent request
+  means): work them out the same way. Where the rules and defaults leave an order of steps truly open, do not
+  build a scene whose expected amount depends on it.
 - `expect.status`: "handled" when the app finished, "deferred" when it must wait (approval, more information).
 - `money`: true when the scene could move money.
 - RULES COMBINE. A scene written for one rule is still subject to every other rule: fees and deductions still
@@ -260,27 +277,50 @@ async def write_checks(models: Models, mold: dict, rule_ids: list, tools: list, 
             f"TOOLS\n{_j(tools)}\n\nSAMPLE ANSWERS (copy these shapes)\n{_j(samples, 9000)}\n\n"
             f"Write checks for THESE rules only: {_j(rules)}\nIds start with {prefix}.\n"
             f"Answer as one JSON object of this shape:\n{CHECK_SHAPE}")
-    out = await _json(models, "examine", EXAMINE, user, tier="examiner", max_tokens=12000)
+    out = await _json(models, "examiner", EXAMINE, user, max_tokens=32000)
     return clean_checks(_items(out, "checks"), tools, prefix)
 
 
+FREE_TEXT = {"reason", "note", "text", "message", "body", "subject", "comment", "description", "title", "memo"}
+OUTAGE = re.compile(r"\b(50[0-9]|429|timeout|timed out|unavailable|rate.?limit|overload)", re.I)
+
+
+def _firm_args(args) -> dict:
+    """The argument values a check may insist on: ids, amounts, flags, statuses. Wording is the app's own
+    (a reason, a note, a message), so a sentence the examiner made up is not held against it."""
+    return {k: v for k, v in (args or {}).items()
+            if k not in FREE_TEXT and not (isinstance(v, str) and (" " in v.strip() or len(v) > 60))}
+
+
+def _known_ids(args: dict, scene_text: str) -> dict:
+    """Drop an expected id the scene never mentions: the client's systems make such ids up when they act (a
+    label number, an approval number), so the examiner cannot know them."""
+    return {k: v for k, v in args.items()
+            if not ((k == "id" or k.endswith("_id")) and isinstance(v, str) and v and "<" not in v
+                    and json.dumps(v)[1:-1] not in scene_text)}
+
+
 def clean_checks(checks: list, tools: list, prefix: str = "C") -> list:
-    """Keep only checks the gate can run: known tools, a delivery, something expected."""
+    """Keep only checks the gate can run: known tools, a delivery, something expected. Remove what a check
+    cannot fairly demand: free wording in a call, and a service outage (retries are the SDK's work, proven by
+    the SDK's own tests, so an outage in a scene only tests whether the scene was written the SDK's way)."""
     names = {t["name"]: t for t in tools}
     good = []
     for n, c in enumerate(checks):
         if not isinstance(c, dict):
             continue
         d, exp = c.get("delivery") or {}, c.get("expect") or {}
-        calls = [x for x in (exp.get("calls") or []) if isinstance(x, dict) and x.get("tool") in names]
+        scene_text = json.dumps([c.get("world"), d, c.get("then")], default=str)
+        calls = [{**x, "args": _known_ids(_firm_args(x.get("args")), scene_text)} for x in (exp.get("calls") or [])
+                 if isinstance(x, dict) and x.get("tool") in names]
         if not d.get("kind") or not isinstance(d.get("payload", {}), dict):
             continue
         if len(calls) != len(exp.get("calls") or []):
             continue  # it expects a tool that does not exist: the check is wrong, not the app
         if not calls and not exp.get("no_calls") and not exp.get("status"):
             continue
-        world = {t: [s for s in v if isinstance(s, dict)] for t, v in (c.get("world") or {}).items()
-                 if t in names and isinstance(v, list)}
+        world = {t: [s for s in v if isinstance(s, dict) and not OUTAGE.search(str(s.get("error") or ""))]
+                 for t, v in (c.get("world") or {}).items() if t in names and isinstance(v, list)}
         good.append({"id": f"{prefix}{n + 1}", "rule": str(c.get("rule") or "?"), "title": str(c.get("title") or "")[:200],
                      "money": bool(c.get("money")), "working": str(c.get("working") or "")[:800], "world": world,
                      "delivery": {"kind": d["kind"], "payload": d.get("payload") or {}, "virtual_now": d.get("virtual_now")},
@@ -295,13 +335,15 @@ against the app. Decide from the RULES alone which of the two is wrong. Rules co
 order, say whether it applies to this scene, and only then work out what a correct app must do (fees and \
 deductions come off, caps apply, an amount above the limit waits for approval before any payment). A check whose \
 expected result ignores a rule that applies is a wrong check. \
+A check lists only what MUST have happened and what must NOT: anything it does not mention (a reply, a note, a \
+status, a label) is allowed, so never call a check wrong for what it leaves out. Judge only what it demands. \
 Answer as JSON: {"working": "...", "wrong": "check" | "app", "why": "one sentence"}"""
 
 
 async def referee(models: Models, mold: dict, check: dict, result: dict) -> dict:
     user = (f"RULES\n{_j(mold.get('rules'))}\n\nPARAMS\n{_j(mold.get('params'))}\n\nTHE CHECK\n{_j(check)}\n\n"
             f"WHAT THE APP DID\n{result.get('miss')}\n{result.get('detail')}")
-    out = await _json(models, "referee", REFEREE, user, tier="examiner", max_tokens=2000)
+    out = await _json(models, "referee", REFEREE, user, max_tokens=8000)
     out = out if isinstance(out, dict) else {}
     return {"wrong": "check" if str(out.get("wrong")).lower() == "check" else "app", "why": str(out.get("why") or "")[:300]}
 
@@ -415,12 +457,12 @@ def _build_brief(mold: dict, tools: list, samples: list) -> str:
             f"SAMPLE ANSWERS FROM THE CLIENT'S SYSTEMS (real shapes: read fields exactly as they appear here)\n{_j(samples, 12000)}")
 
 
-async def _code(models: Models, stage: str, messages: list) -> str:
+async def _code(models: Models, agent: str, messages: list, tier: str = "") -> str:
     """A Python file that loads. One that does not is sent back with the reason, up to twice."""
     from harness.live.apphost import vet
     msgs, source, problems = list(messages), "", ["no answer"]
     for _ in range(3):
-        reply = await models.chat(msgs, tier="strong", stage=stage, max_tokens=14000)
+        reply = await models.chat(msgs, agent=agent, tier=tier, max_tokens=40000)
         try:
             source = parse_code(reply.text)
             problems = vet(source)
@@ -428,22 +470,24 @@ async def _code(models: Models, stage: str, messages: list) -> str:
             source, problems = "", [str(e)]
         if not problems:
             return source
-        log.warning("%s: the file does not load (%s); asking again", stage, problems[0])
+        log.warning("%s: the file does not load (%s); asking again", agent, problems[0])
         msgs = list(messages) + [{"role": "assistant", "content": reply.text[:30000]},
                                  {"role": "user", "content": "That file cannot be loaded: " + "; ".join(problems[:5])
                                   + ". Send the complete corrected file in one ```python block and nothing else."}]
-    raise ModelError(f"{stage}: no loadable file after three tries ({problems[0]})")
+    raise ModelError(f"{agent}: no loadable file after three tries ({problems[0]})")
 
 
 async def write_app(models: Models, mold: dict, tools: list, samples: list) -> str:
-    return await _code(models, "implement", [
+    return await _code(models, "builder", [
         {"role": "system", "content": IMPLEMENT},
         {"role": "user", "content": _build_brief(mold, tools, samples)
             + "\n\nWrite the complete app file. Answer with one ```python block and nothing else."}])
 
 
-async def repair_app(models: Models, mold: dict, tools: list, samples: list, source: str, problems: str) -> str:
-    return await _code(models, "repair", [
+async def repair_app(models: Models, mold: dict, tools: list, samples: list, source: str, problems: str,
+                     tier: str = "") -> str:
+    """`tier`: set by the gate loop when the fixer is escalated (see factory/agents.py)."""
+    return await _code(models, "fixer", tier=tier, messages=[
         {"role": "system", "content": IMPLEMENT},
         {"role": "user", "content": _build_brief(mold, tools, samples)
             + f"\n\nYOUR CURRENT APP\n```python\n{source}```\n\nIT FAILED THE GATE. What the gate reported:\n{problems}\n\n"
@@ -452,7 +496,7 @@ async def repair_app(models: Models, mold: dict, tools: list, samples: list, sou
 
 
 async def change_app(models: Models, mold: dict, tools: list, samples: list, source: str, changes: list) -> str:
-    return await _code(models, "implement", [
+    return await _code(models, "builder", [
         {"role": "system", "content": IMPLEMENT},
         {"role": "user", "content": _build_brief(mold, tools, samples)
             + f"\n\nTHE LIVE APP (built from the previous mold)\n```python\n{source}```\n\n"

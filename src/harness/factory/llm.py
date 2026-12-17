@@ -30,6 +30,8 @@ from dataclasses import dataclass, field
 
 import httpx
 
+from harness.factory.agents import AGENTS
+
 log = logging.getLogger("harness.llm")
 GEMINI_OPENAI = "https://generativelanguage.googleapis.com/v1beta/openai"
 SKIP_STATUS = {400, 404, 408, 409, 429, 500, 502, 503, 504, 529}  # this model cannot answer now: try the next
@@ -111,12 +113,20 @@ def parse_prices(spec: str) -> dict:
     return out
 
 
+OLD_NAMES = {"cheap": "easy", "strong": "hard", "examiner": "review"}   # the names routes had before agents
+
+
 def parse_routes(spec: str) -> dict:
-    """'strong=a,b;cheap=c' -> {'strong': ['a','b'], 'cheap': ['c']}."""
+    """'hard=a,b;easy=c' -> {'hard': ['a','b'], 'easy': ['c'], ...}. A difficulty with no route of its own
+    borrows one: medium from hard, review from hard, easy from medium (see factory/agents.py)."""
     out = {}
     for part in filter(None, (p.strip() for p in (spec or "").split(";"))):
         tier, _, models = part.partition("=")
-        out[tier.strip()] = [m.strip() for m in models.split(",") if m.strip()]
+        tier = OLD_NAMES.get(tier.strip(), tier.strip())
+        out[tier] = [m.strip() for m in models.split(",") if m.strip()]
+    for tier, lend in (("hard", "medium"), ("medium", "hard"), ("review", "hard"), ("easy", "medium")):
+        if not out.get(tier) and out.get(lend):
+            out[tier] = list(out[lend])
     return out
 
 
@@ -145,6 +155,8 @@ def _num(v) -> float | None:
 
 
 AGY = "agy:"
+# Thinking is billed as output and shares the answer's length limit. Easy work gets little of it.
+EFFORT = {"easy": "low", "medium": "low", "hard": "medium", "review": "medium"}
 # Words in a model's name, best first. Used only on a provider whose models we did not choose (fit_routes).
 STRONG_WORDS = ("opus", "sonnet", "gpt-5", "pro", "o3", "o4", "gpt-4.1", "gpt-4o", "large", "flash", "haiku", "mini")
 CHEAP_WORDS = ("haiku", "flash-lite", "nano", "mini", "flash", "lite", "small", "sonnet")
@@ -154,13 +166,13 @@ NOT_CHAT = ("embed", "whisper", "tts", "image", "audio", "moderation", "rerank",
 def rank_models(offered: list[str], tier: str) -> list[str]:
     """The provider's chat models, the most suitable for the tier first. Names it gives no hint for keep
     the provider's own order at the end."""
-    words = CHEAP_WORDS if tier == "cheap" else STRONG_WORDS
+    words = CHEAP_WORDS if tier == "easy" else STRONG_WORDS
     chat = [m for m in offered if m and not any(w in m.lower() for w in NOT_CHAT)]
 
     def score(m: str) -> tuple:
         low = m.lower()
         hit = next((i for i, w in enumerate(words) if w in low), len(words))
-        if tier != "cheap" and any(w in low for w in ("mini", "nano", "lite")) and hit < words.index("flash"):
+        if tier != "easy" and any(w in low for w in ("mini", "nano", "lite")) and hit < words.index("flash"):
             hit = words.index("flash")          # "gpt-5-mini" is not the strong choice
         return (hit, chat.index(m))
     return sorted(chat, key=score)
@@ -196,7 +208,8 @@ class Models:
 
     def __init__(self, provider: Provider | None, routes: dict, prices: dict | None = None,
                  budget_usd: float = 5.0, transport: httpx.AsyncBaseTransport | None = None, timeout: float = 180,
-                 workdir: str = "workdir"):
+                 workdir: str = "workdir", token_budget: int = 0):
+        self.token_budget = token_budget       # a second kill switch that needs no prices
         self.agy = shutil.which("agy") is not None and transport is None
         if not self.agy:  # the CLI is not on this machine (the sandbox, a container): its entries cannot be used
             routes = {t: [m for m in ms if not m.startswith(AGY)] for t, ms in routes.items()}
@@ -235,8 +248,10 @@ class Models:
                 self.routes[tier] = keep
                 continue
             ranked = rank_models(offered, tier)
-            if tier == "examiner" and len(ranked) > 1 and ranked[0] == (self.routes.get("strong") or [""])[0]:
+            if tier == "review" and len(ranked) > 1 and ranked[0] == (self.routes.get("hard") or [""])[0]:
                 ranked = ranked[1:] + ranked[:1]     # a second opinion: not the builder's first choice
+            if tier == "medium" and len(ranked) > 2:
+                ranked = ranked[1:] + ranked[:1]     # the next one down from the strongest
             self.routes[tier] = ranked[:3]
             self.routing_events.append({"t": time.time(), "stage": "routing", "tier": tier,
                                         "from": route[0] if route else "", "to": ranked[0] if ranked else "",
@@ -254,17 +269,26 @@ class Models:
             log.warning("could not list models: %s", e)
             return []
 
-    async def chat(self, messages: list[dict], *, tier: str = "strong", stage: str = "", json_mode: bool = False,
-                   max_tokens: int = 8000, temperature: float = 0.0, patience: int | None = None) -> Reply:
-        """`patience`: how many times the whole route is tried, with a growing wait between. Build stages can
-        wait out a provider's busy minute (default 4); a live delivery cannot (the cheap tier defaults to 1)."""
+    async def chat(self, messages: list[dict], *, agent: str = "", tier: str = "", stage: str = "",
+                   json_mode: bool = False, max_tokens: int = 8000, temperature: float = 0.0,
+                   patience: int | None = None) -> Reply:
+        """One call by one agent. The agent's difficulty picks the route; `tier` overrides it (an escalation).
+        `patience`: how many times the whole route is tried, with a growing wait between. Build stages can
+        wait out a provider's busy minute (default 4); a live delivery cannot (default 1, 25 s)."""
+        who = AGENTS.get(agent)
+        tier = OLD_NAMES.get(tier, tier) or (who.difficulty if who else "hard")
+        stage = stage or (who.stage if who else "")
+        live = stage == "deliver"
         if self.killed or self.spent_usd >= self.budget_usd:
             self.killed = True
             raise BudgetExceeded(f"model budget of ${self.budget_usd:.2f} is spent (${self.spent_usd:.4f})")
+        if self.token_budget and self.tokens_in + self.tokens_out >= self.token_budget:
+            self.killed = True
+            raise BudgetExceeded(f"token budget of {self.token_budget:,} is spent")
         await self.fit_routes()
         route = self.routes.get(tier) or next(iter(self.routes.values()), [])
         tried, started = [], time.monotonic()
-        rounds = patience if patience is not None else (1 if tier == "cheap" else 4)
+        rounds = patience if patience is not None else (1 if live else 4)
         for round_ in range(rounds):
             for model in route:
                 if round_ == 0 and self._cool.get(model, 0) > time.monotonic():
@@ -284,24 +308,26 @@ class Models:
                     tin = int(u.get("input_tokens") or 0)
                     tout = int(u.get("output_tokens") or 0) + int(u.get("thinking_tokens") or 0)
                     return self._answered(str(data["response"]), model, "antigravity-cli", tin, tout, 0.0,
-                                          tried, route, stage, tier, started)
+                                          tried, route, stage, tier, started, agent)
                 if self.provider is None:
                     tried.append((model, "no model API is configured"))
                     continue
                 body = {"model": model, "messages": messages, "temperature": temperature, "max_tokens": max_tokens}
+                if EFFORT.get(tier) and self.provider.name == "gemini":
+                    body["reasoning_effort"] = EFFORT[tier]    # how long the model may think before it writes
                 if json_mode:
                     body["response_format"] = {"type": "json_object"}
                 try:
                     r = await self._http.post(self.provider.base_url + "/chat/completions", json=body,
                                               headers={"Authorization": f"Bearer {self.provider.api_key}"},
-                                              timeout=25 if tier == "cheap" and rounds == 1 else self.timeout)
+                                              timeout=25 if live and rounds == 1 else self.timeout)
                 except httpx.HTTPError as e:
                     tried.append((model, f"no answer in {self.timeout:.0f}s" if isinstance(e, httpx.TimeoutException)
                                   else f"network: {type(e).__name__}"))
                     self._cool[model] = time.monotonic() + 300
                     continue
-                if r.status_code == 400 and re.search(r"max_tokens|max_completion_tokens|temperature", r.text):
-                    alt = {k: v for k, v in body.items() if k not in ("max_tokens", "temperature")}
+                if r.status_code == 400 and re.search(r"max_tokens|max_completion_tokens|temperature|reasoning", r.text):
+                    alt = {k: v for k, v in body.items() if k not in ("max_tokens", "temperature", "reasoning_effort")}
                     alt["max_completion_tokens"] = max_tokens
                     try:
                         r = await self._http.post(self.provider.base_url + "/chat/completions", json=alt,
@@ -319,27 +345,41 @@ class Models:
                     raise ModelError(f"{model}: {reason}")
                 data = r.json()
                 text = ((data.get("choices") or [{}])[0].get("message") or {}).get("content") or ""
-                if not text.strip():
-                    tried.append((model, "empty answer"))
-                    continue
                 u = data.get("usage") or {}
                 tin, tout = int(u.get("prompt_tokens") or 0), int(u.get("completion_tokens") or 0)
+                # a thinking model bills its thinking as output; it shows only in the total
+                tout = max(tout, int(u.get("total_tokens") or 0) - tin)
                 pin, pout = self.prices.get(model, (0.0, 0.0))
                 cost = _num(u.get("cost")) if u.get("cost") is not None else (tin * pin + tout * pout) / 1e6
+                cut = (data.get("choices") or [{}])[0].get("finish_reason") == "length"
+                if not text.strip() or (cut and (json_mode or agent in ("builder", "fixer"))):
+                    # The answer is unusable (the thinking used up the room, or the text was cut mid-way), but
+                    # it was billed: it goes in the totals and the log so no token is left out of the ledger.
+                    self._count(tin, tout, cost or 0.0)
+                    self.log.append({"stage": stage, "agent": agent, "tier": tier, "model": model, "tokens_in": tin,
+                                     "tokens_out": tout, "cost_usd": cost or 0.0, "seconds": 0.0,
+                                     "harness": "stage-loop", "wasted": "cut at the length limit" if cut else "empty"})
+                    tried.append((model, "answer cut at the length limit" if cut else "empty answer"))
+                    if cut and body.get("max_tokens", 0) < 60000:
+                        body["max_tokens"] = max_tokens = min(body["max_tokens"] * 2, 64000)
+                    continue
                 return self._answered(text, model, self.provider.name, tin, tout, cost or 0.0,
-                                      tried, route, stage, tier, started)
+                                      tried, route, stage, tier, started, agent)
             if round_ < rounds - 1:
                 await asyncio.sleep(0 if self.no_wait else 15 * 2 ** round_)
         raise ModelError("no model on the route answered: " + "; ".join(f"{m}: {w}" for m, w in tried))
 
-    def _answered(self, text, model, provider, tin, tout, cost, tried, route, stage, tier, started) -> Reply:
+    def _count(self, tin: int, tout: int, cost: float) -> None:
         self.calls, self.tokens_in, self.tokens_out = self.calls + 1, self.tokens_in + tin, self.tokens_out + tout
         self.spent_usd += cost
+
+    def _answered(self, text, model, provider, tin, tout, cost, tried, route, stage, tier, started, agent="") -> Reply:
+        self._count(tin, tout, cost)
         if tried and model != route[0]:
-            self.routing_events.append({"t": time.time(), "stage": stage, "tier": tier, "from": route[0],
+            self.routing_events.append({"t": time.time(), "stage": stage, "agent": agent, "tier": tier, "from": route[0],
                                         "to": model, "reason": "; ".join(f"{m}: {w}" for m, w in tried)})
         secs = time.monotonic() - started
-        self.log.append({"stage": stage, "tier": tier, "model": model, "tokens_in": tin, "tokens_out": tout,
+        self.log.append({"stage": stage, "agent": agent, "tier": tier, "model": model, "tokens_in": tin, "tokens_out": tout,
                          "cost_usd": cost, "seconds": round(secs, 3),
                          "harness": "antigravity-cli" if model.startswith(AGY) else "stage-loop"})
         return Reply(text, model, provider, tin, tout, cost, secs, tried)

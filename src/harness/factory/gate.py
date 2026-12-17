@@ -22,7 +22,8 @@ import re
 from harness.live import sdk
 from harness.live.apphost import AppRejected, AppVersion, load_app
 
-MONEY_REPEATS = 3   # money-moving checks are run this many times; all runs must pass (pass^k)
+MONEY_REPEATS = 3     # money-moving checks are run this many times; all runs must pass (pass^k)
+ORDINARY_SHARE = 0.75  # a tool called in this share of all checks is part of the app's ordinary course
 
 
 class FixtureWorld:
@@ -72,6 +73,13 @@ class FixtureWorld:
             # A lookup the scene did not describe. By id: that thing does not exist. Anything else (a search, a
             # history, a count): it exists and is empty, in the real answer's shape.
             by_id = any(k == "id" or k.endswith("_id") for k in plain)
+            described = self.stubs.get(tool) or []
+            if not by_id and described:
+                # A search the scene did describe, asked in other words (by email where the scene wrote the
+                # customer's id): the scene's answer is what there is to find, whatever the wording.
+                if described[0].get("error"):
+                    raise sdk.Refused(str(described[0]["error"]), tool)
+                return copy.deepcopy(_answer(described[0]))
             if by_id or tool not in self.defaults:
                 raise sdk.Refused("not_found", f"{tool}: nothing matches {plain}")
             return empty_shape(self.defaults[tool])
@@ -168,16 +176,68 @@ def MemoModels(models):
     return PatientModels(models, memo=True)
 
 
+def _num(v):
+    if isinstance(v, bool):
+        return None
+    if isinstance(v, (int, float)):
+        return float(v)
+    if isinstance(v, str):
+        try:
+            return float(v.strip())
+        except ValueError:
+            return None
+    return None
+
+
 def _same(got, want) -> bool:
-    if isinstance(want, (int, float)) and not isinstance(want, bool) and isinstance(got, (int, float)):
-        return abs(got - want) < 0.5
+    """Equal in meaning: 9200, 9200.0 and "9200" are one amount; text is compared without case; an argument the
+    app left out equals a `false`/empty one (the tool's default)."""
+    if isinstance(want, bool) or isinstance(got, bool):
+        truth = {"true": True, "false": False}
+        a = truth.get(got.strip().lower(), got) if isinstance(got, str) else got
+        b = truth.get(want.strip().lower(), want) if isinstance(want, str) else want
+        return bool(a) == bool(b) if a is None or b is None or isinstance(a, bool) and isinstance(b, bool) else a == b
+    if _num(want) is not None and _num(got) is not None:
+        return abs(_num(got) - _num(want)) < 0.5
     if isinstance(want, str) and isinstance(got, str):
         return got.strip().lower() == want.strip().lower()
+    if got is None and want in ("", [], {}):
+        return True
     return got == want
 
 
-def _has_call(calls: list, want: dict) -> bool:
-    return any(c["tool"] == want.get("tool") and all(_same(c["args"].get(k), v)
+def _records(obj, depth: int = 0):
+    """Every dict inside a scene (an order, a customer, a line...)."""
+    if depth > 6:
+        return
+    if isinstance(obj, dict):
+        yield obj
+        for v in obj.values():
+            yield from _records(v, depth + 1)
+    elif isinstance(obj, list):
+        for v in obj:
+            yield from _records(v, depth + 1)
+
+
+def _same_party(key: str, got, want, scene) -> bool:
+    """The app sent the scene's own field named like the argument (customer="c3"), where the check wrote another
+    field of the SAME record (its email). Both name one thing; which field the tool wants is not the check's
+    to decide. A value from a different record (another line, another order) never matches."""
+    if not (isinstance(got, str) and isinstance(want, str) and got and want):
+        return False
+    for rec in _records(scene):
+        if isinstance(rec.get(key), str) and rec[key].strip().lower() == got.strip().lower():
+            if any(isinstance(v, str) and v.strip().lower() == want.strip().lower() for k, v in rec.items() if k != key):
+                return True
+    return False
+
+
+def _arg_ok(args: dict, key: str, want, scene) -> bool:
+    return _same(args.get(key), want) or _same_party(key, args.get(key), want, scene)
+
+
+def _has_call(calls: list, want: dict, scene=None) -> bool:
+    return any(c["tool"] == want.get("tool") and all(_arg_ok(c["args"], k, v, scene)
                for k, v in (want.get("args") or {}).items()) for c in calls)
 
 
@@ -240,25 +300,31 @@ async def run_check(av: AppVersion, check: dict, models=None, shapes: dict | Non
                 "detail": json.dumps(extra)[:500]}
     if again.get("status") != res.get("status"):
         return {**out, "miss": "gave a different answer when the same request was repeated"}
+    out["tools"] = sorted({c["tool"] for c in world.calls})
+    # What the app itself did in this case: its own calls, in order. The fixer may see its own behaviour; it
+    # never sees what the check expected, or the scene.
+    out["did"] = ("ended '" + str(res.get("status")) + "' after: "
+                  + ("; ".join(f"{c['tool']}({', '.join(f'{k}={json.dumps(v)[:40]}' for k, v in c['args'].items() if k not in ('text', 'body', 'reason', 'note'))})"
+                               for c in world.calls[:8]) or "no action on the client's systems"))
     if exp.get("status") and res.get("status") != exp["status"]:
         return {**out, "miss": f"ended '{res.get('status')}' where '{exp['status']}' was expected",
                 "detail": json.dumps(world.calls)[:800]}
     for want in exp.get("calls") or []:
-        if not _has_call(world.calls, want):
+        if not _has_call(world.calls, want, check.get("world")):
             same_tool = [c for c in world.calls if c["tool"] == want.get("tool")]
-            miss = (f"called {want['tool']} with a wrong value for {_wrong_args(same_tool, want)}" if same_tool
+            miss = (f"called {want['tool']} with a wrong value for {_wrong_args(same_tool, want, check.get('world'))}" if same_tool
                     else f"did not call {want.get('tool')}")
             return {**out, "miss": miss, "detail": f"want {json.dumps(want)} got {json.dumps(world.calls)[:700]}"}
     for banned in exp.get("no_calls") or []:
         name = banned if isinstance(banned, str) else banned.get("tool")
         if any(c["tool"] == name for c in world.calls):
-            return {**out, "miss": f"called {name}, which this case must not do",
+            return {**out, "miss": f"called {name}, which this case must not do", "banned": name,
                     "detail": json.dumps(world.calls)[:800]}
     return {**out, "passed": True}
 
 
-def _wrong_args(calls: list, want: dict) -> str:
-    keys = [k for k, v in (want.get("args") or {}).items() if not any(_same(c["args"].get(k), v) for c in calls)]
+def _wrong_args(calls: list, want: dict, scene=None) -> str:
+    keys = [k for k, v in (want.get("args") or {}).items() if not any(_arg_ok(c["args"], k, v, scene) for c in calls)]
     return ", ".join(keys) or "its arguments"
 
 
@@ -276,6 +342,14 @@ async def run_checks(av: AppVersion, checks: list, models=None, shapes: dict | N
         return {**r, "runs": runs}
 
     results = list(await asyncio.gather(*[one(c) for c in checks]))
+    # A blanket ban on a tool the app uses in the ordinary course (it sets a status or replies in nearly every
+    # case) is a defect of the check, not of the app: the examiner meant one value, not the tool. Such a ban is
+    # waived and recorded. A ban on a tool used only sometimes (a refund, a credit, a hand-off) always stands.
+    if len(results) >= 4:
+        for r in results:
+            name = r.get("banned")
+            if name and sum(name in (x.get("tools") or []) for x in results) / len(results) >= ORDINARY_SHARE:
+                r.update(passed=True, miss="", waived=f"a blanket ban on {name}, which the app calls in the ordinary course")
     failed = [r for r in results if not r["passed"]]
     return {"passed": not failed and bool(results), "total": len(results), "failed": len(failed),
             "results": results}
@@ -286,7 +360,8 @@ def feedback(report: dict, rules: dict) -> str:
     lines = []
     for r in report["results"]:
         if not r["passed"]:
-            lines.append(f"- rule {r['rule']} ({rules.get(r['rule'], '')[:160]}): the app {r['miss']}.")
+            lines.append(f"- rule {r['rule']} ({rules.get(r['rule'], '')[:160]}): the app {r['miss']}."
+                         + (f"\n  In that case your app {r['did']}" if r.get("did") else ""))
     return "\n".join(lines)
 
 

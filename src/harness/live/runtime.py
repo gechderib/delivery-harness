@@ -86,7 +86,7 @@ class Runtime:
         if pid not in self._models:
             self._models[pid] = Models(provider_from(s, order.get("model_gateway")), parse_routes(s.model_routes),
                                        parse_prices(s.model_prices), s.run_budget_usd, self.model_transport,
-                                       s.model_timeout_s, s.workdir)
+                                       s.model_timeout_s, s.workdir, s.run_token_budget)
         return self._models[pid]
 
     def repo(self, product_id: str) -> ProductRepo:

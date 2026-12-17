@@ -4,7 +4,7 @@ Same facts + same policy version => the same plan, to the cent. Amounts are US c
 A Plan is a list of steps with deterministic idempotency keys. Nothing here talks to the world; executor.py does.
 """
 import re
-from dataclasses import asdict, dataclass, field
+from dataclasses import asdict, dataclass
 from datetime import date
 
 from harness.halden.intent import Intent, interpret

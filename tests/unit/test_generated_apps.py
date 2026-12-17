@@ -166,3 +166,41 @@ def test_feedback_to_the_builder_never_carries_the_scene():
     text = gate.feedback(report, {"R5": "An $8 label fee is deducted once per return."})
     assert "R5" in text and "wrong value for amount" in text
     assert "17200" not in text and "18000" not in text and "C7" not in text
+
+
+def test_a_check_cannot_demand_wording_or_an_outage():
+    from harness.factory.stages import clean_checks
+    tools = [{"name": "payments_refund"}, {"name": "helpdesk_get_ticket"}]
+    raw = [{"rule": "R1", "title": "t", "delivery": {"kind": "ticket.created", "payload": {"ticket_id": "T1"}},
+            "world": {"helpdesk_get_ticket": [{"args": {"ticket_id": "T1"}, "error": "503 service unavailable"},
+                                              {"args": {"ticket_id": "T1"}, "response": {"id": "T1", "order_id": "O1"}}]},
+            "expect": {"status": "handled", "calls": [{"tool": "payments_refund", "args": {
+                "order_id": "O1", "amount": 9200, "free": False, "reason": "Return within 30 days", "customer": "a long sentence here"}}]}}]
+    c = clean_checks(raw, tools)[0]
+    assert c["expect"]["calls"][0]["args"] == {"order_id": "O1", "amount": 9200, "free": False}
+    assert c["world"]["helpdesk_get_ticket"] == [{"args": {"ticket_id": "T1"}, "response": {"id": "T1", "order_id": "O1"}}]
+
+
+def test_the_matcher_compares_meaning_not_spelling():
+    from harness.factory.gate import _has_call
+    scene = {"payments_get_order": [{"args": {"order_id": "O3"}, "response": {"order": {
+        "id": "O3", "customer": "c3", "email": "c3@example.com",
+        "lines": {"L1": {"line_id": "L1", "paid": 10000}, "L2": {"line_id": "L2", "paid": 500}}}}}]}
+    did = [{"tool": "payments_credit", "args": {"order_id": "O3", "line_id": "L1", "amount": "9200", "customer": "c3"}}]
+    want = {"tool": "payments_credit", "args": {"order_id": "O3", "line_id": "L1", "amount": 9200}}
+    assert _has_call(did, want, scene)                                             # "9200" is 9200
+    assert _has_call(did, {**want, "args": {**want["args"], "customer": "c3@example.com"}}, scene)  # one customer
+    assert _has_call(did, {**want, "args": {**want["args"], "free": False}}, scene)                 # left out = false
+    assert not _has_call(did, {**want, "args": {**want["args"], "amount": 9300}}, scene)            # a wrong amount
+    assert not _has_call(did, {**want, "args": {**want["args"], "line_id": "L2"}}, scene)           # another line
+    assert not _has_call(did, {**want, "args": {**want["args"], "customer": "c9@example.com"}}, scene)
+    assert not _has_call(did, {**want, "args": {**want["args"], "free": True}}, scene)
+
+
+def test_an_id_the_scene_never_mentions_is_not_demanded():
+    from harness.factory.stages import clean_checks
+    raw = [{"rule": "R10", "delivery": {"kind": "ticket.created", "payload": {"ticket_id": "T1"}},
+            "world": {"helpdesk_get_ticket": [{"args": {"ticket_id": "T1"}, "response": {"id": "T1", "order_id": "O1"}}]},
+            "expect": {"status": "deferred", "calls": [{"tool": "payments_label", "args": {"order_id": "O1", "label_id": "LBL-77"}}]}}]
+    c = clean_checks(raw, [{"name": "payments_label"}, {"name": "helpdesk_get_ticket"}])[0]
+    assert c["expect"]["calls"][0]["args"] == {"order_id": "O1"}

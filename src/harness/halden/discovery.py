@@ -4,7 +4,6 @@ Honest limits: numbers are pulled from answers with plain patterns (an answer be
 person says is recorded verbatim and flagged for a human to read; we do not pretend to have understood it."""
 import json
 import logging
-import pathlib
 import re
 from dataclasses import dataclass
 
