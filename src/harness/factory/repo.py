@@ -72,6 +72,10 @@ class GitHubApp:
                 "has_issues": True, "auto_init": False})
         if r.status_code >= 300:
             raise RepoError(f"could not create {org}/{name} ({r.status_code}): {r.text[:200]}")
+        if r.json().get("private") and not self.s.github_private:   # made before the setting changed
+            p = await self._api("PATCH", f"/repos/{org}/{name}", json={"private": False})
+            if p.status_code >= 300:
+                log.warning("could not make %s/%s public (%s): %s", org, name, p.status_code, p.text[:160])
         return r.json()["html_url"]
 
     async def open_issue(self, name: str, title: str, body: str) -> int:

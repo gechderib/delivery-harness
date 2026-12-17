@@ -68,6 +68,8 @@ class Runtime:
         self._repos: dict[str, ProductRepo] = {}
         self.usage: dict[tuple, list] = {}       # model calls made while serving a delivery, for its record
         self.model_transport = None              # tests put a scripted model here
+        self.deploy_transport = None      # tests: a stand-in for Render and Netlify
+        self.background: set = set()      # tasks that outlive an order's pipeline (web deployment)
 
     # ---- helpers ---------------------------------------------------------------------------------------------
     def world(self, world: dict, role: str, tag: str) -> WorldClient:

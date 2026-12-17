@@ -41,7 +41,11 @@ class Settings(BaseSettings):
     ledger_dir: str = "ledger"
     examiner_dir: str = "examiner"       # the checks and gate records: never given to a builder stage
     git_remote: str = ""                 # overrides SIMHOURS_GIT_REMOTE; {product} is replaced when present
-    github_private: bool = True
+    github_private: bool = False         # public, so Render can build the product's backend from the repository
+    render_api_key: str = ""             # the product console's backend (factory/deploy.py)
+    render_region: str = "oregon"
+    netlify_auth_token: str = ""         # the product console's frontend
+    web_deploy: bool = True              # off: releases are not put on Render and Netlify
     max_questions: int = 56              # of the 60 an order allows
     gate_rounds: int = 6                 # build, then up to this many repairs
     gate_min_pass: float = 0.85          # share of checks that must pass to release; failing ones are listed as known gaps

@@ -19,7 +19,9 @@ from harness.factory import gate, stages
 from harness.factory.agents import AGENTS, escalate
 from harness.factory.conversation import ask as ask_person
 from harness.factory.conversation import write_conversation
+from harness.factory.deploy import deploy_console
 from harness.factory.repo import ProductRepo
+from harness.factory.webapp import web_files
 from harness.live.apphost import AppRejected, version_from_files, vet
 from harness.world.client import WorldError, is_real_world_url
 
@@ -192,6 +194,11 @@ RELEASES.md        every released version, its mold, gate result and commit
 mold/mold.json     what discovery learned: rules, numbers, decisions taken where nobody answered
 app/handler.py     the product: handle(ctx, kind, payload) decides and acts on each piece of work
 issues/            one file per issue; every commit names its issue and the run that made it
+product.json       what the console shows: rules, numbers, releases, known gaps
+backend/           the console's API (FastAPI, Docker)
+frontend/          the console's pages (React, Tailwind, Vite, Docker)
+docker-compose.yml both on your machine: docker compose up --build, then http://localhost:8080
+render.yaml        the backend on Render          netlify.toml   the frontend on Netlify
 ```
 
 The harness deploys a released version itself: it loads `app/handler.py` at the tagged commit, runs it beside the
@@ -365,8 +372,12 @@ class Build:
                        + (f" ({report['rejected']})" if report.get("rejected") else ""))
         return checks, report
 
+    async def deploy_web(self, repo_url: str | None) -> None:
+        await _deploy_web(self, repo_url)
+
     async def release(self, report: dict, checks: list, issue: int) -> None:
         """The release commit: the README carries the gate's verdict, the tag carries the version."""
+        mut, ok_n = None, report["total"] - report["failed"]
         try:
             async with self.stage("mutate") as run:
                 mut = await gate.mutation_report(self.av, checks, models=gate.MemoModels(self.models),
@@ -384,7 +395,16 @@ class Build:
         history += (f"| {self.version} | v{self.mold['version']} | {report['total'] - report['failed']} of "
                     f"{report['total']} checks | `{(self.commit or '')[:10]}` | {self.order['run_id']} |\n")
         self.repo.write({"README.md": mold_readme(self.mold, report, self.version), "RELEASES.md": history})
-        ok_n = report["total"] - report["failed"]
+        # the web side (backend, frontend, Docker, hosting files): the same templates for every product
+        try:
+            earlier = json.loads(self.repo.read("product.json")).get("releases", [])
+        except (OSError, ValueError):
+            earlier = []
+        self.repo.write(web_files(self.mold, [r for r in earlier if r.get("version") != self.version] + [{
+            "version": self.version, "mold_version": self.mold["version"], "checks_passed": ok_n,
+            "checks_total": report["total"], "bugs_caught": (mut or {}).get("caught"),
+            "bugs_planted": (mut or {}).get("planted"), "commit": self.commit, "run_id": self.order["run_id"],
+            "known_gaps": [{"rule": r["rule"], "miss": r["miss"]} for r in report.get("results", []) if not r["passed"]]}]))
         self.commit = await self.repo.commit(
             f"{self.version}: release, gate {ok_n} of {report['total']} checks {self._tag(issue)}")
         await self.repo.tag(f"v{self.version}")
@@ -393,6 +413,12 @@ class Build:
         (kept / "app.py").write_text(self.source)
         self.av = version_from_files(self.version, str(kept / "app.py"), self.mold, str(kept / "mold.json"), self.commit)
         pushed = await self.repo.push()
+        s = self.rt.settings
+        if s.web_deploy and (s.app_env != "test" or getattr(self.rt, "deploy_transport", None)):
+            # in the background: Render takes minutes to build, and the shift must not wait for a web page
+            task = asyncio.create_task(self.deploy_web(self.repo.url if pushed else None))
+            self.rt.background.add(task)
+            task.add_done_callback(self.rt.background.discard)
         await self.repo.close_issue(issue, f"Released as {self.version} in {self.commit}.")
         self.rt.ledger.write(self.pid, {
             "at": datetime.now(timezone.utc).isoformat(timespec="seconds"), "run_id": self.order["run_id"],
@@ -400,6 +426,21 @@ class Build:
             "harness": "stage-loop", "model": None, "model_calls": 0, "tokens_in": 0, "tokens_out": 0,
             "cost_usd": 0.0, "seconds": 0.0, "outcome": "ok", "commit": self.commit,
             "note": f"pushed to {self.repo.url}" if pushed else "not pushed: no remote"})
+
+
+async def _deploy_web(b: "Build", repo_url: str | None) -> None:
+    """The product console on Render and Netlify. One ledger row, whatever happened; never raises."""
+    try:
+        async with b.stage("deploy") as run:
+            doc = json.loads(b.repo.read("product.json"))
+            out = await deploy_console(b.rt.settings, b.pid, repo_url, doc, getattr(b.rt, "deploy_transport", None))
+            urls = [f"{k} {out[k]['url']}" for k in ("frontend", "backend") if out.get(k)]
+            run.note = "; ".join(urls + out["notes"])[:400]
+            run.commit, run.extra = b.commit, {"web": out}
+            if out["notes"]:
+                run.outcome = "partial" if urls else "skipped"
+    except Exception as e:
+        log.warning("web deployment failed: %s", e)
 
 
 def _split(rule_ids: list, size: int = 3) -> list[list]:

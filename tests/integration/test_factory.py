@@ -54,6 +54,12 @@ async def test_an_order_becomes_a_released_app_with_every_record(env):
     assert {r["id"]: r["source"] for r in mold["rules"]}["R1"] == "confirmed:ivy:own_ivy"
     assert mold["defaults"] and pathlib.Path(mold["conversation"]).exists()
     # planted bugs were run against the checks
+    files = git(pid, "ls-files")
+    for web in ("backend/app/main.py", "backend/Dockerfile", "frontend/src/App.jsx", "frontend/Dockerfile",
+                "docker-compose.yml", "render.yaml", "netlify.toml", "product.json"):
+        assert web in files                                               # the web side is in every release
+    doc = json.loads(pathlib.Path(f"workdir/products/{pid}/product.json").read_text())
+    assert doc["rules"] and doc["releases"][-1]["version"] == "1.0.0" and doc["releases"][-1]["checks_total"] > 0
     bugs = json.loads(pathlib.Path(f"examiner/{pid}/planted-bugs.1.0.0.json").read_text())
     assert bugs["planted"] > 0 and bugs["caught"] > 0
 
@@ -118,3 +124,16 @@ async def test_the_app_serves_and_a_change_order_goes_live_beside_it(env):
     assert done["status"] == "handled" and env.fake.live["tickets"]["T2"]["status"] == "solved"
     async with env.sessions() as db:
         assert (await db.get(Order, change["order_id"])).state == "live"
+
+
+async def test_a_release_puts_the_console_online_in_the_background(env):
+    import asyncio
+
+    from tests.unit.test_deploy import services
+    env.rt.deploy_transport, seen = services(existing=False)
+    env.rt.settings.netlify_auth_token = "n"            # no Render key and no remote in tests: the pages still go up
+    pid = await build(env)
+    await asyncio.gather(*list(env.rt.background))
+    row = [r for r in rows(pid) if r["stage"] == "deploy"][0]
+    assert row["outcome"] == "partial" and "frontend https://web.example" in row["note"] and "backend not deployed" in row["note"]
+    assert (await env.door.order_status({"order_id": order_args(env)["order_id"]}))["state"] == "live"
