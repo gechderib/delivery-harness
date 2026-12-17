@@ -43,6 +43,10 @@ class Settings(BaseSettings):
     max_questions: int = 56              # of the 60 an order allows
     gate_rounds: int = 6                 # build, then up to this many repairs
     gate_min_pass: float = 1.0           # share of checks that must pass to release (1.0 = all)
+    # Any other service that speaks the OpenAI chat protocol (a paid key, a free tier elsewhere). When both are
+    # set they are used instead of the Gemini key; name its models in MODEL_ROUTES.
+    model_base_url: str = ""
+    model_api_key: str = ""
     anthropic_api_key: str = ""
     github_org_or_user: str = ""
     github_app_id: str = ""

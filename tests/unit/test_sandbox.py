@@ -79,3 +79,10 @@ async def test_release_commits_reach_the_sandbox_git_remote(tmp_path):
         repo.write({"app.py": f"# {remote.name}\n"})
         sha = await repo.commit(f"1.0.0: build ({remote.name})")
         assert await repo.push() and await _remote_head(where) == sha
+
+
+def test_another_openai_style_service_can_replace_the_gemini_key():
+    s = Settings(_env_file=None, gemini_api_key="g", model_base_url="https://models.example/v1/", model_api_key="k")
+    p = provider_from(s, None, {})
+    assert (p.name, p.base_url, p.api_key) == ("own-key", "https://models.example/v1", "k")
+    assert provider_from(Settings(_env_file=None, gemini_api_key="g"), None, {}).name == "gemini"

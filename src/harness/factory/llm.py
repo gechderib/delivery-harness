@@ -130,6 +130,8 @@ def provider_from(settings, gateway: dict | None = None, env=os.environ) -> Prov
     url, key = env.get("SIMHOURS_MODEL_OPENAI_BASE_URL"), env.get("SIMHOURS_MODEL_API_KEY")
     if url and key:
         return Provider("simhours-sandbox", url.rstrip("/"), key, _num(env.get("SIMHOURS_BUDGET_USD")))
+    if getattr(settings, "model_base_url", "") and getattr(settings, "model_api_key", ""):
+        return Provider("own-key", settings.model_base_url.rstrip("/"), settings.model_api_key)
     if settings.gemini_api_key:
         return Provider("gemini", GEMINI_OPENAI, settings.gemini_api_key)
     return None
