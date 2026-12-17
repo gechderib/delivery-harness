@@ -301,6 +301,7 @@ async def run_check(av: AppVersion, check: dict, models=None, shapes: dict | Non
     if again.get("status") != res.get("status"):
         return {**out, "miss": "gave a different answer when the same request was repeated"}
     out["tools"] = sorted({c["tool"] for c in world.calls})
+    out["calls"], out["answer"] = world.calls, res
     # What the app itself did in this case: its own calls, in order. The fixer may see its own behaviour; it
     # never sees what the check expected, or the scene.
     out["did"] = ("ended '" + str(res.get("status")) + "' after: "
