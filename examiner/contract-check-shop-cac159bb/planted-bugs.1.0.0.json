@@ -1,0 +1,126 @@
+{
+  "planted": 12,
+  "caught": 4,
+  "bugs": [
+    {
+      "line": 20,
+      "kind": "logic",
+      "was": "if name in val and val[name] is not None:",
+      "now": "if name in val and val[name] is None:",
+      "caught": false,
+      "by": []
+    },
+    {
+      "line": 234,
+      "kind": "logic",
+      "was": "if not order_id or amount <= 0:",
+      "now": "if order_id or amount <= 0:",
+      "caught": false,
+      "by": []
+    },
+    {
+      "line": 155,
+      "kind": "comparison",
+      "was": "use_credit = method == \"store_credit\"",
+      "now": "use_credit = method != \"store_credit\"",
+      "caught": true,
+      "by": [
+        "C1-1",
+        "C1-2",
+        "C1-3",
+        "C1-4",
+        "C1-5",
+        "C1-6"
+      ]
+    },
+    {
+      "line": 138,
+      "kind": "comparison",
+      "was": "elif requested_cents <= 0:",
+      "now": "elif requested_cents < 0:",
+      "caught": false,
+      "by": []
+    },
+    {
+      "line": 67,
+      "kind": "comparison",
+      "was": "if merged_into or status == \"closed\":",
+      "now": "if merged_into or status != \"closed\":",
+      "caught": true,
+      "by": [
+        "C1-1",
+        "C1-2",
+        "C1-3",
+        "C1-4",
+        "C1-5",
+        "C1-6"
+      ]
+    },
+    {
+      "line": 124,
+      "kind": "comparison",
+      "was": "if remaining <= 0:",
+      "now": "if remaining < 0:",
+      "caught": true,
+      "by": [
+        "C1-8",
+        "C3-3"
+      ]
+    },
+    {
+      "line": 244,
+      "kind": "comparison",
+      "was": "if refund_amount <= 0:",
+      "now": "if refund_amount < 0:",
+      "caught": false,
+      "by": []
+    },
+    {
+      "line": 220,
+      "kind": "comparison",
+      "was": "if decision == \"rejected\":",
+      "now": "if decision != \"rejected\":",
+      "caught": false,
+      "by": []
+    },
+    {
+      "line": 147,
+      "kind": "comparison",
+      "was": "elif requested_cents > remaining:",
+      "now": "elif requested_cents >= remaining:",
+      "caught": false,
+      "by": []
+    },
+    {
+      "line": 34,
+      "kind": "logic",
+      "was": "if not s:",
+      "now": "if s:",
+      "caught": false,
+      "by": []
+    },
+    {
+      "line": 2,
+      "kind": "comparison",
+      "was": "if kind == \"ticket.created\":",
+      "now": "if kind != \"ticket.created\":",
+      "caught": false,
+      "by": []
+    },
+    {
+      "line": 46,
+      "kind": "comparison",
+      "was": "if kind == \"refund.settled\":",
+      "now": "if kind != \"refund.settled\":",
+      "caught": true,
+      "by": [
+        "C1-1",
+        "C1-2",
+        "C1-3",
+        "C1-4",
+        "C1-5",
+        "C1-6"
+      ]
+    }
+  ]
+}

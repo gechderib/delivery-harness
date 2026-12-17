@@ -1,0 +1,155 @@
+{
+  "planted": 12,
+  "caught": 12,
+  "bugs": [
+    {
+      "line": 13,
+      "kind": "logic",
+      "was": "if k in d and d[k] is not None:",
+      "now": "if k in d or d[k] is not None:",
+      "caught": true,
+      "by": [
+        "C2-3",
+        "C2-5"
+      ]
+    },
+    {
+      "line": 108,
+      "kind": "comparison",
+      "was": "if remaining < min_refund:",
+      "now": "if remaining <= min_refund:",
+      "caught": true,
+      "by": [
+        "C1-5",
+        "C2-3",
+        "C2-5"
+      ]
+    },
+    {
+      "line": 35,
+      "kind": "logic",
+      "was": "if not ticket_id:",
+      "now": "if ticket_id:",
+      "caught": true,
+      "by": [
+        "C1-1",
+        "C1-2",
+        "C1-3",
+        "C1-4",
+        "C1-5",
+        "C2-1"
+      ]
+    },
+    {
+      "line": 76,
+      "kind": "arithmetic",
+      "was": "remaining = max(0, int(paid) - int(refunded) - int(credited))",
+      "now": "remaining = max(0, int(paid) + int(refunded) - int(credited))",
+      "caught": true,
+      "by": [
+        "C2-3",
+        "C2-5"
+      ]
+    },
+    {
+      "line": 104,
+      "kind": "comparison",
+      "was": "if requested is None or requested <= 0:",
+      "now": "if requested is None or requested < 0:",
+      "caught": true,
+      "by": [
+        "C2-3",
+        "C2-5"
+      ]
+    },
+    {
+      "line": 86,
+      "kind": "logic",
+      "was": "if not facts.get(\"refund_requested\"):",
+      "now": "if facts.get(\"refund_requested\"):",
+      "caught": true,
+      "by": [
+        "C1-1",
+        "C1-2",
+        "C1-3",
+        "C1-4",
+        "C1-5",
+        "C2-1"
+      ]
+    },
+    {
+      "line": 18,
+      "kind": "logic",
+      "was": "if res is not None:",
+      "now": "if res is None:",
+      "caught": true,
+      "by": [
+        "C2-3",
+        "C2-5"
+      ]
+    },
+    {
+      "line": 98,
+      "kind": "logic",
+      "was": "if req_val is not None:",
+      "now": "if req_val is None:",
+      "caught": true,
+      "by": [
+        "C1-1",
+        "C2-3",
+        "C2-5",
+        "C3-1",
+        "C3-4",
+        "C3-5"
+      ]
+    },
+    {
+      "line": 49,
+      "kind": "logic",
+      "was": "if not order_id:",
+      "now": "if order_id:",
+      "caught": true,
+      "by": [
+        "C1-1",
+        "C1-2",
+        "C1-3",
+        "C1-4",
+        "C1-5",
+        "C2-1"
+      ]
+    },
+    {
+      "line": 4,
+      "kind": "comparison",
+      "was": "if kind == \"refund.settled\":",
+      "now": "if kind != \"refund.settled\":",
+      "caught": true,
+      "by": [
+        "C2-3",
+        "C2-5"
+      ]
+    },
+    {
+      "line": 2,
+      "kind": "comparison",
+      "was": "if kind == \"ticket.created\":",
+      "now": "if kind != \"ticket.created\":",
+      "caught": true,
+      "by": [
+        "C2-3",
+        "C2-5"
+      ]
+    },
+    {
+      "line": 123,
+      "kind": "comparison",
+      "was": "capped = requested > remaining",
+      "now": "capped = requested >= remaining",
+      "caught": true,
+      "by": [
+        "C2-3",
+        "C2-5"
+      ]
+    }
+  ]
+}

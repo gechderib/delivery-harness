@@ -17,8 +17,10 @@ services:
     environment:
       DATABASE_URL: postgresql+asyncpg://harness:harness@postgres:5432/harness
       REDIS_URL: redis://redis:6379/0
+      GITHUB_PRIVATE_KEY_PATH: /run/secrets/github-app.pem   # the key file from .env, mounted read-only below
     volumes: ["./records:/app/records", "./conversations:/app/conversations", "./molds:/app/molds",
-              "./deliveries:/app/deliveries"]
+              "./deliveries:/app/deliveries", "./ledger:/app/ledger", "./examiner:/app/examiner",
+              "./workdir:/app/workdir", "${GITHUB_PRIVATE_KEY_PATH:-/dev/null}:/run/secrets/github-app.pem:ro"]
     entrypoint: ["python", "-m", "harness.door.relay"]
     depends_on:
       postgres: {condition: service_healthy}

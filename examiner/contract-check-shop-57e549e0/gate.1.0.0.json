@@ -1,0 +1,328 @@
+[
+  {
+    "round": 0,
+    "commit": "5719c6fbb05ccd2c961b320a61fb67d3fe859ba5",
+    "passed": false,
+    "total": 16,
+    "failed": 2,
+    "rejected": null,
+    "results": [
+      {
+        "id": "C1-1",
+        "rule": "R1",
+        "passed": true,
+        "miss": "",
+        "runs": 3,
+        "did": "ended 'handled' after: payments_refund(order_id=\"ord_1\", amount=1000); helpdesk_reply(ticket_id=\"t_1\"); helpdesk_set_status(ticket_id=\"t_1\", status=\"solved\")",
+        "detail": ""
+      },
+      {
+        "id": "C1-2",
+        "rule": "R1",
+        "passed": true,
+        "miss": "",
+        "runs": 3,
+        "did": "ended 'handled' after: payments_refund(order_id=\"ord_2\", amount=5000); helpdesk_reply(ticket_id=\"t_2\"); helpdesk_set_status(ticket_id=\"t_2\", status=\"solved\")",
+        "detail": ""
+      },
+      {
+        "id": "C1-3",
+        "rule": "R3",
+        "passed": true,
+        "miss": "",
+        "runs": 3,
+        "did": "ended 'handled' after: payments_refund(order_id=\"ord_3\", amount=5000); helpdesk_reply(ticket_id=\"t_3\"); helpdesk_set_status(ticket_id=\"t_3\", status=\"solved\")",
+        "detail": ""
+      },
+      {
+        "id": "C1-4",
+        "rule": "R3",
+        "passed": true,
+        "miss": "",
+        "runs": 1,
+        "did": "ended 'handled' after: helpdesk_reply(ticket_id=\"t_4\"); helpdesk_set_status(ticket_id=\"t_4\", status=\"solved\")",
+        "detail": ""
+      },
+      {
+        "id": "C1-5",
+        "rule": "R3",
+        "passed": true,
+        "miss": "",
+        "runs": 3,
+        "did": "ended 'handled' after: payments_refund(order_id=\"ord_5\", amount=1); helpdesk_reply(ticket_id=\"t_5\"); helpdesk_set_status(ticket_id=\"t_5\", status=\"solved\")",
+        "detail": ""
+      },
+      {
+        "id": "C2-1",
+        "rule": "R4",
+        "passed": true,
+        "miss": "",
+        "runs": 3,
+        "did": "ended 'handled' after: payments_refund(order_id=\"ord_1\", amount=3000); helpdesk_reply(ticket_id=\"t_1\"); helpdesk_set_status(ticket_id=\"t_1\", status=\"solved\")",
+        "detail": ""
+      },
+      {
+        "id": "C2-2",
+        "rule": "R4",
+        "passed": true,
+        "miss": "",
+        "runs": 3,
+        "did": "ended 'handled' after: payments_refund(order_id=\"ord_2\", amount=4500); helpdesk_reply(ticket_id=\"t_2\"); helpdesk_set_status(ticket_id=\"t_2\", status=\"solved\")",
+        "detail": ""
+      },
+      {
+        "id": "C2-3",
+        "rule": "R4",
+        "passed": false,
+        "miss": "ended 'handled' where 'deferred' was expected",
+        "runs": 1,
+        "did": "ended 'handled' after: helpdesk_reply(ticket_id=\"t_3\"); helpdesk_set_status(ticket_id=\"t_3\", status=\"pending\")",
+        "detail": "[{\"tool\": \"helpdesk_reply\", \"args\": {\"ticket_id\": \"t_3\", \"text\": \"Could you please clarify the refund amount you are requesting?\"}}, {\"tool\": \"helpdesk_set_status\", \"args\": {\"ticket_id\": \"t_3\", \"status\": \"pending\"}}]"
+      },
+      {
+        "id": "C2-4",
+        "rule": "R5",
+        "passed": true,
+        "miss": "",
+        "runs": 3,
+        "did": "ended 'handled' after: payments_refund(order_id=\"ord_4\", amount=10000); helpdesk_reply(ticket_id=\"t_4\"); helpdesk_set_status(ticket_id=\"t_4\", status=\"solved\")",
+        "detail": ""
+      },
+      {
+        "id": "C2-5",
+        "rule": "R6",
+        "passed": false,
+        "miss": "called payments_refund with a wrong value for amount",
+        "runs": 3,
+        "did": "ended 'handled' after: payments_refund(order_id=\"ord_5\", amount=1000); helpdesk_reply(ticket_id=\"t_5\"); helpdesk_set_status(ticket_id=\"t_5\", status=\"solved\")",
+        "detail": "want {\"tool\": \"payments_refund\", \"args\": {\"order_id\": \"ord_5\", \"amount\": 500}} got [{\"tool\": \"payments_refund\", \"args\": {\"order_id\": \"ord_5\", \"amount\": 1000, \"reason\": \"Ticket t_5 refund (R1)\"}}, {\"tool\": \"helpdesk_reply\", \"args\": {\"ticket_id\": \"t_5\", \"text\": \"We have refunded $10.00 for order ord_5, which is the remaining refundable amount on the order (requested $500.00).\"}}, {\"tool\": \"helpdesk_set_status\", \"args\": {\"ticket_id\": \"t_5\", \"status\": \"solved\"}}]"
+      },
+      {
+        "id": "C3-1",
+        "rule": "R7",
+        "passed": true,
+        "miss": "",
+        "runs": 3,
+        "did": "ended 'handled' after: payments_refund(order_id=\"ord_701\", amount=3500); helpdesk_reply(ticket_id=\"t_701\"); helpdesk_set_status(ticket_id=\"t_701\", status=\"solved\")",
+        "detail": ""
+      },
+      {
+        "id": "C3-2",
+        "rule": "R7",
+        "passed": true,
+        "miss": "",
+        "runs": 1,
+        "did": "ended 'handled' after: no action on the client's systems",
+        "detail": ""
+      },
+      {
+        "id": "C3-3",
+        "rule": "R7",
+        "passed": true,
+        "miss": "",
+        "runs": 1,
+        "did": "ended 'handled' after: no action on the client's systems",
+        "detail": ""
+      },
+      {
+        "id": "C3-4",
+        "rule": "R8",
+        "passed": true,
+        "miss": "",
+        "runs": 3,
+        "did": "ended 'handled' after: payments_refund(order_id=\"ord_801\", amount=2000); helpdesk_reply(ticket_id=\"t_801\"); helpdesk_set_status(ticket_id=\"t_801\", status=\"solved\")",
+        "detail": ""
+      },
+      {
+        "id": "C3-5",
+        "rule": "R8",
+        "passed": true,
+        "miss": "",
+        "runs": 3,
+        "did": "ended 'handled' after: payments_refund(order_id=\"ord_802_1\", amount=1000); helpdesk_reply(ticket_id=\"t_802_1\"); helpdesk_set_status(ticket_id=\"t_802_1\", status=\"solved\"); payments_refund(order_id=\"ord_802_2\", amount=1500); helpdesk_reply(ticket_id=\"t_802_2\"); helpdesk_set_status(ticket_id=\"t_802_2\", status=\"solved\")",
+        "detail": ""
+      },
+      {
+        "id": "C3-6",
+        "rule": "R8",
+        "passed": true,
+        "miss": "",
+        "runs": 1,
+        "did": "ended 'handled' after: no action on the client's systems",
+        "detail": ""
+      }
+    ]
+  },
+  {
+    "round": 1,
+    "commit": "ee2eeecd189b8d79a585f42797ba0fb904aef884",
+    "passed": false,
+    "total": 16,
+    "failed": 2,
+    "rejected": null,
+    "results": [
+      {
+        "id": "C1-1",
+        "rule": "R1",
+        "passed": true,
+        "miss": "",
+        "runs": 3,
+        "did": "ended 'handled' after: payments_refund(order_id=\"ord_1\", amount=1000); helpdesk_reply(ticket_id=\"t_1\"); helpdesk_set_status(ticket_id=\"t_1\", status=\"solved\")",
+        "detail": ""
+      },
+      {
+        "id": "C1-2",
+        "rule": "R1",
+        "passed": true,
+        "miss": "",
+        "runs": 3,
+        "did": "ended 'handled' after: payments_refund(order_id=\"ord_2\", amount=5000); helpdesk_reply(ticket_id=\"t_2\"); helpdesk_set_status(ticket_id=\"t_2\", status=\"solved\")",
+        "detail": ""
+      },
+      {
+        "id": "C1-3",
+        "rule": "R3",
+        "passed": true,
+        "miss": "",
+        "runs": 3,
+        "did": "ended 'handled' after: payments_refund(order_id=\"ord_3\", amount=5000); helpdesk_reply(ticket_id=\"t_3\"); helpdesk_set_status(ticket_id=\"t_3\", status=\"solved\")",
+        "detail": ""
+      },
+      {
+        "id": "C1-4",
+        "rule": "R3",
+        "passed": true,
+        "miss": "",
+        "runs": 1,
+        "did": "ended 'handled' after: helpdesk_reply(ticket_id=\"t_4\"); helpdesk_set_status(ticket_id=\"t_4\", status=\"solved\")",
+        "detail": ""
+      },
+      {
+        "id": "C1-5",
+        "rule": "R3",
+        "passed": true,
+        "miss": "",
+        "runs": 3,
+        "did": "ended 'handled' after: payments_refund(order_id=\"ord_5\", amount=1); helpdesk_reply(ticket_id=\"t_5\"); helpdesk_set_status(ticket_id=\"t_5\", status=\"solved\")",
+        "detail": ""
+      },
+      {
+        "id": "C2-1",
+        "rule": "R4",
+        "passed": true,
+        "miss": "",
+        "runs": 3,
+        "did": "ended 'handled' after: payments_refund(order_id=\"ord_1\", amount=3000); helpdesk_reply(ticket_id=\"t_1\"); helpdesk_set_status(ticket_id=\"t_1\", status=\"solved\")",
+        "detail": ""
+      },
+      {
+        "id": "C2-2",
+        "rule": "R4",
+        "passed": true,
+        "miss": "",
+        "runs": 3,
+        "did": "ended 'handled' after: payments_refund(order_id=\"ord_2\", amount=4500); helpdesk_reply(ticket_id=\"t_2\"); helpdesk_set_status(ticket_id=\"t_2\", status=\"solved\")",
+        "detail": ""
+      },
+      {
+        "id": "C2-3",
+        "rule": "R4",
+        "passed": false,
+        "miss": "ended 'handled' where 'deferred' was expected",
+        "runs": 1,
+        "did": "ended 'handled' after: payments_refund(order_id=\"ord_3\", amount=4500); helpdesk_reply(ticket_id=\"t_3\"); helpdesk_set_status(ticket_id=\"t_3\", status=\"solved\")",
+        "detail": "[{\"tool\": \"payments_refund\", \"args\": {\"order_id\": \"ord_3\", \"amount\": 4500, \"reason\": \"Ticket t_3 refund (R1)\"}}, {\"tool\": \"helpdesk_reply\", \"args\": {\"ticket_id\": \"t_3\", \"text\": \"We have refunded $45.00 for order ord_3.\"}}, {\"tool\": \"helpdesk_set_status\", \"args\": {\"ticket_id\": \"t_3\", \"status\": \"solved\"}}]"
+      },
+      {
+        "id": "C2-4",
+        "rule": "R5",
+        "passed": true,
+        "miss": "",
+        "runs": 3,
+        "did": "ended 'handled' after: payments_refund(order_id=\"ord_4\", amount=10000); helpdesk_reply(ticket_id=\"t_4\"); helpdesk_set_status(ticket_id=\"t_4\", status=\"solved\")",
+        "detail": ""
+      },
+      {
+        "id": "C2-5",
+        "rule": "R6",
+        "passed": false,
+        "miss": "called payments_refund with a wrong value for amount",
+        "runs": 3,
+        "did": "ended 'handled' after: payments_refund(order_id=\"ord_5\", amount=1000); helpdesk_reply(ticket_id=\"t_5\"); helpdesk_set_status(ticket_id=\"t_5\", status=\"solved\")",
+        "detail": "want {\"tool\": \"payments_refund\", \"args\": {\"order_id\": \"ord_5\", \"amount\": 500}} got [{\"tool\": \"payments_refund\", \"args\": {\"order_id\": \"ord_5\", \"amount\": 1000, \"reason\": \"Ticket t_5 refund (R1)\"}}, {\"tool\": \"helpdesk_reply\", \"args\": {\"ticket_id\": \"t_5\", \"text\": \"We have refunded $10.00 for order ord_5, which is the remaining refundable amount on the order (requested $500.00).\"}}, {\"tool\": \"helpdesk_set_status\", \"args\": {\"ticket_id\": \"t_5\", \"status\": \"solved\"}}]"
+      },
+      {
+        "id": "C3-1",
+        "rule": "R7",
+        "passed": true,
+        "miss": "",
+        "runs": 3,
+        "did": "ended 'handled' after: payments_refund(order_id=\"ord_701\", amount=3500); helpdesk_reply(ticket_id=\"t_701\"); helpdesk_set_status(ticket_id=\"t_701\", status=\"solved\")",
+        "detail": ""
+      },
+      {
+        "id": "C3-2",
+        "rule": "R7",
+        "passed": true,
+        "miss": "",
+        "runs": 1,
+        "did": "ended 'handled' after: no action on the client's systems",
+        "detail": ""
+      },
+      {
+        "id": "C3-3",
+        "rule": "R7",
+        "passed": true,
+        "miss": "",
+        "runs": 1,
+        "did": "ended 'handled' after: no action on the client's systems",
+        "detail": ""
+      },
+      {
+        "id": "C3-4",
+        "rule": "R8",
+        "passed": true,
+        "miss": "",
+        "runs": 3,
+        "did": "ended 'handled' after: payments_refund(order_id=\"ord_801\", amount=2000); helpdesk_reply(ticket_id=\"t_801\"); helpdesk_set_status(ticket_id=\"t_801\", status=\"solved\")",
+        "detail": ""
+      },
+      {
+        "id": "C3-5",
+        "rule": "R8",
+        "passed": true,
+        "miss": "",
+        "runs": 3,
+        "did": "ended 'handled' after: payments_refund(order_id=\"ord_802_1\", amount=1000); helpdesk_reply(ticket_id=\"t_802_1\"); helpdesk_set_status(ticket_id=\"t_802_1\", status=\"solved\"); payments_refund(order_id=\"ord_802_2\", amount=1500); helpdesk_reply(ticket_id=\"t_802_2\"); helpdesk_set_status(ticket_id=\"t_802_2\", status=\"solved\")",
+        "detail": ""
+      },
+      {
+        "id": "C3-6",
+        "rule": "R8",
+        "passed": true,
+        "miss": "",
+        "runs": 1,
+        "did": "ended 'handled' after: no action on the client's systems",
+        "detail": ""
+      }
+    ]
+  },
+  {
+    "round": 1,
+    "escalated": "fixer",
+    "from": "medium",
+    "to": "hard",
+    "why": "the repair passed 14 checks, not more than the 14 before it"
+  },
+  {
+    "round": 1,
+    "stopped": "the threshold is met and a repair did not help"
+  },
+  {
+    "released": true,
+    "commit": "ee2eeecd189b8d79a585f42797ba0fb904aef884",
+    "checks_in_force": 16,
+    "withdrawn": 0,
+    "min_pass": 0.85
+  }
+]

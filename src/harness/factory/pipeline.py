@@ -608,5 +608,11 @@ async def run_change(rt, order_id: str) -> None:
     await b.release(report, checks, issue)
     await rt.switch_app(pid, b.av, order_id)  # the old version finishes what it started; new work goes to this one
     world = rt.world(ws, "factory", order_id)
-    await world.report_change_live(order_id, version, b.commit)
+    try:
+        await world.report_change_live(order_id, version, b.commit)
+    except Exception as e:
+        if "run has ended" not in str(e):
+            raise
+        # The new version is released and serving; only the notice had nobody left to receive it.
+        log.warning("change %s is live as %s, but the run ended before it could be reported", order_id, version)
     await rt.set_state(order_id, "live", "live", release={"version": version, "commit": b.commit, "changes": mold["changes"]})

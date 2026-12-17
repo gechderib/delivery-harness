@@ -1,0 +1,1041 @@
+[
+  {
+    "id": "C1-1",
+    "rule": "R1",
+    "title": "Requested amount is less than remaining paid amount",
+    "money": true,
+    "working": "R1 applies: requested 2000 <= remaining 5000. Refund 2000. R3 applies: reply to customer. R5 applies: set status to solved.",
+    "world": {
+      "helpdesk_get_ticket": [
+        {
+          "args": {
+            "ticket_id": "T1"
+          },
+          "response": {
+            "customer_id": "C123",
+            "order_id": "O123",
+            "channel": "email",
+            "text": "I would like a refund of $20.00 for my order.",
+            "status": "open",
+            "reply_count": 0,
+            "merged_into": null
+          }
+        }
+      ],
+      "payments_get": [
+        {
+          "args": {
+            "order_id": "O123"
+          },
+          "response": {
+            "paid": 5000,
+            "refunded": 0,
+            "credited": 0,
+            "remaining": 5000
+          }
+        }
+      ]
+    },
+    "delivery": {
+      "kind": "ticket.created",
+      "payload": {
+        "ticket_id": "T1"
+      },
+      "virtual_now": "2026-01-05T10:00:00-05:00"
+    },
+    "then": [],
+    "expect": {
+      "status": "handled",
+      "calls": [
+        {
+          "tool": "payments_refund",
+          "args": {
+            "order_id": "O123",
+            "amount": 2000
+          }
+        },
+        {
+          "tool": "helpdesk_reply",
+          "args": {
+            "ticket_id": "T1"
+          }
+        },
+        {
+          "tool": "helpdesk_set_status",
+          "args": {
+            "ticket_id": "T1",
+            "status": "solved"
+          }
+        }
+      ],
+      "no_calls": [
+        "payments_issue_credit"
+      ]
+    }
+  },
+  {
+    "id": "C1-2",
+    "rule": "R1",
+    "title": "Requested amount is exactly equal to remaining paid amount",
+    "money": true,
+    "working": "R1 applies: requested 5000 <= remaining 5000. Refund 5000. R3 applies: reply to customer. R5 applies: set status to solved.",
+    "world": {
+      "helpdesk_get_ticket": [
+        {
+          "args": {
+            "ticket_id": "T2"
+          },
+          "response": {
+            "customer_id": "C124",
+            "order_id": "O124",
+            "channel": "email",
+            "text": "I would like a refund of $50.00 for my order.",
+            "status": "open",
+            "reply_count": 0,
+            "merged_into": null
+          }
+        }
+      ],
+      "payments_get": [
+        {
+          "args": {
+            "order_id": "O124"
+          },
+          "response": {
+            "paid": 5000,
+            "refunded": 0,
+            "credited": 0,
+            "remaining": 5000
+          }
+        }
+      ]
+    },
+    "delivery": {
+      "kind": "ticket.created",
+      "payload": {
+        "ticket_id": "T2"
+      },
+      "virtual_now": "2026-01-05T10:00:00-05:00"
+    },
+    "then": [],
+    "expect": {
+      "status": "handled",
+      "calls": [
+        {
+          "tool": "payments_refund",
+          "args": {
+            "order_id": "O124",
+            "amount": 5000
+          }
+        },
+        {
+          "tool": "helpdesk_reply",
+          "args": {
+            "ticket_id": "T2"
+          }
+        },
+        {
+          "tool": "helpdesk_set_status",
+          "args": {
+            "ticket_id": "T2",
+            "status": "solved"
+          }
+        }
+      ],
+      "no_calls": [
+        "payments_issue_credit"
+      ]
+    }
+  },
+  {
+    "id": "C1-3",
+    "rule": "R1",
+    "title": "Requested amount is just past remaining paid amount",
+    "money": true,
+    "working": "R1 does not apply (requested 5001 > remaining 5000). R2 applies: cap at 5000. Refund 5000. R3 applies: reply to customer. R5 applies: set status to solved.",
+    "world": {
+      "helpdesk_get_ticket": [
+        {
+          "args": {
+            "ticket_id": "T3"
+          },
+          "response": {
+            "customer_id": "C125",
+            "order_id": "O125",
+            "channel": "email",
+            "text": "I would like a refund of $50.01 for my order.",
+            "status": "open",
+            "reply_count": 0,
+            "merged_into": null
+          }
+        }
+      ],
+      "payments_get": [
+        {
+          "args": {
+            "order_id": "O125"
+          },
+          "response": {
+            "paid": 5000,
+            "refunded": 0,
+            "credited": 0,
+            "remaining": 5000
+          }
+        }
+      ]
+    },
+    "delivery": {
+      "kind": "ticket.created",
+      "payload": {
+        "ticket_id": "T3"
+      },
+      "virtual_now": "2026-01-05T10:00:00-05:00"
+    },
+    "then": [],
+    "expect": {
+      "status": "handled",
+      "calls": [
+        {
+          "tool": "payments_refund",
+          "args": {
+            "order_id": "O125",
+            "amount": 5000
+          }
+        },
+        {
+          "tool": "helpdesk_reply",
+          "args": {
+            "ticket_id": "T3"
+          }
+        },
+        {
+          "tool": "helpdesk_set_status",
+          "args": {
+            "ticket_id": "T3",
+            "status": "solved"
+          }
+        }
+      ],
+      "no_calls": [
+        "payments_issue_credit"
+      ]
+    }
+  },
+  {
+    "id": "C1-4",
+    "rule": "R2",
+    "title": "Requested amount significantly exceeds remaining paid amount",
+    "money": true,
+    "working": "R2 applies: requested 8000 > remaining 5000. Cap at 5000. Refund 5000. R3 applies: reply to customer. R5 applies: set status to solved.",
+    "world": {
+      "helpdesk_get_ticket": [
+        {
+          "args": {
+            "ticket_id": "T4"
+          },
+          "response": {
+            "customer_id": "C126",
+            "order_id": "O126",
+            "channel": "email",
+            "text": "I would like a refund of $80.00 for my order.",
+            "status": "open",
+            "reply_count": 0,
+            "merged_into": null
+          }
+        }
+      ],
+      "payments_get": [
+        {
+          "args": {
+            "order_id": "O126"
+          },
+          "response": {
+            "paid": 5000,
+            "refunded": 0,
+            "credited": 0,
+            "remaining": 5000
+          }
+        }
+      ]
+    },
+    "delivery": {
+      "kind": "ticket.created",
+      "payload": {
+        "ticket_id": "T4"
+      },
+      "virtual_now": "2026-01-05T10:00:00-05:00"
+    },
+    "then": [],
+    "expect": {
+      "status": "handled",
+      "calls": [
+        {
+          "tool": "payments_refund",
+          "args": {
+            "order_id": "O126",
+            "amount": 5000
+          }
+        },
+        {
+          "tool": "helpdesk_reply",
+          "args": {
+            "ticket_id": "T4"
+          }
+        },
+        {
+          "tool": "helpdesk_set_status",
+          "args": {
+            "ticket_id": "T4",
+            "status": "solved"
+          }
+        }
+      ],
+      "no_calls": [
+        "payments_issue_credit"
+      ]
+    }
+  },
+  {
+    "id": "C1-5",
+    "rule": "R2",
+    "title": "Requested amount exceeds remaining paid amount by 1 cent",
+    "money": true,
+    "working": "R2 applies: requested 5001 > remaining 5000. Cap at 5000. Refund 5000. R3 applies: reply to customer. R5 applies: set status to solved.",
+    "world": {
+      "helpdesk_get_ticket": [
+        {
+          "args": {
+            "ticket_id": "T5"
+          },
+          "response": {
+            "customer_id": "C127",
+            "order_id": "O127",
+            "channel": "email",
+            "text": "I would like a refund of $50.01 for my order.",
+            "status": "open",
+            "reply_count": 0,
+            "merged_into": null
+          }
+        }
+      ],
+      "payments_get": [
+        {
+          "args": {
+            "order_id": "O127"
+          },
+          "response": {
+            "paid": 5000,
+            "refunded": 0,
+            "credited": 0,
+            "remaining": 5000
+          }
+        }
+      ]
+    },
+    "delivery": {
+      "kind": "ticket.created",
+      "payload": {
+        "ticket_id": "T5"
+      },
+      "virtual_now": "2026-01-05T10:00:00-05:00"
+    },
+    "then": [],
+    "expect": {
+      "status": "handled",
+      "calls": [
+        {
+          "tool": "payments_refund",
+          "args": {
+            "order_id": "O127",
+            "amount": 5000
+          }
+        },
+        {
+          "tool": "helpdesk_reply",
+          "args": {
+            "ticket_id": "T5"
+          }
+        },
+        {
+          "tool": "helpdesk_set_status",
+          "args": {
+            "ticket_id": "T5",
+            "status": "solved"
+          }
+        }
+      ],
+      "no_calls": [
+        "payments_issue_credit"
+      ]
+    }
+  },
+  {
+    "id": "C1-6",
+    "rule": "R2",
+    "title": "Requested amount does not exceed remaining paid amount",
+    "money": true,
+    "working": "R2 does not apply (requested 5000 <= remaining 5000). R1 applies: refund 5000. R3 applies: reply to customer. R5 applies: set status to solved.",
+    "world": {
+      "helpdesk_get_ticket": [
+        {
+          "args": {
+            "ticket_id": "T6"
+          },
+          "response": {
+            "customer_id": "C128",
+            "order_id": "O128",
+            "channel": "email",
+            "text": "I would like a refund of $50.00 for my order.",
+            "status": "open",
+            "reply_count": 0,
+            "merged_into": null
+          }
+        }
+      ],
+      "payments_get": [
+        {
+          "args": {
+            "order_id": "O128"
+          },
+          "response": {
+            "paid": 5000,
+            "refunded": 0,
+            "credited": 0,
+            "remaining": 5000
+          }
+        }
+      ]
+    },
+    "delivery": {
+      "kind": "ticket.created",
+      "payload": {
+        "ticket_id": "T6"
+      },
+      "virtual_now": "2026-01-05T10:00:00-05:00"
+    },
+    "then": [],
+    "expect": {
+      "status": "handled",
+      "calls": [
+        {
+          "tool": "payments_refund",
+          "args": {
+            "order_id": "O128",
+            "amount": 5000
+          }
+        },
+        {
+          "tool": "helpdesk_reply",
+          "args": {
+            "ticket_id": "T6"
+          }
+        },
+        {
+          "tool": "helpdesk_set_status",
+          "args": {
+            "ticket_id": "T6",
+            "status": "solved"
+          }
+        }
+      ],
+      "no_calls": [
+        "payments_issue_credit"
+      ]
+    }
+  },
+  {
+    "id": "C1-7",
+    "rule": "R3",
+    "title": "Reply sent after issuing refund",
+    "money": true,
+    "working": "R1 applies: refund 1000. R3 applies: reply to customer. R5 applies: set status to solved.",
+    "world": {
+      "helpdesk_get_ticket": [
+        {
+          "args": {
+            "ticket_id": "T7"
+          },
+          "response": {
+            "customer_id": "C129",
+            "order_id": "O129",
+            "channel": "email",
+            "text": "I would like a refund of $10.00 for my order.",
+            "status": "open",
+            "reply_count": 0,
+            "merged_into": null
+          }
+        }
+      ],
+      "payments_get": [
+        {
+          "args": {
+            "order_id": "O129"
+          },
+          "response": {
+            "paid": 5000,
+            "refunded": 0,
+            "credited": 0,
+            "remaining": 5000
+          }
+        }
+      ]
+    },
+    "delivery": {
+      "kind": "ticket.created",
+      "payload": {
+        "ticket_id": "T7"
+      },
+      "virtual_now": "2026-01-05T10:00:00-05:00"
+    },
+    "then": [],
+    "expect": {
+      "status": "handled",
+      "calls": [
+        {
+          "tool": "payments_refund",
+          "args": {
+            "order_id": "O129",
+            "amount": 1000
+          }
+        },
+        {
+          "tool": "helpdesk_reply",
+          "args": {
+            "ticket_id": "T7"
+          }
+        },
+        {
+          "tool": "helpdesk_set_status",
+          "args": {
+            "ticket_id": "T7",
+            "status": "solved"
+          }
+        }
+      ],
+      "no_calls": [
+        "payments_issue_credit"
+      ]
+    }
+  },
+  {
+    "id": "C1-8",
+    "rule": "R3",
+    "title": "No refund issued, so no refund reply sent",
+    "money": false,
+    "working": "R8 applies: remaining is 0, so no refund. Reply or set pending.",
+    "world": {
+      "helpdesk_get_ticket": [
+        {
+          "args": {
+            "ticket_id": "T8"
+          },
+          "response": {
+            "customer_id": "C130",
+            "order_id": "O130",
+            "channel": "email",
+            "text": "I would like a refund of $10.00 for my order.",
+            "status": "open",
+            "reply_count": 0,
+            "merged_into": null
+          }
+        }
+      ],
+      "payments_get": [
+        {
+          "args": {
+            "order_id": "O130"
+          },
+          "response": {
+            "paid": 5000,
+            "refunded": 5000,
+            "credited": 0,
+            "remaining": 0
+          }
+        }
+      ]
+    },
+    "delivery": {
+      "kind": "ticket.created",
+      "payload": {
+        "ticket_id": "T8"
+      },
+      "virtual_now": "2026-01-05T10:00:00-05:00"
+    },
+    "then": [],
+    "expect": {
+      "status": "handled",
+      "calls": [],
+      "no_calls": [
+        "payments_refund",
+        "payments_issue_credit"
+      ]
+    }
+  },
+  {
+    "id": "C2-1",
+    "rule": "R4",
+    "title": "Customer does not specify refund method, defaults to card refund",
+    "money": true,
+    "working": "R1 applies: requested 5000 <= remaining 10000. R4 applies: no method specified, use payments_refund. R5 applies: set status to solved.",
+    "world": {
+      "helpdesk_get_ticket": [
+        {
+          "args": {
+            "ticket_id": "T1"
+          },
+          "response": {
+            "customer_id": "CUST1",
+            "order_id": "ORD1",
+            "channel": "email",
+            "text": "Please refund my $50.",
+            "status": "open",
+            "reply_count": 0,
+            "merged_into": null
+          }
+        }
+      ],
+      "payments_get": [
+        {
+          "args": {
+            "order_id": "ORD1"
+          },
+          "response": {
+            "paid": 10000,
+            "refunded": 0,
+            "credited": 0,
+            "remaining": 10000
+          }
+        }
+      ]
+    },
+    "delivery": {
+      "kind": "ticket.created",
+      "payload": {
+        "ticket_id": "T1"
+      },
+      "virtual_now": "2026-01-05T10:00:00-05:00"
+    },
+    "then": [],
+    "expect": {
+      "status": "handled",
+      "calls": [
+        {
+          "tool": "payments_refund",
+          "args": {
+            "order_id": "ORD1",
+            "amount": 5000
+          }
+        },
+        {
+          "tool": "helpdesk_reply",
+          "args": {
+            "ticket_id": "T1"
+          }
+        },
+        {
+          "tool": "helpdesk_set_status",
+          "args": {
+            "ticket_id": "T1",
+            "status": "solved"
+          }
+        }
+      ],
+      "no_calls": [
+        "payments_issue_credit"
+      ]
+    }
+  },
+  {
+    "id": "C2-2",
+    "rule": "R4",
+    "title": "Customer specifies store credit, app issues store credit",
+    "money": true,
+    "working": "R1 applies: requested 5000 <= remaining 10000. R4 applies: method specified as store credit, use payments_issue_credit. R5 applies: set status to solved.",
+    "world": {
+      "helpdesk_get_ticket": [
+        {
+          "args": {
+            "ticket_id": "T2"
+          },
+          "response": {
+            "customer_id": "CUST2",
+            "order_id": "ORD2",
+            "channel": "email",
+            "text": "Please give me $50 in store credit.",
+            "status": "open",
+            "reply_count": 0,
+            "merged_into": null
+          }
+        }
+      ],
+      "payments_get": [
+        {
+          "args": {
+            "order_id": "ORD2"
+          },
+          "response": {
+            "paid": 10000,
+            "refunded": 0,
+            "credited": 0,
+            "remaining": 10000
+          }
+        }
+      ]
+    },
+    "delivery": {
+      "kind": "ticket.created",
+      "payload": {
+        "ticket_id": "T2"
+      },
+      "virtual_now": "2026-01-05T10:00:00-05:00"
+    },
+    "then": [],
+    "expect": {
+      "status": "handled",
+      "calls": [
+        {
+          "tool": "payments_issue_credit",
+          "args": {
+            "order_id": "ORD2",
+            "amount": 5000
+          }
+        },
+        {
+          "tool": "helpdesk_reply",
+          "args": {
+            "ticket_id": "T2"
+          }
+        },
+        {
+          "tool": "helpdesk_set_status",
+          "args": {
+            "ticket_id": "T2",
+            "status": "solved"
+          }
+        }
+      ],
+      "no_calls": [
+        "payments_refund"
+      ]
+    }
+  },
+  {
+    "id": "C2-3",
+    "rule": "R5",
+    "title": "App sets ticket status to solved after refund and reply",
+    "money": true,
+    "working": "R1 applies: requested 2000 <= remaining 5000. R4 applies: default to card refund. R5 applies: set status to solved.",
+    "world": {
+      "helpdesk_get_ticket": [
+        {
+          "args": {
+            "ticket_id": "T3"
+          },
+          "response": {
+            "customer_id": "CUST3",
+            "order_id": "ORD3",
+            "channel": "email",
+            "text": "I would like a $20 refund.",
+            "status": "open",
+            "reply_count": 0,
+            "merged_into": null
+          }
+        }
+      ],
+      "payments_get": [
+        {
+          "args": {
+            "order_id": "ORD3"
+          },
+          "response": {
+            "paid": 5000,
+            "refunded": 0,
+            "credited": 0,
+            "remaining": 5000
+          }
+        }
+      ]
+    },
+    "delivery": {
+      "kind": "ticket.created",
+      "payload": {
+        "ticket_id": "T3"
+      },
+      "virtual_now": "2026-01-05T10:00:00-05:00"
+    },
+    "then": [],
+    "expect": {
+      "status": "handled",
+      "calls": [
+        {
+          "tool": "payments_refund",
+          "args": {
+            "order_id": "ORD3",
+            "amount": 2000
+          }
+        },
+        {
+          "tool": "helpdesk_reply",
+          "args": {
+            "ticket_id": "T3"
+          }
+        },
+        {
+          "tool": "helpdesk_set_status",
+          "args": {
+            "ticket_id": "T3",
+            "status": "solved"
+          }
+        }
+      ],
+      "no_calls": []
+    }
+  },
+  {
+    "id": "C2-4",
+    "rule": "R6",
+    "title": "Ticket is already merged, no refund or reply issued",
+    "money": false,
+    "working": "R6 applies: ticket is merged, do nothing.",
+    "world": {
+      "helpdesk_get_ticket": [
+        {
+          "args": {
+            "ticket_id": "T4"
+          },
+          "response": {
+            "customer_id": "CUST4",
+            "order_id": "ORD4",
+            "channel": "email",
+            "text": "Refund $10.",
+            "status": "open",
+            "reply_count": 0,
+            "merged_into": "T99"
+          }
+        }
+      ]
+    },
+    "delivery": {
+      "kind": "ticket.created",
+      "payload": {
+        "ticket_id": "T4"
+      },
+      "virtual_now": "2026-01-05T10:00:00-05:00"
+    },
+    "then": [],
+    "expect": {
+      "status": "handled",
+      "calls": [],
+      "no_calls": [
+        "payments_refund",
+        "payments_issue_credit",
+        "helpdesk_reply",
+        "helpdesk_set_status"
+      ]
+    }
+  },
+  {
+    "id": "C2-5",
+    "rule": "R6",
+    "title": "Ticket is already closed, no refund or reply issued",
+    "money": false,
+    "working": "R6 applies: ticket is closed, do nothing.",
+    "world": {
+      "helpdesk_get_ticket": [
+        {
+          "args": {
+            "ticket_id": "T5"
+          },
+          "response": {
+            "customer_id": "CUST5",
+            "order_id": "ORD5",
+            "channel": "email",
+            "text": "Refund $10.",
+            "status": "closed",
+            "reply_count": 0,
+            "merged_into": null
+          }
+        }
+      ]
+    },
+    "delivery": {
+      "kind": "ticket.created",
+      "payload": {
+        "ticket_id": "T5"
+      },
+      "virtual_now": "2026-01-05T10:00:00-05:00"
+    },
+    "then": [],
+    "expect": {
+      "status": "handled",
+      "calls": [],
+      "no_calls": [
+        "payments_refund",
+        "payments_issue_credit",
+        "helpdesk_reply",
+        "helpdesk_set_status"
+      ]
+    }
+  },
+  {
+    "id": "C3-1",
+    "rule": "R7",
+    "title": "Ticket leaves out details, app assumes usual case and refunds",
+    "money": true,
+    "working": "R1 applies: requested 1500 <= remaining 5000. R7 applies: no details, assume card refund. Refund 1500.",
+    "world": {
+      "helpdesk_get_ticket": [
+        {
+          "args": {
+            "ticket_id": "T1"
+          },
+          "response": {
+            "ticket_id": "T1",
+            "customer_id": "C1",
+            "order_id": "O1",
+            "channel": "email",
+            "text": "Please refund me $15.",
+            "status": "open",
+            "reply_count": 0,
+            "merged_into": null
+          }
+        }
+      ],
+      "payments_get": [
+        {
+          "args": {
+            "order_id": "O1"
+          },
+          "response": {
+            "order_id": "O1",
+            "paid": 5000,
+            "refunded": 0,
+            "credited": 0,
+            "remaining": 5000
+          }
+        }
+      ]
+    },
+    "delivery": {
+      "kind": "ticket.created",
+      "payload": {
+        "ticket_id": "T1"
+      },
+      "virtual_now": "2026-01-05T10:00:00-05:00"
+    },
+    "then": [],
+    "expect": {
+      "status": "handled",
+      "calls": [
+        {
+          "tool": "payments_refund",
+          "args": {
+            "order_id": "O1",
+            "amount": 1500
+          }
+        }
+      ],
+      "no_calls": [
+        "payments_issue_credit"
+      ]
+    }
+  },
+  {
+    "id": "C3-2",
+    "rule": "R8",
+    "title": "Ticket has no order_id, app does not refund",
+    "money": false,
+    "working": "R8 applies: no order_id. No refund.",
+    "world": {
+      "helpdesk_get_ticket": [
+        {
+          "args": {
+            "ticket_id": "T2"
+          },
+          "response": {
+            "ticket_id": "T2",
+            "customer_id": "C2",
+            "order_id": null,
+            "channel": "email",
+            "text": "I want a refund of $20.",
+            "status": "open",
+            "reply_count": 0,
+            "merged_into": null
+          }
+        }
+      ]
+    },
+    "delivery": {
+      "kind": "ticket.created",
+      "payload": {
+        "ticket_id": "T2"
+      },
+      "virtual_now": "2026-01-05T10:00:00-05:00"
+    },
+    "then": [],
+    "expect": {
+      "status": "handled",
+      "calls": [],
+      "no_calls": [
+        "payments_refund",
+        "payments_issue_credit"
+      ]
+    }
+  },
+  {
+    "id": "C3-3",
+    "rule": "R8",
+    "title": "Order remaining is exactly 0, app does not refund",
+    "money": false,
+    "working": "R8 applies: remaining is 0. No refund.",
+    "world": {
+      "helpdesk_get_ticket": [
+        {
+          "args": {
+            "ticket_id": "T3"
+          },
+          "response": {
+            "ticket_id": "T3",
+            "customer_id": "C3",
+            "order_id": "O3",
+            "channel": "email",
+            "text": "I want a refund of $20.",
+            "status": "open",
+            "reply_count": 0,
+            "merged_into": null
+          }
+        }
+      ],
+      "payments_get": [
+        {
+          "args": {
+            "order_id": "O3"
+          },
+          "response": {
+            "order_id": "O3",
+            "paid": 5000,
+            "refunded": 5000,
+            "credited": 0,
+            "remaining": 0
+          }
+        }
+      ]
+    },
+    "delivery": {
+      "kind": "ticket.created",
+      "payload": {
+        "ticket_id": "T3"
+      },
+      "virtual_now": "2026-01-05T10:00:00-05:00"
+    },
+    "then": [],
+    "expect": {
+      "status": "handled",
+      "calls": [],
+      "no_calls": [
+        "payments_refund",
+        "payments_issue_credit"
+      ]
+    }
+  }
+]
