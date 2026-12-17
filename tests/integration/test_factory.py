@@ -67,7 +67,7 @@ async def test_the_builder_never_sees_a_check(env):
         assert c["title"] not in told and json.dumps(c["world"]) not in told and c["id"] not in told
     assert "4200" not in told and "9200" not in told                  # no expected amount reaches the builder
     files = git(pid, "ls-files")
-    assert "check" not in files.lower() and "app.py" in files         # and the product repository holds none
+    assert "check" not in files.lower() and "handler.py" in files         # and the product repository holds none
 
 
 async def test_a_wrong_build_is_held_by_the_gate_and_the_shift_does_not_start(env):

@@ -176,9 +176,26 @@ def finish_mold(raw: dict, *, product_id: str, version: int, client: str, reques
             "changes": raw.get("changes") or [], "conversation": conversation, "tools": tools, "notes": notes}
 
 
+# The layout of every product repository (also drawn in its README).
+APP_FILE, MOLD_FILE = "app/handler.py", "mold/mold.json"
+LAYOUT = """## Layout
+
+```
+README.md          this file: the client's rules and the gate's verdict
+RELEASES.md        every released version, its mold, gate result and commit
+mold/mold.json     what discovery learned: rules, numbers, decisions taken where nobody answered
+app/handler.py     the product: handle(ctx, kind, payload) decides and acts on each piece of work
+issues/            one file per issue; every commit names its issue and the run that made it
+```
+
+The harness deploys a released version itself: it loads `app/handler.py` at the tagged commit, runs it beside the
+previous version, and passes live work to it. The checks that guard a release are kept outside this repository.
+"""
+
+
 def mold_readme(mold: dict, gate_report: dict | None, version: str) -> str:
     lines = [f"# {mold['client']}: {mold['product_id']}", "", str(mold.get("summary") or ""), "",
-             f"Version {version}, built from `mold.json` (mold version {mold['version']}) by the Verified Delivery "
+             f"Version {version}, built from `mold/mold.json` (mold version {mold['version']}) by the Verified Delivery "
              "Harness. Nobody edits this repository by hand: the code is regenerated from the mold.", "", "## Rules", ""]
     lines += [f"- **{r['id']}** {r['text']} _(source: {r['source']})_" for r in mold["rules"]]
     if mold.get("defaults"):
@@ -187,7 +204,7 @@ def mold_readme(mold: dict, gate_report: dict | None, version: str) -> str:
     if gate_report:
         lines += ["", "## Gate", "", f"{gate_report['total'] - gate_report['failed']} of {gate_report['total']} checks "
                   "passed. The checks are kept outside this repository."]
-    return "\n".join(lines) + "\n"
+    return "\n".join(lines) + "\n\n" + LAYOUT
 
 
 # ---- build + gate --------------------------------------------------------------------------------------------------
@@ -212,15 +229,17 @@ class Build:
 
     async def commit_source(self, source: str, message: str) -> str:
         self.source = source
-        self.repo.write({"app.py": source, "mold.json": json.dumps(self.mold, indent=2, ensure_ascii=False),
+        self.repo.write({APP_FILE: source, MOLD_FILE: json.dumps(self.mold, indent=2, ensure_ascii=False),
+                         "app/__init__.py": f'"""{self.mold["client"]}: the product\'s code. Entry point: handler.handle."""\n',
+                         ".gitignore": "__pycache__/\n*.pyc\n.env\n",
                          "README.md": mold_readme(self.mold, None, self.version)})
         self.commit = await self.repo.commit(message)
         return self.commit
 
     def load(self) -> str | None:
         try:
-            self.av = version_from_files(self.version, str(self.repo.path / "app.py"), self.mold,
-                                         str(self.repo.path / "mold.json"), self.commit)
+            self.av = version_from_files(self.version, str(self.repo.path / APP_FILE), self.mold,
+                                         str(self.repo.path / MOLD_FILE), self.commit)
         except AppRejected as e:
             self.av = None
             return str(e)
@@ -327,7 +346,15 @@ class Build:
                 run.note, run.commit = f"{mut['caught']}/{mut['planted']} planted bugs caught", self.commit
         except Exception as e:
             log.warning("planted-bug run failed: %s", e)
-        self.repo.write({"README.md": mold_readme(self.mold, report, self.version)})
+        try:
+            history = self.repo.read("RELEASES.md")
+        except OSError:
+            history = ("# Releases\n\nOne line per released version. The commit named is the build the gate passed; "
+                       "the tag `v<version>` is on the release commit.\n\n"
+                       "| Version | Mold | Gate | Built commit | Run |\n|---|---|---|---|---|\n")
+        history += (f"| {self.version} | v{self.mold['version']} | {report['total'] - report['failed']} of "
+                    f"{report['total']} checks | `{(self.commit or '')[:10]}` | {self.order['run_id']} |\n")
+        self.repo.write({"README.md": mold_readme(self.mold, report, self.version), "RELEASES.md": history})
         self.commit = await self.repo.commit(f"{self.version}: release, gate passed {self._tag(issue)}")
         await self.repo.tag(f"v{self.version}")
         kept = pathlib.Path(self.rt.settings.workdir) / "releases" / self.pid / self.version
