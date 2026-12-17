@@ -4,7 +4,7 @@ from sqlalchemy import text
 from sqlalchemy.ext.asyncio import create_async_engine
 
 
-async def check_postgres(url: str) -> bool:
+async def check_database(url: str) -> bool:
     engine = create_async_engine(url)
     try:
         async with engine.connect() as conn:

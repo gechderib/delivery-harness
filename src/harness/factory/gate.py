@@ -142,17 +142,30 @@ def fill_checks(checks: list, samples: list) -> list:
     return checks
 
 
-class MemoModels:
-    """Reads each distinct text once. Used where the same scenes are replayed many times (planted bugs)."""
+class PatientModels:
+    """Model access for the gate. A live delivery cannot wait for a busy model, so the app's text reading gives up
+    quickly there; a check can wait, and must, or a busy minute at the provider would fail a correct app. Calls
+    are spaced (a few at a time) and retried. With memo=True each distinct text is read once (planted bugs replay
+    the same scenes many times)."""
 
-    def __init__(self, models):
-        self.models, self._memo, self.available = models, {}, bool(models and models.available)
+    def __init__(self, models, memo: bool = False):
+        self.models, self.available = models, bool(models and models.available)
+        self._memo = {} if memo else None
+        self._limit = asyncio.Semaphore(3)
 
     async def chat(self, messages, **kw):
         key = json.dumps(messages, sort_keys=True)
-        if key not in self._memo:
-            self._memo[key] = await self.models.chat(messages, **kw)
-        return self._memo[key]
+        if self._memo is not None and key in self._memo:
+            return self._memo[key]
+        async with self._limit:
+            reply = await self.models.chat(messages, **{**kw, "patience": 4})
+        if self._memo is not None:
+            self._memo[key] = reply
+        return reply
+
+
+def MemoModels(models):
+    return PatientModels(models, memo=True)
 
 
 def _same(got, want) -> bool:

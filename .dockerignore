@@ -1,0 +1,6 @@
+# Only pyproject.toml, uv.lock and src/ go into the image. Secrets and records never do.
+*
+!pyproject.toml
+!uv.lock
+!src
+src/**/__pycache__

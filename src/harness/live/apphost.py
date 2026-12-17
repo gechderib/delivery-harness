@@ -12,8 +12,8 @@ from collections import defaultdict
 from dataclasses import dataclass, field
 
 from sqlalchemy import select
-from sqlalchemy.dialects.postgresql import insert as pg_insert
 
+from harness.db.engine import insert
 from harness.db.models import AppSubject, AppWait
 from harness.live import sdk
 from harness.world.client import WorldError, is_transient
@@ -115,12 +115,12 @@ class AppHost:
 
     async def _put(self, pid: str, subject: str, rec: dict) -> None:
         async with self.sessions() as db:
-            await db.execute(pg_insert(AppSubject).values(
+            await db.execute(insert(db, AppSubject).values(
                 product_id=pid, subject=subject, state=rec["state"], version=rec["version"], record=rec,
             ).on_conflict_do_update(index_elements=["product_id", "subject"],
                                     set_={"state": rec["state"], "record": rec}))
             for wid in rec.get("waits", {}):
-                await db.execute(pg_insert(AppWait).values(product_id=pid, wait_id=wid, subject=subject)
+                await db.execute(insert(db, AppWait).values(product_id=pid, wait_id=wid, subject=subject)
                                  .on_conflict_do_nothing())
             await db.commit()
 

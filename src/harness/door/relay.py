@@ -18,9 +18,9 @@ import time
 from datetime import datetime, timezone
 
 import httpx
-from sqlalchemy.dialects.postgresql import insert as pg_insert
 
 from harness.config import get_settings
+from harness.db.engine import insert
 from harness.db.models import WebhookSeen
 from harness.door.front_door import FrontDoor, ToolError
 from harness.live.runtime import make_door
@@ -209,7 +209,7 @@ class RelayWorker:
                 reply = ({"output": out} if len(blob.encode()) <= MAX_OUTPUT_BYTES and "\x00" not in blob
                          else {"error": {"code": "output_invalid", "message": "output too large or has NUL"}})
             async with self.sessions() as db:
-                await db.execute(pg_insert(WebhookSeen).values(webhook_id=key, response=json.dumps(reply))
+                await db.execute(insert(db, WebhookSeen).values(webhook_id=key, response=json.dumps(reply))
                                  .on_conflict_do_nothing())
                 await db.commit()
                 reply = json.loads((await db.get(WebhookSeen, key)).response)

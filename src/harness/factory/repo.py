@@ -95,6 +95,7 @@ class ProductRepo:
         self.github = github if github is not None else GitHubApp(settings)
         self.url: str | None = None
         self._issues = 0
+        self.raw_remote = ""
         self._remote_issues: dict[int, int] = {}   # our number -> the tracker's number
 
     async def init(self, description: str = "") -> None:
@@ -105,6 +106,7 @@ class ProductRepo:
         await _git(self.path, "config", "user.email", f"{BOT_NAME}@users.noreply.github.com")
         self._issues = len(list((self.path / "issues").glob("*.md"))) if (self.path / "issues").exists() else 0
         remote = self.env.get("SIMHOURS_GIT_REMOTE") or self.s.git_remote
+        self.raw_remote = remote if remote and "{product}" not in remote else ""
         try:
             if remote:
                 self.url = (remote.format(product=self.pid) if "{product}" in remote else
@@ -173,4 +175,13 @@ class ProductRepo:
             return True
         except Exception as e:
             log.warning("push failed: %s", str(e).replace(secret, "<token>") if secret else e)
-            return False
+        # The sandbox gives one address and does not say whether it is a repository or a folder of them. We
+        # tried "<address>/<product>.git" first; if that is not there, the address itself is the repository.
+        if self.raw_remote and self.raw_remote != self.url:
+            try:
+                await _git(self.path, "push", "-q", "--tags", self.raw_remote, "HEAD:refs/heads/main")
+                self.url = self.raw_remote
+                return True
+            except Exception as e:
+                log.warning("push to the remote as given failed too: %s", e)
+        return False

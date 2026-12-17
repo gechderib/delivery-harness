@@ -16,7 +16,8 @@ from sqlalchemy import select
 
 from harness.db.models import QA
 from harness.factory import gate, stages
-from harness.factory.conversation import ask as ask_person, write_conversation
+from harness.factory.conversation import ask as ask_person
+from harness.factory.conversation import write_conversation
 from harness.factory.repo import ProductRepo
 from harness.live.apphost import AppRejected, version_from_files, vet
 from harness.world.client import WorldError, is_real_world_url
@@ -77,7 +78,7 @@ async def discover(rt, models, world, order: dict, people: list, brief: str, too
     # real ids to explore the practice copy with: without them the builder and the examiner guess the same shapes
     tech = [p for p in people if re.search(r"\b(it|engineer|system|tech|developer|platform|data)\b", str(p.get("role") or "").lower().replace("-", " "))]
     await ask([{"key": f"ids_{p['id']}", "persona": p["id"],
-                "question": "Which example ids exist in the practice copy of your systems that I can test with?"}
+                "question": "Which example ids exist in the practice copy that I can test with?"}
                for p in (tech or people[-1:])])
     public = [{"id": p["id"], "name": p.get("display_name"), "role": p.get("role")} for p in people]
     for first, budget in ((True, 26), (False, 14), (False, 10)):
@@ -232,7 +233,8 @@ class Build:
                 report = {"passed": False, "total": len(checks), "failed": len(checks), "results": [],
                           "rejected": problem}
             else:
-                report = await gate.run_checks(self.av, checks, self.models, gate.shapes_of(self.samples))
+                report = await gate.run_checks(self.av, checks, gate.PatientModels(self.models),
+                                               gate.shapes_of(self.samples))
             run.outcome, run.commit = ("pass" if report["passed"] else "fail"), self.commit
             run.note = report.get("rejected") or f"{report['total'] - report['failed']}/{report['total']} checks"
             self.gate_log.append({"round": round_, "commit": self.commit, "passed": report["passed"],

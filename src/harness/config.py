@@ -1,5 +1,8 @@
+import os
+import pathlib
 from functools import lru_cache
 
+from pydantic import model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -58,6 +61,33 @@ class Settings(BaseSettings):
     test_mode_only: bool = True
     run_budget_usd: float = 5.0
     approval_limit_usd: float = 250.0
+    sandbox: bool = False            # set by itself when SIMHOURS_WORKDIR is present (the Sim Hours sandbox run)
+    front_door_auth: str = ""        # signed | open. Empty: signed, or open in the sandbox when no secret is given
+
+    @model_validator(mode="after")
+    def _sandbox_defaults(self):
+        """In the sandbox the harness is one container: no Postgres, no Redis, files under SIMHOURS_WORKDIR."""
+        work = os.environ.get("SIMHOURS_WORKDIR")
+        if not work:
+            return self
+        self.sandbox = True
+        if "WORKDIR" not in os.environ:
+            self.workdir = work
+        if "DATABASE_URL" not in os.environ:
+            self.database_url = f"sqlite+aiosqlite:///{pathlib.Path(work).resolve() / 'harness.db'}"
+        if "REDIS_URL" not in os.environ:
+            self.redis_url = ""
+        if os.environ.get("PORT", "").isdigit():
+            self.port = int(os.environ["PORT"])
+        return self
+
+    @property
+    def open_door(self) -> bool:
+        """True when calls are taken without a signature: only by choice, or in the sandbox (a closed network)
+        when Sim Hours gave no secret to check against."""
+        if self.front_door_auth:
+            return self.front_door_auth == "open"
+        return self.sandbox and not self.simhours_signing_secret
 
 
 @lru_cache

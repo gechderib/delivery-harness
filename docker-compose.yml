@@ -19,7 +19,7 @@ services:
       REDIS_URL: redis://redis:6379/0
     volumes: ["./records:/app/records", "./conversations:/app/conversations", "./molds:/app/molds",
               "./deliveries:/app/deliveries"]
-    command: ["uv", "run", "--no-dev", "python", "-m", "harness.door.relay"]
+    entrypoint: ["python", "-m", "harness.door.relay"]
     depends_on:
       postgres: {condition: service_healthy}
   postgres:

@@ -1,7 +1,7 @@
 """Postgres-backed DecisionStore: decisions survive a restart."""
 from sqlalchemy import select
-from sqlalchemy.dialects.postgresql import insert as pg_insert
 
+from harness.db.engine import insert
 from harness.db.models import DeskTicket
 
 
@@ -16,7 +16,7 @@ class PgDecisionStore:
 
     async def put(self, ticket_id: str, record: dict) -> None:
         async with self.sessions() as db:
-            stmt = pg_insert(DeskTicket).values(
+            stmt = insert(db, DeskTicket).values(
                 product_id=self.product_id, ticket_id=ticket_id, state=record["state"],
                 approval_id=record.get("approval_id"), record=record)
             await db.execute(stmt.on_conflict_do_update(

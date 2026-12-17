@@ -10,11 +10,11 @@ from datetime import datetime, timezone
 
 from pydantic import BaseModel, ConfigDict, ValidationError
 from sqlalchemy import delete
-from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from harness import __version__
 from harness.config import Settings
+from harness.db.engine import insert
 from harness.db.models import QA, Delivery, Order
 from harness.factory.llm import parse_routes
 
@@ -106,7 +106,7 @@ class FrontDoor:
         product_id = o.product_id if o.kind == "change" else product_id_for(o.client_name, o.order_id, o.run_id)
         async with self.sessions() as db:
             # Same order_id twice is one order: insert-if-absent, then answer from the stored row.
-            await db.execute(pg_insert(Order).values(
+            await db.execute(insert(db, Order).values(
                 order_id=o.order_id, run_id=o.run_id, kind=o.kind, product_id=product_id,
                 client_name=o.client_name, request_text=o.request_text,
                 world=o.world.model_dump(), virtual_now=o.virtual_now,
@@ -156,7 +156,7 @@ class FrontDoor:
         else:
             result = {"request_id": d.request_id, "status": "rejected", "summary": "no live version for this product"}
         async with self.sessions() as db:
-            ins = await db.execute(pg_insert(Delivery).values(
+            ins = await db.execute(insert(db, Delivery).values(
                 product_id=d.product_id, request_id=d.request_id, kind=d.kind,
                 virtual_now=d.virtual_now, result=result, served_by_version=result.get("served_by_version"),
             ).on_conflict_do_nothing())  # two copies of one request race here: the first stored answer wins

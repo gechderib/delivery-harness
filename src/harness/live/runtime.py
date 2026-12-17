@@ -10,9 +10,10 @@ from dataclasses import dataclass
 from datetime import datetime, timezone
 
 from sqlalchemy import select
-from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
+from sqlalchemy.ext.asyncio import async_sessionmaker
 
 from harness.config import Settings
+from harness.db.engine import make_engine
 from harness.db.models import Base, Order, Product
 from harness.door.front_door import FrontDoor
 from harness.factory import pipeline as factory
@@ -385,7 +386,7 @@ class Runtime:
 
 
 async def make_door(settings: Settings, world_factory=default_world_factory):
-    engine = create_async_engine(settings.database_url, pool_size=20, max_overflow=30)
+    engine = make_engine(settings.database_url)
     async with engine.begin() as conn:
         await conn.run_sync(Base.metadata.create_all)
     sessions = async_sessionmaker(engine, expire_on_commit=False)

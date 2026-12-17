@@ -143,6 +143,25 @@ def _num(v) -> float | None:
 
 
 AGY = "agy:"
+# Words in a model's name, best first. Used only on a provider whose models we did not choose (fit_routes).
+STRONG_WORDS = ("opus", "sonnet", "gpt-5", "pro", "o3", "o4", "gpt-4.1", "gpt-4o", "large", "flash", "haiku", "mini")
+CHEAP_WORDS = ("haiku", "flash-lite", "nano", "mini", "flash", "lite", "small", "sonnet")
+NOT_CHAT = ("embed", "whisper", "tts", "image", "audio", "moderation", "rerank", "dall", "realtime", "vision-only")
+
+
+def rank_models(offered: list[str], tier: str) -> list[str]:
+    """The provider's chat models, the most suitable for the tier first. Names it gives no hint for keep
+    the provider's own order at the end."""
+    words = CHEAP_WORDS if tier == "cheap" else STRONG_WORDS
+    chat = [m for m in offered if m and not any(w in m.lower() for w in NOT_CHAT)]
+
+    def score(m: str) -> tuple:
+        low = m.lower()
+        hit = next((i for i, w in enumerate(words) if w in low), len(words))
+        if tier != "cheap" and any(w in low for w in ("mini", "nano", "lite")) and hit < words.index("flash"):
+            hit = words.index("flash")          # "gpt-5-mini" is not the strong choice
+        return (hit, chat.index(m))
+    return sorted(chat, key=score)
 
 
 async def agy_chat(model: str, messages: list[dict], workdir: str, timeout: float) -> dict:
@@ -187,6 +206,7 @@ class Models:
         self.no_wait = transport is not None   # tests: never sleep between rounds
         self.killed = False
         self._cool: dict[str, float] = {}      # model -> time before which it is not tried again
+        self._fitted = False
         self.timeout = timeout
         self._http = httpx.AsyncClient(transport=transport, timeout=timeout) if provider else None
 
@@ -196,6 +216,31 @@ class Models:
 
     def kill(self) -> None:
         self.killed = True
+
+    async def fit_routes(self) -> None:
+        """Once per order, on a provider that is not ours (the sandbox's model service, an order's gateway): our
+        routes name the models of our own key, which that provider may not have. Keep the entries it does offer;
+        for a tier left empty, choose from its list (rank_models). The choice is recorded as a routing event."""
+        if self._fitted or self.provider is None or self.provider.name == "gemini":
+            return
+        self._fitted = True
+        offered = await self.discover_models()
+        if not offered:
+            return
+        for tier, route in list(self.routes.items()):
+            keep = [m for m in route if m in offered or m.startswith(AGY)]
+            if keep:
+                self.routes[tier] = keep
+                continue
+            ranked = rank_models(offered, tier)
+            if tier == "examiner" and len(ranked) > 1 and ranked[0] == (self.routes.get("strong") or [""])[0]:
+                ranked = ranked[1:] + ranked[:1]     # a second opinion: not the builder's first choice
+            self.routes[tier] = ranked[:3]
+            self.routing_events.append({"t": time.time(), "stage": "routing", "tier": tier,
+                                        "from": route[0] if route else "", "to": ranked[0] if ranked else "",
+                                        "reason": f"{self.provider.name} does not offer the configured models; "
+                                                  f"chosen from its list of {len(offered)}"})
+            log.info("route %s on %s: %s", tier, self.provider.name, self.routes[tier])
 
     async def discover_models(self) -> list[str]:
         """What the provider offers (GET /models). Used when a route names nothing the provider has."""
@@ -214,6 +259,7 @@ class Models:
         if self.killed or self.spent_usd >= self.budget_usd:
             self.killed = True
             raise BudgetExceeded(f"model budget of ${self.budget_usd:.2f} is spent (${self.spent_usd:.4f})")
+        await self.fit_routes()
         route = self.routes.get(tier) or next(iter(self.routes.values()), [])
         tried, started = [], time.monotonic()
         rounds = patience if patience is not None else (1 if tier == "cheap" else 4)
@@ -246,12 +292,20 @@ class Models:
                 try:
                     r = await self._http.post(self.provider.base_url + "/chat/completions", json=body,
                                               headers={"Authorization": f"Bearer {self.provider.api_key}"},
-                                              timeout=25 if tier == "cheap" else self.timeout)
+                                              timeout=25 if tier == "cheap" and rounds == 1 else self.timeout)
                 except httpx.HTTPError as e:
                     tried.append((model, f"no answer in {self.timeout:.0f}s" if isinstance(e, httpx.TimeoutException)
                                   else f"network: {type(e).__name__}"))
                     self._cool[model] = time.monotonic() + 300
                     continue
+                if r.status_code == 400 and re.search(r"max_tokens|max_completion_tokens|temperature", r.text):
+                    alt = {k: v for k, v in body.items() if k not in ("max_tokens", "temperature")}
+                    alt["max_completion_tokens"] = max_tokens
+                    try:
+                        r = await self._http.post(self.provider.base_url + "/chat/completions", json=alt,
+                                                  headers={"Authorization": f"Bearer {self.provider.api_key}"})
+                    except httpx.HTTPError:
+                        pass
                 if r.status_code != 200:
                     reason = f"HTTP {r.status_code}: {_short(r)}"
                     tried.append((model, reason))
