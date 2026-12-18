@@ -1,0 +1,147 @@
+{
+  "planted": 12,
+  "caught": 12,
+  "bugs": [
+    {
+      "line": 171,
+      "kind": "comparison",
+      "was": "if requested > max_allowed:",
+      "now": "if requested >= max_allowed:",
+      "caught": true,
+      "by": [
+        "C3-4"
+      ]
+    },
+    {
+      "line": 12,
+      "kind": "logic",
+      "was": "if not isinstance(res, dict):",
+      "now": "if isinstance(res, dict):",
+      "caught": true,
+      "by": [
+        "C3-4"
+      ]
+    },
+    {
+      "line": 140,
+      "kind": "arithmetic",
+      "was": "max_allowed = round_half_up(remaining * p[\"max_refund_ratio_percent\"] / 100)",
+      "now": "max_allowed = round_half_up(remaining / p[\"max_refund_ratio_percent\"] / 100)",
+      "caught": true,
+      "by": [
+        "C1-1",
+        "C1-2",
+        "C1-5",
+        "C2-1",
+        "C2-3",
+        "C3-3"
+      ]
+    },
+    {
+      "line": 25,
+      "kind": "logic",
+      "was": "if isinstance(fallback, dict) and key in fallback and fallback[key] is not None:",
+      "now": "if isinstance(fallback, dict) or key in fallback and fallback[key] is not None:",
+      "caught": true,
+      "by": [
+        "C3-4"
+      ]
+    },
+    {
+      "line": 23,
+      "kind": "logic",
+      "was": "if isinstance(primary, dict) and key in primary and primary[key] is not None:",
+      "now": "if isinstance(primary, dict) and key in primary or primary[key] is not None:",
+      "caught": true,
+      "by": [
+        "C3-4"
+      ]
+    },
+    {
+      "line": 162,
+      "kind": "comparison",
+      "was": "if requested < min_refund:",
+      "now": "if requested <= min_refund:",
+      "caught": true,
+      "by": [
+        "C1-3",
+        "C3-4"
+      ]
+    },
+    {
+      "line": 2,
+      "kind": "comparison",
+      "was": "if kind == \"ticket.created\" and payload.get(\"ticket_id\"):",
+      "now": "if kind != \"ticket.created\" and payload.get(\"ticket_id\"):",
+      "caught": true,
+      "by": [
+        "C3-4"
+      ]
+    },
+    {
+      "line": 143,
+      "kind": "comparison",
+      "was": "if remaining <= 0 or max_allowed < min_refund:",
+      "now": "if remaining < 0 or max_allowed < min_refund:",
+      "caught": true,
+      "by": [
+        "C3-4"
+      ]
+    },
+    {
+      "line": 137,
+      "kind": "arithmetic",
+      "was": "remaining = paid - refunded - credited",
+      "now": "remaining = paid + refunded - credited",
+      "caught": true,
+      "by": [
+        "C3-4"
+      ]
+    },
+    {
+      "line": 51,
+      "kind": "comparison",
+      "was": "if merged_into or status == \"closed\":",
+      "now": "if merged_into or status != \"closed\":",
+      "caught": true,
+      "by": [
+        "C1-1",
+        "C1-2",
+        "C1-3",
+        "C1-4",
+        "C1-5",
+        "C2-1"
+      ]
+    },
+    {
+      "line": 39,
+      "kind": "comparison",
+      "was": "if kind == \"schedule.daily\":",
+      "now": "if kind != \"schedule.daily\":",
+      "caught": true,
+      "by": [
+        "C1-1",
+        "C1-2",
+        "C1-3",
+        "C1-4",
+        "C1-5",
+        "C2-1"
+      ]
+    },
+    {
+      "line": 57,
+      "kind": "logic",
+      "was": "if not text.strip():",
+      "now": "if text.strip():",
+      "caught": true,
+      "by": [
+        "C1-1",
+        "C1-2",
+        "C1-3",
+        "C1-4",
+        "C1-5",
+        "C2-1"
+      ]
+    }
+  ]
+}

@@ -6,6 +6,13 @@ Every release of every product, from the `release` rows of `ledger/<product>.jso
 - **Run**: the Sim Hours run id that came with the order. `local-trial-1` is a run against a local copy of the Halden Trail world, not a Sim Hours run.
 - **Gate**: checks passed of checks in force at release, and planted bugs caught, from the last `evaluate` and `mutate` rows before the release.
 
+## contract-check-shop-15de4e2f
+
+| Version | Commit | Released (UTC) | Run | Order | Gate | Planted bugs | Push | In repository |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1.0.0 | `7fea8ad98e3bf8dcab2d26b9972726d1f0e0e84b` | 2026-12-18T10:06:43+00:00 | `01a2889b-1073-7279-b0b8-2c7d8abd81db` | check-order-1 | 22 of 22 checks | 12 of 12 planted bugs caught | pushed to https://github.com/delivery-harness-labs/contract-check-shop-15de4e2f | yes |
+| 1.1.0 | `02c5673c3c059fd8b8e656ec7a615fb77fc7bec4` | 2026-12-18T10:07:56+00:00 | `01a2889b-1073-7279-b0b8-2c7d8abd81db` | check-change-1 | 25 of 25 checks | 12 of 12 planted bugs caught | pushed to https://github.com/delivery-harness-labs/contract-check-shop-15de4e2f | yes |
+
 ## contract-check-shop-57e549e0
 
 | Version | Commit | Released (UTC) | Run | Order | Gate | Planted bugs | Push | In repository |

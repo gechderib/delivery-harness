@@ -27,7 +27,7 @@ RETRYABLE_STATUS = {429, 500, 502, 503, 504}
 # Refusals: the world understood the call and said no. Retrying cannot change the answer.
 FINAL = ("not_found", "unknown", "exceeds_remaining", "out_of_stock", "ticket_merged", "merged", "not_allowed",
          "phase_closed", "invalid", "unauthorized", "forbidden", "too_long", "question_limit", "build_not_complete",
-         "synthetic_url", "validation", "required", "-326")
+         "synthetic_url", "validation", "required", "-326", "has ended", "run_ended")
 
 
 class WorldError(McpError):

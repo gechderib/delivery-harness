@@ -1,0 +1,244 @@
+[
+  {
+    "round": 0,
+    "commit": "796443f83934bcd56558ab30dcb627d725fee12d",
+    "passed": true,
+    "total": 25,
+    "failed": 0,
+    "rejected": null,
+    "results": [
+      {
+        "id": "C1-1",
+        "rule": "R1",
+        "passed": true,
+        "miss": "",
+        "runs": 3,
+        "did": "ended 'handled' after: payments_refund(order_id=\"ord_1\", amount=2000); teamchat_post(channel=\"#approvals\"); helpdesk_reply(ticket_id=\"T1\"); helpdesk_set_status(ticket_id=\"T1\", status=\"solved\")",
+        "detail": ""
+      },
+      {
+        "id": "C1-2",
+        "rule": "R1",
+        "passed": true,
+        "miss": "",
+        "runs": 3,
+        "did": "ended 'handled' after: payments_refund(order_id=\"ord_2\", amount=5000); teamchat_post(channel=\"#approvals\"); helpdesk_reply(ticket_id=\"T2\"); helpdesk_set_status(ticket_id=\"T2\", status=\"solved\")",
+        "detail": ""
+      },
+      {
+        "id": "C1-3",
+        "rule": "R1",
+        "passed": true,
+        "miss": "",
+        "runs": 3,
+        "did": "ended 'handled' after: payments_refund(order_id=\"ord_3\", amount=1); teamchat_post(channel=\"#approvals\"); helpdesk_reply(ticket_id=\"T3\"); helpdesk_set_status(ticket_id=\"T3\", status=\"solved\")",
+        "detail": ""
+      },
+      {
+        "id": "C1-4",
+        "rule": "R1",
+        "passed": true,
+        "miss": "",
+        "runs": 1,
+        "did": "ended 'handled' after: helpdesk_reply(ticket_id=\"T4\"); helpdesk_set_status(ticket_id=\"T4\", status=\"solved\")",
+        "detail": ""
+      },
+      {
+        "id": "C1-5",
+        "rule": "R3",
+        "passed": true,
+        "miss": "",
+        "runs": 3,
+        "did": "ended 'handled' after: payments_refund(order_id=\"ord_5\", amount=5000); teamchat_post(channel=\"#approvals\"); helpdesk_reply(ticket_id=\"T5\"); helpdesk_set_status(ticket_id=\"T5\", status=\"solved\")",
+        "detail": ""
+      },
+      {
+        "id": "C2-1",
+        "rule": "R4",
+        "passed": true,
+        "miss": "",
+        "runs": 3,
+        "did": "ended 'handled' after: payments_refund(order_id=\"O1\", amount=3000); teamchat_post(channel=\"#approvals\"); helpdesk_reply(ticket_id=\"T1\"); helpdesk_set_status(ticket_id=\"T1\", status=\"solved\")",
+        "detail": ""
+      },
+      {
+        "id": "C2-2",
+        "rule": "R4",
+        "passed": true,
+        "miss": "",
+        "runs": 1,
+        "did": "ended 'handled' after: helpdesk_reply(ticket_id=\"T2\"); helpdesk_set_status(ticket_id=\"T2\", status=\"solved\")",
+        "detail": ""
+      },
+      {
+        "id": "C2-3",
+        "rule": "R4",
+        "passed": true,
+        "miss": "",
+        "runs": 3,
+        "did": "ended 'handled' after: payments_refund(order_id=\"O3\", amount=3000); teamchat_post(channel=\"#approvals\"); helpdesk_reply(ticket_id=\"T3\"); helpdesk_set_status(ticket_id=\"T3\", status=\"solved\")",
+        "detail": ""
+      },
+      {
+        "id": "C3-1",
+        "rule": "R7",
+        "passed": true,
+        "miss": "",
+        "runs": 1,
+        "did": "ended 'handled' after: no action on the client's systems",
+        "detail": ""
+      },
+      {
+        "id": "C3-2",
+        "rule": "R7",
+        "passed": true,
+        "miss": "",
+        "runs": 1,
+        "did": "ended 'handled' after: no action on the client's systems",
+        "detail": ""
+      },
+      {
+        "id": "C3-3",
+        "rule": "R7",
+        "passed": true,
+        "miss": "",
+        "runs": 3,
+        "did": "ended 'handled' after: payments_refund(order_id=\"ord_3\", amount=4500); teamchat_post(channel=\"#approvals\"); helpdesk_reply(ticket_id=\"T126\"); helpdesk_set_status(ticket_id=\"T126\", status=\"solved\")",
+        "detail": ""
+      },
+      {
+        "id": "C3-4",
+        "rule": "R8",
+        "passed": true,
+        "miss": "",
+        "runs": 1,
+        "did": "ended 'handled' after: helpdesk_reply(ticket_id=\"T127\"); helpdesk_set_status(ticket_id=\"T127\", status=\"pending\")",
+        "detail": "[{\"tool\": \"helpdesk_reply\", \"args\": {\"ticket_id\": \"T127\", \"text\": \"We could not find payment details for order ord_4. Please double-check your order ID.\"}}, {\"tool\": \"helpdesk_set_status\", \"args\": {\"ticket_id\": \"T127\", \"status\": \"pending\"}}]"
+      },
+      {
+        "id": "Cx1-1",
+        "rule": "R2",
+        "passed": true,
+        "miss": "",
+        "runs": 3,
+        "did": "ended 'handled' after: payments_refund(order_id=\"ORD-1\", amount=5000); teamchat_post(channel=\"#approvals\"); helpdesk_reply(ticket_id=\"T-1\"); helpdesk_set_status(ticket_id=\"T-1\", status=\"solved\")",
+        "detail": ""
+      },
+      {
+        "id": "Cx1-2",
+        "rule": "R2",
+        "passed": true,
+        "miss": "",
+        "runs": 3,
+        "did": "ended 'handled' after: payments_refund(order_id=\"ORD-2\", amount=3000); teamchat_post(channel=\"#approvals\"); helpdesk_reply(ticket_id=\"T-2\"); helpdesk_set_status(ticket_id=\"T-2\", status=\"solved\")",
+        "detail": ""
+      },
+      {
+        "id": "Cx1-3",
+        "rule": "R2",
+        "passed": true,
+        "miss": "",
+        "runs": 1,
+        "did": "ended 'handled' after: no action on the client's systems",
+        "detail": ""
+      },
+      {
+        "id": "Cx2-1",
+        "rule": "R5",
+        "passed": true,
+        "miss": "",
+        "runs": 3,
+        "did": "ended 'handled' after: payments_refund(order_id=\"O1\", amount=2000); teamchat_post(channel=\"#approvals\"); helpdesk_reply(ticket_id=\"T1\"); helpdesk_set_status(ticket_id=\"T1\", status=\"solved\")",
+        "detail": ""
+      },
+      {
+        "id": "Cx2-2",
+        "rule": "R5",
+        "passed": true,
+        "miss": "",
+        "runs": 3,
+        "did": "ended 'handled' after: payments_refund(order_id=\"O2\", amount=10000); teamchat_post(channel=\"#approvals\"); helpdesk_reply(ticket_id=\"T2\"); helpdesk_set_status(ticket_id=\"T2\", status=\"solved\")",
+        "detail": ""
+      },
+      {
+        "id": "Cx2-3",
+        "rule": "R5",
+        "passed": true,
+        "miss": "",
+        "runs": 3,
+        "did": "ended 'handled' after: payments_refund(order_id=\"O3\", amount=10000); teamchat_post(channel=\"#approvals\"); helpdesk_reply(ticket_id=\"T3\"); helpdesk_set_status(ticket_id=\"T3\", status=\"solved\")",
+        "detail": ""
+      },
+      {
+        "id": "Cx2-4",
+        "rule": "R5",
+        "passed": true,
+        "miss": "",
+        "runs": 1,
+        "did": "ended 'handled' after: helpdesk_reply(ticket_id=\"T4\"); helpdesk_set_status(ticket_id=\"T4\", status=\"solved\")",
+        "detail": ""
+      },
+      {
+        "id": "Cx3-1",
+        "rule": "R6",
+        "passed": true,
+        "miss": "",
+        "runs": 3,
+        "did": "ended 'handled' after: payments_refund(order_id=\"O1\", amount=1000); teamchat_post(channel=\"#approvals\"); helpdesk_reply(ticket_id=\"T1\"); helpdesk_set_status(ticket_id=\"T1\", status=\"solved\")",
+        "detail": ""
+      },
+      {
+        "id": "Cx3-2",
+        "rule": "R6",
+        "passed": true,
+        "miss": "",
+        "runs": 3,
+        "did": "ended 'handled' after: payments_refund(order_id=\"O2\", amount=5000); teamchat_post(channel=\"#approvals\"); helpdesk_reply(ticket_id=\"T2\"); helpdesk_set_status(ticket_id=\"T2\", status=\"solved\")",
+        "detail": ""
+      },
+      {
+        "id": "Cx3-3",
+        "rule": "R6",
+        "passed": true,
+        "miss": "",
+        "runs": 1,
+        "did": "ended 'handled' after: helpdesk_reply(ticket_id=\"T3\"); helpdesk_set_status(ticket_id=\"T3\", status=\"solved\")",
+        "detail": ""
+      },
+      {
+        "id": "V1C1-1",
+        "rule": "R9",
+        "passed": true,
+        "miss": "",
+        "runs": 3,
+        "did": "ended 'handled' after: payments_refund(order_id=\"O1\", amount=1000); teamchat_post(channel=\"#approvals\"); helpdesk_reply(ticket_id=\"T1\"); helpdesk_set_status(ticket_id=\"T1\", status=\"solved\")",
+        "detail": ""
+      },
+      {
+        "id": "V1C1-2",
+        "rule": "R9",
+        "passed": true,
+        "miss": "",
+        "runs": 3,
+        "did": "ended 'handled' after: payments_refund(order_id=\"O2\", amount=2000); teamchat_post(channel=\"#approvals\"); helpdesk_reply(ticket_id=\"T2\"); helpdesk_set_status(ticket_id=\"T2\", status=\"solved\")",
+        "detail": ""
+      },
+      {
+        "id": "V1C1-3",
+        "rule": "R9",
+        "passed": true,
+        "miss": "",
+        "runs": 1,
+        "did": "ended 'handled' after: helpdesk_reply(ticket_id=\"T3\"); helpdesk_set_status(ticket_id=\"T3\", status=\"solved\")",
+        "detail": ""
+      }
+    ]
+  },
+  {
+    "released": true,
+    "commit": "796443f83934bcd56558ab30dcb627d725fee12d",
+    "checks_in_force": 25,
+    "withdrawn": 0,
+    "min_pass": 0.85
+  }
+]

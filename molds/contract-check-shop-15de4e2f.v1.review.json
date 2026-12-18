@@ -1,0 +1,12 @@
+[
+  {
+    "where": "kinds",
+    "problem": "The mold lacks a scheduled job at 09:00.",
+    "evidence": "BRIEF ('a scheduled job') and practice_test_ids ('At 09:00: The test shop gets a handful of orders a day.')"
+  },
+  {
+    "where": "R4",
+    "problem": "Marked as 'default', but the answer explicitly settles that the refund should be capped ('up to what they paid').",
+    "evidence": "refund_rules_sam"
+  }
+]
