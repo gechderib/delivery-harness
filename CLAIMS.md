@@ -96,11 +96,12 @@ We make no claim about a Sim Hours score in this file: scores are in Sim Hours' 
     agreed, guessed layout, and in the shift it answered nearly every ticket "unclear request; asked for
     clarification", because the live layouts differ from the guess
     (`deliveries/larkspur-pantry-aba345c4.jsonl`). A passing gate on a guessed layout says nothing about the
-    live systems.
+    live systems. Sim Hours scored the run 68, with outcome_correctness 17 (`docs/sim_hours_runs.md`).
 28. **A second run of a client reuses the answer layouts its first run saw live** (`seen_live`). That is memory
     across runs: a first run of a client with an empty practice copy does not have it and depends on gap 29.
 29. **`ctx.facts` (the reader model reading an answer of unknown layout) has unit tests and has not run in a
     recorded shift.** Its answers are not checked against the record by code.
+31. **One of seven hidden requirements was not found in run 1.** Two people offered topics that were never asked about. The harness now asks one question per offered topic; that has unit tests only.
 30. **The harness code was changed while a run was open** (18 December, between 10:33 and 10:55 UTC), and the
     relay was restarted to resume the held build.
 24. **A scheduled job is told apart by its virtual day.** A job that is due several times a day with the same

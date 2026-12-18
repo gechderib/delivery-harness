@@ -78,6 +78,10 @@ async def discover(rt, models, world, order: dict, people: list, brief: str, too
     await ask([{"key": f"own_{p['id']}", "persona": p["id"],
                 "question": "Which rules and numbers in your area must the software follow? Please name each one."}
                for p in people])
+    # a person who says "ask me about A, B or C" has named what they own: one question per topic, in their words
+    await ask([{"key": f"topic_{who}_{re.sub(r'[^a-z0-9]+', '_', t.lower()).strip('_')[:30]}", "persona": who,
+                "question": f"What are the rules for {t}? Please give the exact numbers."}
+               for who, t in offered_topics([(p_, a) for p_, a, _ in list(done.values())])])
     # what to do when a request is silent on something: left unasked, the builder stops and asks every customer
     await ask([{"key": f"silent_{p['id']}", "persona": p["id"],
                 "question": "When a request leaves out a detail one of your rules depends on, should the software "
@@ -103,6 +107,21 @@ async def discover(rt, models, world, order: dict, people: list, brief: str, too
             break
         await ask(batch)
     return qa_list()
+
+
+def offered_topics(answers: list) -> list:
+    """(persona, topic) for every topic a person offered with "ask me about A, B or C". A vague "anything" is not
+    a topic."""
+    out = []
+    for who, answer in answers:
+        m = re.search(r"\bask me about ([^.!?\n]+)", str(answer or ""), re.I)
+        if not m:
+            continue
+        for t in re.split(r",|\bor\b|\band\b", m.group(1)):
+            t = re.sub(r"^(the|a|an|our|my)\s+", "", t.strip(), flags=re.I).strip()
+            if 2 < len(t) <= 40 and not re.match(r"(anything|something|whatever|it|that)\b", t, re.I) and (who, t) not in out:
+                out.append((who, t))
+    return out
 
 
 BROAD = ("", "a", "e", "o", "i", "the", "order", "office")

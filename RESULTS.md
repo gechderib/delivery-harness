@@ -86,7 +86,25 @@ Cost and time per stage, per accepted change and per delivery, from `ledger/` an
 | release | 1 | none | 0 | 0 | 0 | 0.0 | 0.00 |
 | **total** | 22 |  | 321 | 373,547 | 224,263 | 851.9 | 0.00 |
 
-All products: 97 stage runs, 731 model calls, 653,245 tokens in, 470,244 tokens out.
+### larkspur-pantry-aba345c4
+
+| Stage | Runs | Models | Model calls | Tokens in | Tokens out | Seconds | Cost USD |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| discover | 2 | gemini-3.5-flash | 5 | 25,569 | 3,600 | 128.9 | 0.00 |
+| explore | 2 | gemini-3.5-flash-lite, gemini-4-hydrogen | 4 | 11,715 | 3,958 | 23.1 | 0.00 |
+| analyse | 2 | gemini-3.1-pro-preview, gemini-3.5-flash-lite, gemini-4-hydrogen | 6 | 33,936 | 21,250 | 80.3 | 0.00 |
+| examine | 3 | gemini-3.1-pro-preview, gemini-3.5-flash-lite | 21 | 87,737 | 75,791 | 176.5 | 0.00 |
+| implement | 3 | gemini-3.5-flash-lite, gemini-4-hydrogen | 7 | 32,629 | 45,754 | 159.5 | 0.00 |
+| evaluate | 12 | gemini-3.5-flash-lite | 276 | 75,677 | 15,188 | 62.4 | 0.00 |
+| repair | 7 | gemini-3.5-flash, gemini-3.5-flash-lite, gemini-4-hydrogen | 14 | 110,287 | 116,634 | 496.0 | 0.00 |
+| referee | 2 | gemini-3.1-pro-preview | 16 | 41,132 | 21,077 | 136.5 | 0.00 |
+| mutate | 2 | gemini-3.5-flash-lite | 26 | 8,010 | 1,555 | 18.0 | 0.00 |
+| probe | 2 | gemini-3.5-flash-lite | 26 | 8,467 | 1,558 | 16.6 | 0.00 |
+| release | 2 | none | 0 | 0 | 0 | 0.0 | 0.00 |
+| deploy | 2 | gemini-3.5-flash-lite | 1 | 314 | 52 | 13.0 | 0.00 |
+| **total** | 41 |  | 402 | 435,473 | 306,417 | 1311.1 | 0.00 |
+
+All products: 138 stage runs, 1133 model calls, 1,088,718 tokens in, 776,661 tokens out.
 
 ## Per order and per accepted change
 
@@ -103,6 +121,8 @@ One line per order that reached a release. A change is an order after a product'
 | contract-check-shop-cac159bb | first build | check-order-1 | 1.0.0 | 0 | 35 | 30,117 | 28,550 | 101 |
 | contract-check-shop-cac159bb | change | check-change-1 | 1.1.0 | 0 | 34 | 20,005 | 11,885 | 41 |
 | halden-trail-e387b442 | first build | trial-order-1 | 1.0.0 | 6 | 321 | 373,547 | 224,263 | 803 |
+| larkspur-pantry-aba345c4 | first build | larkspur-order-1 | 1.0.0 | 6 | 295 | 348,056 | 256,585 | 2350 |
+| larkspur-pantry-aba345c4 | change | larkspur-change-1 | 1.1.0 | 1 | 106 | 87,103 | 49,780 | 175 |
 
 ## Per delivery
 
@@ -123,6 +143,7 @@ From `deliveries/<product>.jsonl`. Seconds is the time the harness took to answe
 | halden-trail-5f55fd60 | 47 | deferred 46, handled 1 | 1.0.0: 24, 1.1.0: 23 | 1.60 | 23.98 | not recorded |
 | halden-trail-a7d9a723 | 47 | deferred 5, handled 42 | 1.0.0: 24, 1.1.0: 23 | 6.52 | 42.53 | not recorded |
 | halden-trail-e387b442 | 13 | deferred 1, handled 12 | 1.0.0: 13 | 0.83 | 0.98 | 0.77 calls, 475 tokens |
+| larkspur-pantry-aba345c4 | 311 | deferred 309, handled 2 | 1.0.0: 161, 1.1.0: 150 | 3.46 | 50.02 | 0.95 calls, 334 tokens |
 
 ## Routing
 

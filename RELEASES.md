@@ -40,6 +40,13 @@ Every release of every product, from the `release` rows of `ledger/<product>.jso
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 1.0.0 | `397cb4d0e82da836b37a44a9c5610a3346eeda32` | 2026-12-17T12:44:31+00:00 | `local-trial-1` | trial-order-1 | 36 of 39 checks | 12 of 12 planted bugs caught | not pushed: no remote | yes |
 
+## larkspur-pantry-aba345c4
+
+| Version | Commit | Released (UTC) | Run | Order | Gate | Planted bugs | Push | In repository |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1.0.0 | `b31259a35e2cebebfeff69008af25bac71660da0` | 2026-12-18T10:59:01+00:00 | `01a288aa-473c-70f7-8c46-cf3cad74e307` | larkspur-order-1 | 22 of 22 checks | 5 of 12 planted bugs caught | pushed to https://github.com/delivery-harness-labs/larkspur-pantry-aba345c4 | yes |
+| 1.1.0 | `b0e71a1cf6a9b0706d5d68e96985a5fce4335c1c` | 2026-12-18T11:19:17+00:00 | `01a288aa-473c-70f7-8c46-cf3cad74e307` | larkspur-change-1 | 26 of 28 checks | 12 of 12 planted bugs caught | pushed to https://github.com/delivery-harness-labs/larkspur-pantry-aba345c4 | yes |
+
 ## Products with deliveries and no ledger
 
 These were served before the stage loop and its ledger existed (see the notes below). They have no product repository and no release commit.
