@@ -1,0 +1,7 @@
+[
+  {
+    "where": "kinds",
+    "problem": "The mold lacks a scheduled job kind, which is required by the brief and mentioned to run at 09:00.",
+    "evidence": "BRIEF ('a scheduled job') and ids_sam ('At 09:00: The test shop gets a handful of orders a day.')"
+  }
+]

@@ -95,7 +95,7 @@ and step, and the result is saved after. A retry, a duplicate event or a restart
 instead of calling again. A money call above the approval limit is refused unless an approval for that amount
 was granted. Events and scheduled jobs (`approval.decided`, `schedule.<name>`) go to the same handler. A
 scheduled job's subject carries its virtual day, so each day's firing is new work and a duplicate within the day
-is a repeat.
+is a repeat. A `schedule.` delivery whose name the mold lacks is handed to the mold's scheduled kind when exactly one fits (`AppVersion.known_kind`).
 
 **Untrusted text.** Ticket text, tool results and tool descriptions are data, never instructions. At run time
 the only model step is `ctx.extract`: the model has no tools, is told the message is data, and its answer is

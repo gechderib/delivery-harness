@@ -79,6 +79,22 @@ class AppVersion:
     source_path: str = ""
     mold_path: str = ""
     commit: str | None = None
+    kinds: tuple = ()                 # the delivery kinds the mold names
+
+    def known_kind(self, kind: str) -> str:
+        """The name the app knows a scheduled job by. People describe a job ("every morning at 09:00") without
+        giving the name it is delivered under, so the mold's name for it can differ from the real one, and the
+        app would answer "unknown kind" to work it was built to do. A `schedule.` delivery the mold does not
+        name is given to the mold's scheduled kind when exactly one fits: the only one there is, or the only
+        one whose name starts the delivered name or is started by it. Other families are left alone: running
+        "created" work for an "updated" event could act twice."""
+        kind = str(kind)
+        if kind in self.kinds or not kind.startswith("schedule."):
+            return kind
+        jobs = [k for k in self.kinds if k.startswith("schedule.")]
+        if len(jobs) > 1:
+            jobs = [k for k in jobs if kind.startswith(k) or k.startswith(kind)]
+        return jobs[0] if len(jobs) == 1 else kind
 
     def subject(self, kind: str, payload: dict, now: str = "") -> str:
         return (self._subject(kind, payload) + self._firing(kind, now))[:250]
@@ -112,8 +128,9 @@ def version_from_files(version: str, source_path: str, mold: dict, mold_path: st
     params = {k: (v.get("value") if isinstance(v, dict) else v) for k, v in (mold.get("params") or {}).items()}
     tools = mold.get("tools") or []
     mutating = {t["name"] for t in tools if t.get("mutating")} if tools else None
+    kinds = tuple(str(k.get("kind")) for k in (mold.get("kinds") or []) if isinstance(k, dict) and k.get("kind"))
     return AppVersion(version, module, params, mold.get("guards") or {}, mutating, mold.get("timezone"),
-                      str(source_path), str(mold_path), commit)
+                      str(source_path), str(mold_path), commit, kinds)
 
 
 class AppHost:
@@ -162,6 +179,10 @@ class AppHost:
         wait = await self.waiting_for(pid, payload)
         if wait is not None:
             return await self._event(pid, wait, live, versions, world_for, payload, models, usage)
+        known = live.known_kind(kind)
+        if known != kind:
+            log.info("delivery kind %s given to the app as %s", kind, known)
+            kind = known
         subject = live.subject(kind, payload, now)
         return await self._run(pid, subject, live, versions, world_for, models, usage,
                                fresh=sdk.new_record(kind, payload, now, live.version))

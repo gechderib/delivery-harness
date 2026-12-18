@@ -1,0 +1,137 @@
+{
+  "planted": 12,
+  "caught": 5,
+  "bugs": [
+    {
+      "line": 22,
+      "kind": "logic",
+      "was": "if name in value and value[name] is not None:",
+      "now": "if name in value or value[name] is not None:",
+      "caught": false,
+      "by": []
+    },
+    {
+      "line": 8,
+      "kind": "comparison",
+      "was": "if kind == \"schedule.daily\":",
+      "now": "if kind != \"schedule.daily\":",
+      "caught": false,
+      "by": []
+    },
+    {
+      "line": 133,
+      "kind": "arithmetic",
+      "was": "amount = max(0, min(requested_cents, remaining) - fee)",
+      "now": "amount = max(0, min(requested_cents, remaining) + fee)",
+      "caught": false,
+      "by": []
+    },
+    {
+      "line": 17,
+      "kind": "logic",
+      "was": "if name in resp and resp[name] is not None:",
+      "now": "if name in resp and resp[name] is None:",
+      "caught": true,
+      "by": [
+        "C1-1",
+        "C1-2",
+        "C1-3",
+        "C2-1",
+        "C2-2",
+        "C2-3"
+      ]
+    },
+    {
+      "line": 135,
+      "kind": "comparison",
+      "was": "if amount >= min_refund and amount > 0:",
+      "now": "if amount > min_refund and amount > 0:",
+      "caught": false,
+      "by": []
+    },
+    {
+      "line": 52,
+      "kind": "comparison",
+      "was": "if merged_into or (isinstance(status, str) and status.lower() == \"closed\"):",
+      "now": "if merged_into or (isinstance(status, str) and status.lower() != \"closed\"):",
+      "caught": true,
+      "by": [
+        "C1-1",
+        "C1-2",
+        "C1-3",
+        "C2-1",
+        "C2-2",
+        "C2-3"
+      ]
+    },
+    {
+      "line": 90,
+      "kind": "arithmetic",
+      "was": "remaining = int(paid) - int(refunded) - int(credited)",
+      "now": "remaining = int(paid) - int(refunded) + int(credited)",
+      "caught": false,
+      "by": []
+    },
+    {
+      "line": 38,
+      "kind": "comparison",
+      "was": "if kind == \"schedule.daily\":",
+      "now": "if kind != \"schedule.daily\":",
+      "caught": true,
+      "by": [
+        "C1-1",
+        "C1-2",
+        "C1-3",
+        "C2-1",
+        "C2-2",
+        "C2-3"
+      ]
+    },
+    {
+      "line": 55,
+      "kind": "logic",
+      "was": "if not order_id:",
+      "now": "if order_id:",
+      "caught": true,
+      "by": [
+        "C1-1",
+        "C1-2",
+        "C1-3",
+        "C2-1",
+        "C2-2",
+        "C2-3"
+      ]
+    },
+    {
+      "line": 2,
+      "kind": "comparison",
+      "was": "if kind == \"ticket.created\" and \"ticket_id\" in payload:",
+      "now": "if kind != \"ticket.created\" and \"ticket_id\" in payload:",
+      "caught": false,
+      "by": []
+    },
+    {
+      "line": 14,
+      "kind": "logic",
+      "was": "if not isinstance(resp, dict):",
+      "now": "if isinstance(resp, dict):",
+      "caught": true,
+      "by": [
+        "C1-1",
+        "C1-2",
+        "C1-3",
+        "C2-1",
+        "C2-2",
+        "C2-3"
+      ]
+    },
+    {
+      "line": 132,
+      "kind": "comparison",
+      "was": "capped = requested_cents > remaining",
+      "now": "capped = requested_cents >= remaining",
+      "caught": false,
+      "by": []
+    }
+  ]
+}

@@ -13,6 +13,13 @@ Every release of every product, from the `release` rows of `ledger/<product>.jso
 | 1.0.0 | `8551ab76eb8e6f218022a6fa8acfb59da64ec03f` | 2026-12-17T15:41:18+00:00 | `01a284a4-5eeb-77ab-995e-1254863a3bb8` | check-order-1 | 14 of 16 checks | 12 of 12 planted bugs caught | pushed to https://github.com/delivery-harness-labs/contract-check-shop-57e549e0 | yes |
 | 1.1.0 | `85276748a16ff418fe9edf170aa60f6790a04a6f` | 2026-12-17T15:43:42+00:00 | `01a284a4-5eeb-77ab-995e-1254863a3bb8` | check-change-1 | 18 of 19 checks | 12 of 12 planted bugs caught | pushed to https://github.com/delivery-harness-labs/contract-check-shop-57e549e0 | yes |
 
+## contract-check-shop-c89e0f0c
+
+| Version | Commit | Released (UTC) | Run | Order | Gate | Planted bugs | Push | In repository |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1.0.0 | `e4a6eaff371e9348223b9a624e439affd566dd5c` | 2026-12-18T09:46:06+00:00 | `01a28888-851d-70c6-b2b4-067b96b2b02c` | check-order-1 | 17 of 17 checks | 5 of 12 planted bugs caught | pushed to https://github.com/delivery-harness-labs/contract-check-shop-c89e0f0c | yes |
+| 1.1.0 | `d7878954293179ab132a77e92f13c211a63839e2` | 2026-12-18T09:47:08+00:00 | `01a28888-851d-70c6-b2b4-067b96b2b02c` | check-change-1 | 20 of 20 checks | 5 of 12 planted bugs caught | pushed to https://github.com/delivery-harness-labs/contract-check-shop-c89e0f0c | yes |
+
 ## contract-check-shop-cac159bb
 
 | Version | Commit | Released (UTC) | Run | Order | Gate | Planted bugs | Push | In repository |

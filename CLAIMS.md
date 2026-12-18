@@ -87,7 +87,8 @@ We make no claim about a Sim Hours score in this file: scores are in Sim Hours' 
     and the money guard then limit what follows.
 23. **Marking tool descriptions and samples as data is a line in a prompt.** Nothing checks that a build agent
     obeyed it, other than the checks the examiner writes from the people's rules.
-25. **The mold reviewer (added 18 December) has not yet run in a recorded build**, and a change order's mold is not reviewed.
+25. **The mold reviewer has run in one recorded build** (`contract-check-shop-c89e0f0c`, 18 December: one point found, mold corrected; `molds/contract-check-shop-c89e0f0c.v1.review.json`). A change order's mold is not reviewed.
+26. **A scheduled job's delivery name can be a guess.** In that same build the reviewer added the missing scheduled job, the mold named it `schedule.daily`, and the world delivered `schedule.daily_summary`, which release 1.0.0 answered "ignored: unknown kind" (`deliveries/contract-check-shop-c89e0f0c.jsonl`). Since then the app host gives an unnamed `schedule.` delivery to the mold's scheduled kind when exactly one fits; that rule has unit tests and has not run in a recorded shift, and with several unnamed jobs it does nothing.
 24. **A scheduled job is told apart by its virtual day.** A job that is due several times a day with the same
     payload runs once that day, and a scheduled request sent again on a later virtual day runs again.
 

@@ -23,6 +23,22 @@ Cost and time per stage, per accepted change and per delivery, from `ledger/` an
 | referee | 1 | gemini-3.1-pro-preview | 1 | 1,525 | 564 | 5.6 | 0.00 |
 | **total** | 23 |  | 128 | 91,743 | 109,782 | 535.3 | 0.00 |
 
+### contract-check-shop-c89e0f0c
+
+| Stage | Runs | Models | Model calls | Tokens in | Tokens out | Seconds | Cost USD |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| discover | 1 | gemini-3.5-flash | 2 | 3,281 | 508 | 76.2 | 0.00 |
+| explore | 1 | gemini-3.5-flash-lite | 3 | 3,585 | 134 | 2.4 | 0.00 |
+| analyse | 2 | gemini-3.1-pro-preview, gemini-3.5-flash-lite, gemini-4-hydrogen | 5 | 13,172 | 10,711 | 45.1 | 0.00 |
+| implement | 2 | gemini-4-hydrogen | 2 | 10,993 | 12,388 | 44.8 | 0.00 |
+| examine | 2 | gemini-3.1-pro-preview | 5 | 16,060 | 17,389 | 64.5 | 0.00 |
+| evaluate | 2 | gemini-3.5-flash-lite | 26 | 4,488 | 414 | 4.8 | 0.00 |
+| mutate | 2 | gemini-3.5-flash-lite | 26 | 4,488 | 415 | 13.6 | 0.00 |
+| probe | 2 | gemini-3.5-flash-lite | 24 | 4,664 | 401 | 13.1 | 0.00 |
+| release | 2 | none | 0 | 0 | 0 | 0.0 | 0.00 |
+| deploy | 2 | none | 0 | 0 | 0 | 12.1 | 0.00 |
+| **total** | 18 |  | 93 | 60,731 | 42,360 | 276.6 | 0.00 |
+
 ### contract-check-shop-cac159bb
 
 | Stage | Runs | Models | Model calls | Tokens in | Tokens out | Seconds | Cost USD |
@@ -54,7 +70,7 @@ Cost and time per stage, per accepted change and per delivery, from `ledger/` an
 | release | 1 | none | 0 | 0 | 0 | 0.0 | 0.00 |
 | **total** | 22 |  | 321 | 373,547 | 224,263 | 851.9 | 0.00 |
 
-All products: 61 stage runs, 518 model calls, 515,412 tokens in, 374,480 tokens out.
+All products: 79 stage runs, 611 model calls, 576,143 tokens in, 416,840 tokens out.
 
 ## Per order and per accepted change
 
@@ -64,6 +80,8 @@ One line per order that reached a release. A change is an order after a product'
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | contract-check-shop-57e549e0 | first build | check-order-1 | 1.0.0 | 1 | 54 | 45,911 | 82,671 | 381 |
 | contract-check-shop-57e549e0 | change | check-change-1 | 1.1.0 | 2 | 74 | 45,832 | 27,111 | 133 |
+| contract-check-shop-c89e0f0c | first build | check-order-1 | 1.0.0 | 0 | 49 | 41,411 | 32,478 | 185 |
+| contract-check-shop-c89e0f0c | change | check-change-1 | 1.1.0 | 0 | 44 | 19,320 | 9,882 | 51 |
 | contract-check-shop-cac159bb | first build | check-order-1 | 1.0.0 | 0 | 35 | 30,117 | 28,550 | 101 |
 | contract-check-shop-cac159bb | change | check-change-1 | 1.1.0 | 0 | 34 | 20,005 | 11,885 | 41 |
 | halden-trail-e387b442 | first build | trial-order-1 | 1.0.0 | 6 | 321 | 373,547 | 224,263 | 803 |
@@ -78,6 +96,7 @@ From `deliveries/<product>.jsonl`. Seconds is the time the harness took to answe
 | contract-check-shop-1ec5a68e | 3 | deferred 2, handled 1 | 1.0.0: 3 | 0.62 | 1.05 | not recorded |
 | contract-check-shop-57e549e0 | 3 | handled 3 | 1.0.0: 3 | 2.54 | 3.31 | 0.33 calls, 80 tokens |
 | contract-check-shop-91b9267b | 3 | deferred 2, handled 1 | 1.0.0: 3 | 7.44 | 15.19 | not recorded |
+| contract-check-shop-c89e0f0c | 3 | handled 3 | 1.0.0: 3 | 1.98 | 2.46 | 0.67 calls, 127 tokens |
 | contract-check-shop-cac159bb | 3 | handled 3 | 1.0.0: 3 | 1.76 | 2.58 | 0.67 calls, 176 tokens |
 | contract-check-shop-d67916 | 3 | deferred 2, handled 1 | 1.0.0: 3 | 1.06 | 5.49 | not recorded |
 | contract-check-shop-f4b6e0a4 | 3 | deferred 2, handled 1 | 1.0.0: 3 | 0.80 | 2.17 | not recorded |
