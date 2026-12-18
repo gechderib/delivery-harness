@@ -214,14 +214,44 @@ MOLD_SHAPE = """{
 }"""
 
 
-async def write_mold(models: Models, request: str, brief: str, qa: list, tools: list, samples: list) -> dict:
+async def write_mold(models: Models, request: str, brief: str, qa: list, tools: list, samples: list,
+                     first: dict | None = None, problems: list | None = None) -> dict:
+    """`first` and `problems`: a second pass, correcting the first mold where a reviewer found it differs from what
+    the people said (review_mold)."""
     user = (f"ORDER TEXT\n{request}\n\nBRIEF\n{brief[:8000]}\n\nCONVERSATION (key, persona, question, answer)\n{_j(qa)}\n\n"
             f"TOOLS\n{_j(tools)}\n\nSAMPLE ANSWERS FROM THE PRACTICE COPY\n{_j(samples, 9000)}\n\n"
             f"Write the mold as one JSON object of exactly this shape:\n{MOLD_SHAPE}")
+    if first and problems:
+        user += (f"\n\nYOUR FIRST MOLD\n{_j(first, 24000)}\n\nA REVIEWER COMPARED IT WITH THE CONVERSATION AND FOUND:\n"
+                 f"{_j(problems)}\n\nReturn the complete corrected mold. Fix each point the conversation supports; "
+                 "keep everything else word for word, with the same rule ids.")
     out = await _json(models, "analyst", ANALYSE, user, max_tokens=32000)
     if not isinstance(out, dict):
         raise ModelError("analyse: the mold is not a JSON object")
     return out
+
+
+REVIEW_MOLD = """You are the REVIEWER of a software delivery harness. An analyst turned a client's order and the \
+answers of the client's people into a mold: the rules and numbers an app will be built from. Nobody checks the mold \
+after you: a wrong number here becomes wrong code AND wrong checks that agree with each other.
+Compare the mold with the order text and the conversation, answer by answer. Report only what you can point to:
+- a rule, number, limit, window, fee or percentage a person stated that the mold lacks or states differently;
+- an edge a person settled ("exactly X is inside") that the mold leaves open or gets wrong;
+- a kind of work (an event, a scheduled job) a person or the brief described that the mold's kinds lack;
+- a case a person said goes to a human, or must never happen, that the mold lacks;
+- something marked "confirmed" that no answer says, or marked "default" that an answer does settle.
+Do not report wording, style, or anything the conversation does not settle. An empty list is a good answer."""
+
+
+async def review_mold(models: Models, mold: dict, request: str, brief: str, qa: list) -> list:
+    """A second model reads the mold against the conversation. -> [{"where", "problem", "evidence"}]"""
+    keep = {k: mold.get(k) for k in ("summary", "kinds", "rules", "params", "defaults", "guards", "approval")}
+    user = (f"ORDER TEXT\n{request}\n\nBRIEF\n{brief[:6000]}\n\nCONVERSATION (key, persona, question, answer)\n{_j(qa)}\n\n"
+            f"THE MOLD\n{_j(keep, 24000)}\n\n"
+            'Answer as JSON: {"problems": [{"where": "rule id, param name, kinds, or missing", "problem": "what is '
+            'wrong or missing, with the right value", "evidence": "the conversation key or order text that says so"}]}')
+    out = await _json(models, "referee", REVIEW_MOLD, user, max_tokens=8000)
+    return [p for p in _items(out, "problems") if isinstance(p, dict) and p.get("problem") and p.get("evidence")][:20]
 
 
 CHANGE = """You are the analysis stage of a software delivery harness. A client sent a CHANGE ORDER for a live app. \

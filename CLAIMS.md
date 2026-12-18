@@ -87,6 +87,7 @@ We make no claim about a Sim Hours score in this file: scores are in Sim Hours' 
     and the money guard then limit what follows.
 23. **Marking tool descriptions and samples as data is a line in a prompt.** Nothing checks that a build agent
     obeyed it, other than the checks the examiner writes from the people's rules.
+25. **The mold reviewer (added 18 December) has not yet run in a recorded build**, and a change order's mold is not reviewed.
 24. **A scheduled job is told apart by its virtual day.** A job that is due several times a day with the same
     payload runs once that day, and a scheduled request sent again on a later virtual day runs again.
 

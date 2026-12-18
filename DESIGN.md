@@ -37,7 +37,7 @@ Every question and answer is appended to `conversations/<product>.jsonl`. The an
 the answers and the service shapes into the mold (`molds/<product>.v<n>.json`, and `mold/mold.json` in the
 product repository): summary, delivery kinds, rules, numbers (`params`), defaults, money guards, the approval
 step, reply style and worked examples. Each rule and number carries its `source`: `confirmed:<person>:<question
-key>`, `request`, `default`, or `change:<order id>`. Each default is listed with the decision taken and why.
+key>`, `request`, `default`, or `change:<order id>`. Each default is listed with the decision taken and why. Before anything is built, a reviewer on a different model reads the mold against the conversation and reports where it differs from what a person said; the analyst corrects those points once (`molds/<product>.v1.review.json` keeps the reviewer's list).
 
 ## The stages, their routing, and why
 

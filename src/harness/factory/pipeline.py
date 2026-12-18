@@ -518,11 +518,25 @@ async def run_new_product(rt, order_id: str) -> None:
     if mold is None:
         async with ledger("analyse") as run:
             raw = await stages.write_mold(models, order["request_text"], brief, qa, tools, samples)
+            reviewed = ""
+            try:  # a second model reads the mold against the conversation; the analyst corrects what it can point to
+                problems = await stages.review_mold(models, raw, order["request_text"], brief, qa)
+                reviewed = f"; reviewer found {len(problems)} points"
+                if problems:
+                    _dump(pathlib.Path(rt.mold_dir) / f"{pid}.v1.review.json", problems)
+                    fixed = await stages.write_mold(models, order["request_text"], brief, qa, tools, samples, raw, problems)
+                    if len(fixed.get("rules") or []) >= len(raw.get("rules") or []):   # a correction never loses rules
+                        raw, reviewed = fixed, reviewed + ", mold corrected"
+                    else:
+                        reviewed += ", correction dropped rules and was not used"
+            except Exception as e:
+                log.warning("mold review skipped: %s", e)
+                reviewed = "; mold review failed and was skipped"
             mold = finish_mold(raw, product_id=pid, version=1, client=order["client_name"], request=order["request_text"],
                                conversation=conv, tools=tools, qa=qa, order_id=order_id)
             _dump(mold_path, mold)
             run.note = (f"{len(mold['rules'])} rules, {len(mold['params'])} params, {len(mold['defaults'])} defaults"
-                        + (f", {len(mold['notes'])} sources unverified" if mold["notes"] else ""))
+                        + (f", {len(mold['notes'])} sources unverified" if mold["notes"] else "") + reviewed)
     if not mold["rules"]:
         raise Held("the mold has no rules: nothing to build or check")
 
