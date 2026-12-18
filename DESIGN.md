@@ -47,6 +47,20 @@ attempt held at 13 of 24 checks). The harness now does three things about it, in
    reads it with `ctx.facts`, the reader model filling a form from the raw answer, so the app does not depend
    on field names nobody has seen.
 
+A later run of the same client also starts from what the earlier one learned, in three ways, none of which
+names a client:
+
+- `asked_before` asks again each question whose answer an earlier mold of the client cited as the source of a
+  rule or a number. Each run's planner words its own questions, and run 2 of Larkspur missed two rules run 1 had.
+- `flag_fields` finds the yes/no fields in the live answers and asks each person what they mean for the work.
+- The casebook (`src/harness/factory/casebook.py`, `records/casebook/<order>.json`) joins, for each subject the
+  desk delivered, the request as the systems showed it, the records it led to, what the app changed or was
+  refused, how it ended, and the client's verdict from the debrief. The analyst reads the cases next to the
+  conversation and must give every case marked wrong a different reading in the rules (source
+  `graded:<case>` when no person said it). The cases travel in the mold, so the examiner builds scenes on real
+  wording and record values, and the builder traces them through its code. A case is evidence and never a rule:
+  what the earlier app did is never copied as an expectation.
+
 Every question and answer is appended to `conversations/<product>.jsonl`. The analyst turns the order text,
 the answers and the service shapes into the mold (`molds/<product>.v<n>.json`, and `mold/mold.json` in the
 product repository): summary, delivery kinds, rules, numbers (`params`), defaults, money guards, the approval
@@ -67,7 +81,11 @@ key>`, `request`, `default`, or `change:<order id>`. Each default is listed with
 | referee | referee | review | Rules on a failing check when builder and examiner disagree |
 | release, deploy | none | none | Plain code |
 
-A difficulty maps to a model and a fallback in `MODEL_ROUTES` (`factory/llm.py`). `implement` and `examine` run
+A difficulty maps to a model and a fallback in `MODEL_ROUTES` (`factory/llm.py`). A route can name models of
+two providers: an entry `or:<model>` goes to OpenRouter (its own key, its own dollar cap per order), any other
+entry to the main provider. The `review` route starts on OpenRouter, so the examiner, the mold reviewer and the
+referee come from another vendor than the analyst and the builder; when the cap is spent or OpenRouter refuses,
+the route moves on to its Gemini entries and the ledger records the change. `implement` and `examine` run
 side by side. Every stage run writes one ledger row: product, stage, harness, agent, model, calls, tokens,
 cost, seconds, outcome, commit. A token budget per run is the kill switch: when it is spent no further model
 call is made.

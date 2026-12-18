@@ -47,6 +47,13 @@ Every release of every product, from the `release` rows of `ledger/<product>.jso
 | 1.0.0 | `b31259a35e2cebebfeff69008af25bac71660da0` | 2026-12-18T10:59:01+00:00 | `01a288aa-473c-70f7-8c46-cf3cad74e307` | larkspur-order-1 | 22 of 22 checks | 5 of 12 planted bugs caught | pushed to https://github.com/delivery-harness-labs/larkspur-pantry-aba345c4 | yes |
 | 1.1.0 | `b0e71a1cf6a9b0706d5d68e96985a5fce4335c1c` | 2026-12-18T11:19:17+00:00 | `01a288aa-473c-70f7-8c46-cf3cad74e307` | larkspur-change-1 | 26 of 28 checks | 12 of 12 planted bugs caught | pushed to https://github.com/delivery-harness-labs/larkspur-pantry-aba345c4 | yes |
 
+## larkspur-pantry-c6dc915e
+
+| Version | Commit | Released (UTC) | Run | Order | Gate | Planted bugs | Push | In repository |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1.0.0 | `3724dea0a0cde6e9c42807b6ea22ddd0bc0d3abf` | 2026-12-18T12:23:42+00:00 | `01a28908-f983-75f7-be5e-30a467c8bcf7` | larkspur-order-1 | 24 of 25 checks | 12 of 12 planted bugs caught | pushed to https://github.com/delivery-harness-labs/larkspur-pantry-c6dc915e | yes |
+| 1.1.0 | `37c51f83a5bea4bc9a4708a3b1e94f9657556a5c` | 2026-12-18T13:19:19+00:00 | `01a28908-f983-75f7-be5e-30a467c8bcf7` | larkspur-change-1 | 19 of 22 checks | 12 of 12 planted bugs caught | pushed to https://github.com/delivery-harness-labs/larkspur-pantry-c6dc915e | yes |
+
 ## Products with deliveries and no ledger
 
 These were served before the stage loop and its ledger existed (see the notes below). They have no product repository and no release commit.

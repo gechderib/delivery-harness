@@ -222,7 +222,17 @@ class Ctx:
         self.rec["journal"][step] = {"tool": tool, "args": args}  # the intent is saved before the call is made
         await self.save()
         try:
-            res = await self._call(tool, call_args)
+            try:
+                res = await self._call(tool, call_args)
+            except Refused as e:
+                # people write a chat channel as "#name"; a system that knows it as "name" refuses the first form
+                plain = {k: v[1:] for k, v in args.items() if isinstance(v, str) and v.startswith("#") and len(v) > 1}
+                if not plain or "channel" not in f"{e.code} {e.message}".lower():
+                    raise
+                again = {**call_args, **plain}
+                if "idempotency_key" in again:
+                    again["idempotency_key"] = step_key(self.subject, step + ":plain")
+                res = await self._call(tool, again)
         except Refused as e:
             self.rec["journal"][step]["refused"] = [e.code, e.message]
             await self.save()

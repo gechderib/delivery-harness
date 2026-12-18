@@ -1,0 +1,12 @@
+[
+  {
+    "where": "kinds",
+    "problem": "The mold lacks a kind for the change order that arrives at `submit_order`.",
+    "evidence": "Brief: \"A change order arrives mid-shift at `submit_order`: ship it and call `report_change_live`.\""
+  },
+  {
+    "where": "defaults (rule_precedence_office_and_accounts)",
+    "problem": "This is marked as a default, but Tomas explicitly settled that his approval must come first.",
+    "evidence": "tomas:office_account_cutoffs: \"Office customers (customer ids starting office-) are mine: any refund or change on an office order needs my approval in #office-orders first.\""
+  }
+]

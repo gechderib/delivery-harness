@@ -99,9 +99,40 @@ We make no claim about a Sim Hours score in this file: scores are in Sim Hours' 
     live systems. Sim Hours scored the run 68, with outcome_correctness 17 (`docs/sim_hours_runs.md`).
 28. **A second run of a client reuses the answer layouts its first run saw live** (`seen_live`). That is memory
     across runs: a first run of a client with an empty practice copy does not have it and depends on gap 29.
-29. **`ctx.facts` (the reader model reading an answer of unknown layout) has unit tests and has not run in a
-    recorded shift.** Its answers are not checked against the record by code.
-31. **One of seven hidden requirements was not found in run 1.** Two people offered topics that were never asked about. The harness now asks one question per offered topic; that has unit tests only.
+    It ran in Larkspur run 2 (10 layouts of 8 tools) and outcome_correctness went from 7 to 22 of 42 cases.
+29. **`ctx.facts` (the reader model reading an answer of unknown layout) has unit tests and has not read a real
+    record in a shift.** The two layouts assumed in run 2 (a subscription, an approval) were never returned by
+    the live systems. Its answers are not checked against the record by code.
+31. **Discovery got worse in run 2: 4 of 7 hidden requirements, against 6 of 7 in run 1.** Each run plans its
+    own questions, and run 2's planner did not ask about allergens or duplicate tickets. The one question per
+    offered topic (added after run 1) was too vague, got no rule out of anyone and is removed; the planner is
+    told to ask specific questions on each offered topic instead. The harness now asks again every question an
+    earlier mold of the same client cited (`asked_before`), and asks each person about every yes/no field of
+    the client's records (`flag_fields`). Both have unit tests only. One requirement has never been found.
+32. **Run 2 scored 65 during a Sim Hours outage, and 10 of its wrong outcomes are the app's own.** They are
+    listed in `docs/sim_hours_runs.md`: the wrong line's price, one action for a message with two problems, a
+    refund made twice across two merged tickets, a refund with no stated reason, an approval channel sent with
+    its "#", an allergen complaint read as a spoiled item. The gate passed 24 of 25 checks on that app: the
+    checks were written from the same reading of the rules as the app.
+33. **The next build of an order reads the last run's graded cases** (`records/casebook/<order>.json`, made by
+    `python -m harness.ops.casebook` from the delivery log, the app's call log and the debrief's tables of
+    missed cases). The analyst, the examiner and the builder all see them. This is learning from the grader
+    between attempts: a first run of a client has none of it, and a rule the analyst writes from a graded case
+    (source `graded:<case>`) is its reading of a verdict, not something a person said. The debrief text is
+    pasted in by hand. Unit tests only; no build has used it yet.
+34. **A build interrupted by a network error is run again** (up to five times), and in run 2 the order was
+    first set back to `queued` by hand in the harness database, because the code that reruns it was written
+    after the failure.
+35. **The app guessed ids.** The builder was told to try the ids it had for a lookup whose id nothing gives; it
+    made up eleven spellings per ticket. The instruction is now two tries with the ids as they are. Subscription
+    requests (skip, pause, swap, address) have never been carried out in a shift: no subscription id is known.
+36. **A refused "#channel" is tried once more without the "#"** by the app runtime. Whether Larkspur's channels
+    are named that way is not known; another client (Halden) used a name without it.
+38. **OpenRouter as a second provider has unit tests and has made no real call.** With its key set, the
+    examiner, the mold reviewer and the referee go to `anthropic/claude-sonnet-5.5` there, up to $0.50 an
+    order, then back to Gemini. Whether that model's checks are better than Gemini's has not been measured.
+37. **A ticket delivered after a change order arrives and before its release is live is handled under the old
+    rules** (about five minutes in run 2; LK-23).
 30. **The harness code was changed while a run was open** (18 December, between 10:33 and 10:55 UTC), and the
     relay was restarted to resume the held build.
 24. **A scheduled job is told apart by its virtual day.** A job that is due several times a day with the same

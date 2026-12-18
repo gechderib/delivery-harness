@@ -11,6 +11,11 @@ The API speaks one wire protocol (OpenAI chat completions), from three possible 
   2. SIMHOURS_MODEL_OPENAI_BASE_URL / SIMHOURS_MODEL_API_KEY (the sandbox run)
   3. Gemini's OpenAI-compatible endpoint with GEMINI_API_KEY (our own machine)
 
+A second provider can work beside the first: OpenRouter, with OPENROUTER_API_KEY. A route entry "or:<model>" goes
+to it, so one route can name models of both ("review=or:anthropic/claude-sonnet-5.5,gemini-3.1-pro-preview"). It
+has its own dollar cap per order (OPENROUTER_ORDER_USD); when the cap is reached, or OpenRouter refuses, the route
+moves on to its next entry and the change is recorded like any other. Its cost is the figure OpenRouter bills.
+
 A ROUTE is an ordered list of models for one tier ("strong" for building and examining, "cheap" for reading text
 at run time). When a model refuses (quota, overload, retired), the next one is tried and the change is recorded
 with its reason: those records are the routing changes RESULTS.md reports.
@@ -147,6 +152,12 @@ def provider_from(settings, gateway: dict | None = None, env=os.environ) -> Prov
     return None
 
 
+def second_from(settings) -> Provider | None:
+    """OpenRouter beside the main provider, when its key is set."""
+    key = getattr(settings, "openrouter_api_key", "")
+    return Provider("openrouter", OPENROUTER, key, getattr(settings, "openrouter_order_usd", None)) if key else None
+
+
 def _num(v) -> float | None:
     try:
         return float(v)
@@ -155,6 +166,8 @@ def _num(v) -> float | None:
 
 
 AGY = "agy:"
+OR = "or:"
+OPENROUTER = "https://openrouter.ai/api/v1"
 # Thinking is billed as output and shares the answer's length limit. Easy work gets little of it.
 EFFORT = {"easy": "low", "medium": "low", "hard": "medium", "review": "medium"}
 # Words in a model's name, best first. Used only on a provider whose models we did not choose (fit_routes).
@@ -208,11 +221,14 @@ class Models:
 
     def __init__(self, provider: Provider | None, routes: dict, prices: dict | None = None,
                  budget_usd: float = 5.0, transport: httpx.AsyncBaseTransport | None = None, timeout: float = 180,
-                 workdir: str = "workdir", token_budget: int = 0):
+                 workdir: str = "workdir", token_budget: int = 0, second: Provider | None = None):
         self.token_budget = token_budget       # a second kill switch that needs no prices
         self.agy = shutil.which("agy") is not None and transport is None
         if not self.agy:  # the CLI is not on this machine (the sandbox, a container): its entries cannot be used
             routes = {t: [m for m in ms if not m.startswith(AGY)] for t, ms in routes.items()}
+        if second is None:  # no OpenRouter key: its entries cannot be used, the rest of each route stands
+            routes = {t: [m for m in ms if not m.startswith(OR)] for t, ms in routes.items()}
+        self.second, self.second_spent = second, 0.0
         self.provider, self.routes, self.prices, self.workdir = provider, routes, prices or {}, workdir
         self.budget_usd = min(budget_usd, provider.budget_usd) if provider and provider.budget_usd else budget_usd
         self.spent_usd, self.calls, self.tokens_in, self.tokens_out = 0.0, 0, 0, 0
@@ -223,11 +239,11 @@ class Models:
         self._cool: dict[str, float] = {}      # model -> time before which it is not tried again
         self._fitted = False
         self.timeout = timeout
-        self._http = httpx.AsyncClient(transport=transport, timeout=timeout) if provider else None
+        self._http = httpx.AsyncClient(transport=transport, timeout=timeout) if provider or second else None
 
     @property
     def available(self) -> bool:
-        return (self.provider is not None or self.agy) and not self.killed
+        return (self.provider is not None or self.second is not None or self.agy) and not self.killed
 
     def kill(self) -> None:
         self.killed = True
@@ -243,7 +259,7 @@ class Models:
         if not offered:
             return
         for tier, route in list(self.routes.items()):
-            keep = [m for m in route if m in offered or m.startswith(AGY)]
+            keep = [m for m in route if m in offered or m.startswith((AGY, OR))]
             if keep:
                 self.routes[tier] = keep
                 continue
@@ -309,17 +325,23 @@ class Models:
                     tout = int(u.get("output_tokens") or 0) + int(u.get("thinking_tokens") or 0)
                     return self._answered(str(data["response"]), model, "antigravity-cli", tin, tout, 0.0,
                                           tried, route, stage, tier, started, agent)
-                if self.provider is None:
+                prov, name = (self.second, model[len(OR):]) if model.startswith(OR) else (self.provider, model)
+                if prov is None:
                     tried.append((model, "no model API is configured"))
                     continue
-                body = {"model": model, "messages": messages, "temperature": temperature, "max_tokens": max_tokens}
-                if EFFORT.get(tier) and self.provider.name == "gemini":
+                if prov is self.second and prov.budget_usd is not None and self.second_spent >= prov.budget_usd:
+                    tried.append((model, f"{prov.name} cap of ${prov.budget_usd:.2f} for this order is spent"))
+                    continue
+                body = {"model": name, "messages": messages, "temperature": temperature, "max_tokens": max_tokens}
+                if EFFORT.get(tier) and prov.name == "gemini":
                     body["reasoning_effort"] = EFFORT[tier]    # how long the model may think before it writes
+                if prov.name == "openrouter":
+                    body["usage"] = {"include": True}          # the answer then carries what the call cost
                 if json_mode:
                     body["response_format"] = {"type": "json_object"}
                 try:
-                    r = await self._http.post(self.provider.base_url + "/chat/completions", json=body,
-                                              headers={"Authorization": f"Bearer {self.provider.api_key}"},
+                    r = await self._http.post(prov.base_url + "/chat/completions", json=body,
+                                              headers={"Authorization": f"Bearer {prov.api_key}"},
                                               timeout=25 if live and rounds == 1 else self.timeout)
                 except httpx.HTTPError as e:
                     tried.append((model, f"no answer in {self.timeout:.0f}s" if isinstance(e, httpx.TimeoutException)
@@ -330,15 +352,18 @@ class Models:
                     alt = {k: v for k, v in body.items() if k not in ("max_tokens", "temperature", "reasoning_effort")}
                     alt["max_completion_tokens"] = max_tokens
                     try:
-                        r = await self._http.post(self.provider.base_url + "/chat/completions", json=alt,
-                                                  headers={"Authorization": f"Bearer {self.provider.api_key}"})
+                        r = await self._http.post(prov.base_url + "/chat/completions", json=alt,
+                                                  headers={"Authorization": f"Bearer {prov.api_key}"})
                     except httpx.HTTPError:
                         pass
                 if r.status_code != 200:
                     reason = f"HTTP {r.status_code}: {_short(r)}"
                     tried.append((model, reason))
+                    if prov is self.second and r.status_code in (401, 402, 403):
+                        self._cool[model] = time.monotonic() + 3600    # key refused or credit spent: the route goes on
+                        continue
                     if r.status_code in (401, 403):
-                        raise ModelError(f"{self.provider.name} refused the key ({r.status_code})")
+                        raise ModelError(f"{prov.name} refused the key ({r.status_code})")
                     if r.status_code in SKIP_STATUS:
                         self._cool[model] = time.monotonic() + (600 if r.status_code == 404 else 60)
                         continue
@@ -351,6 +376,8 @@ class Models:
                 tout = max(tout, int(u.get("total_tokens") or 0) - tin)
                 pin, pout = self.prices.get(model, (0.0, 0.0))
                 cost = _num(u.get("cost")) if u.get("cost") is not None else (tin * pin + tout * pout) / 1e6
+                if prov is self.second:
+                    self.second_spent += cost or 0.0
                 cut = (data.get("choices") or [{}])[0].get("finish_reason") == "length"
                 if not text.strip() or (cut and (json_mode or agent in ("builder", "fixer"))):
                     # The answer is unusable (the thinking used up the room, or the text was cut mid-way), but
@@ -363,7 +390,7 @@ class Models:
                     if cut and body.get("max_tokens", 0) < 60000:
                         body["max_tokens"] = max_tokens = min(body["max_tokens"] * 2, 64000)
                     continue
-                return self._answered(text, model, self.provider.name, tin, tout, cost or 0.0,
+                return self._answered(text, model, prov.name, tin, tout, cost or 0.0,
                                       tried, route, stage, tier, started, agent)
             if round_ < rounds - 1:
                 await asyncio.sleep(0 if self.no_wait else 15 * 2 ** round_)

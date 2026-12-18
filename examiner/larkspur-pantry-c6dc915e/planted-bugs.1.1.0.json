@@ -1,0 +1,166 @@
+{
+  "planted": 12,
+  "caught": 12,
+  "bugs": [
+    {
+      "line": 148,
+      "kind": "logic",
+      "was": "if oid and oid != tid and oid not in seen_ids:",
+      "now": "if oid or oid != tid and oid not in seen_ids:",
+      "caught": true,
+      "by": [
+        "C5-4",
+        "Cx1-3",
+        "V1C1-2",
+        "V1C1-4"
+      ]
+    },
+    {
+      "line": 425,
+      "kind": "comparison",
+      "was": "item_label = \"missing item\" if intent == \"missing_item\" else \"spoiled item\"",
+      "now": "item_label = \"missing item\" if intent != \"missing_item\" else \"spoiled item\"",
+      "caught": true,
+      "by": [
+        "C5-4",
+        "Cx1-3",
+        "V1C1-2",
+        "V1C1-4"
+      ]
+    },
+    {
+      "line": 50,
+      "kind": "arithmetic",
+      "was": "s = s[:-1] + \"+00:00\"",
+      "now": "s = s[:-1] - \"+00:00\"",
+      "caught": true,
+      "by": [
+        "C1-4",
+        "C1-6",
+        "C2-4",
+        "C5-4",
+        "Cx1-3",
+        "Cx2-1"
+      ]
+    },
+    {
+      "line": 270,
+      "kind": "logic",
+      "was": "if chosen is None and meal_lines:",
+      "now": "if chosen is None or meal_lines:",
+      "caught": true,
+      "by": [
+        "C5-4",
+        "Cx1-3",
+        "V1C1-2",
+        "V1C1-4"
+      ]
+    },
+    {
+      "line": 359,
+      "kind": "logic",
+      "was": "if not order:",
+      "now": "if order:",
+      "caught": true,
+      "by": [
+        "C1-4",
+        "C1-6",
+        "C2-4",
+        "C3-2",
+        "C4-1",
+        "C4-2"
+      ]
+    },
+    {
+      "line": 276,
+      "kind": "logic",
+      "was": "if isinstance(total, int) and total > 0:",
+      "now": "if isinstance(total, int) or total > 0:",
+      "caught": true,
+      "by": [
+        "C5-4",
+        "Cx1-3",
+        "V1C1-2",
+        "V1C1-4"
+      ]
+    },
+    {
+      "line": 16,
+      "kind": "comparison",
+      "was": "if kind == \"schedule.packing_report\":",
+      "now": "if kind != \"schedule.packing_report\":",
+      "caught": true,
+      "by": [
+        "C5-4",
+        "Cx1-3",
+        "V1C1-2",
+        "V1C1-4"
+      ]
+    },
+    {
+      "line": 546,
+      "kind": "logic",
+      "was": "if not has_allergen and ord_obj:",
+      "now": "if not has_allergen or ord_obj:",
+      "caught": true,
+      "by": [
+        "C5-4",
+        "Cx1-3",
+        "V1C1-2",
+        "V1C1-4"
+      ]
+    },
+    {
+      "line": 219,
+      "kind": "logic",
+      "was": "if override_approval == \"approved\" and (not override_channel or override_channel == p[\"office_approval_channel\"]):",
+      "now": "if override_approval == \"approved\" and (override_channel or override_channel == p[\"office_approval_channel\"]):",
+      "caught": true,
+      "by": [
+        "C5-4",
+        "Cx1-3",
+        "V1C1-2",
+        "V1C1-4"
+      ]
+    },
+    {
+      "line": 411,
+      "kind": "logic",
+      "was": "is_missing_item_refund=(intent == \"missing_item\" and not use_credit),",
+      "now": "is_missing_item_refund=(intent == \"missing_item\" or not use_credit),",
+      "caught": true,
+      "by": [
+        "C4-1",
+        "C5-4",
+        "Cx1-3",
+        "V1C1-2",
+        "V1C1-4"
+      ]
+    },
+    {
+      "line": 192,
+      "kind": "logic",
+      "was": "if not sub_raw:",
+      "now": "if sub_raw:",
+      "caught": true,
+      "by": [
+        "C5-4",
+        "V1C1-2",
+        "V1C1-4"
+      ]
+    },
+    {
+      "line": 7,
+      "kind": "comparison",
+      "was": "if kind == \"ticket.created\":",
+      "now": "if kind != \"ticket.created\":",
+      "caught": true,
+      "by": [
+        "C5-4",
+        "Cx1-3",
+        "V1C1-2",
+        "V1C1-4"
+      ]
+    }
+  ]
+}

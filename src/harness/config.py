@@ -30,7 +30,9 @@ class Settings(BaseSettings):
     model_routes: str = ("easy=gemini-3.5-flash-lite,gemini-3.1-flash-lite;"
                          "medium=gemini-3.5-flash,gemini-3.8-flash;"
                          "hard=gemini-4-hydrogen,gemini-3.1-pro-preview;"
-                         "review=gemini-3.1-pro-preview,gemini-3.8-flash")
+                         "review=or:anthropic/claude-sonnet-5.5,gemini-3.1-pro-preview,gemini-3.8-flash")
+    # "or:<model>" goes to OpenRouter when OPENROUTER_API_KEY is set (dropped otherwise). The examiner, the mold
+    # reviewer and the referee then come from another vendor than the analyst and the builder they check.
     # Measured 2026-12-17: gemini-4-carbon did not answer an examiner batch in 180 s, so it is not on a route.
     # gemini-3.1-pro-preview is allowed 250 requests a day on this key (about 30 are used per build).
     run_token_budget: int = 6_000_000    # kill switch in tokens: holds even when no price is configured
@@ -54,6 +56,10 @@ class Settings(BaseSettings):
     # set they are used instead of the Gemini key; name its models in MODEL_ROUTES.
     model_base_url: str = ""
     model_api_key: str = ""
+    # OpenRouter beside the main provider: route entries "or:<model>" go to it. The cap is per order (a run has
+    # two: the product and its change order), set so three runs fit in the key's weekly allowance of $3.
+    openrouter_api_key: str = ""
+    openrouter_order_usd: float = 0.5
     anthropic_api_key: str = ""
     github_org_or_user: str = ""
     github_app_id: str = ""

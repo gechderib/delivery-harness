@@ -1,6 +1,8 @@
 """The running harness: which version of each product is live, the traffic channel that feeds it, and the
 background pipeline that builds it. Shared by the HTTP front door and the relay worker."""
 import asyncio
+
+import httpx
 import json
 import logging
 import pathlib
@@ -18,7 +20,7 @@ from harness.db.models import Base, Order, Product
 from harness.door.front_door import FrontDoor
 from harness.factory import pipeline as factory
 from harness.factory.ledger import Ledger
-from harness.factory.llm import Models, parse_prices, parse_routes, provider_from
+from harness.factory.llm import Models, parse_prices, parse_routes, provider_from, second_from
 from harness.factory.repo import ProductRepo
 from harness.halden import pipeline
 from harness.halden.executor import Desk
@@ -90,7 +92,7 @@ class Runtime:
         if pid not in self._models:
             self._models[pid] = Models(provider_from(s, order.get("model_gateway")), parse_routes(s.model_routes),
                                        parse_prices(s.model_prices), s.run_budget_usd, self.model_transport,
-                                       s.model_timeout_s, s.workdir, s.run_token_budget)
+                                       s.model_timeout_s, s.workdir, s.run_token_budget, second_from(s))
         return self._models[pid]
 
     def repo(self, product_id: str) -> ProductRepo:
@@ -190,7 +192,16 @@ class Runtime:
 
     async def _guard(self, run, order_id: str) -> None:
         try:
-            await run(self, order_id)
+            for attempt in range(6):
+                try:
+                    await run(self, order_id)
+                    break
+                except httpx.HTTPError as e:   # the network or the client's platform dropped out mid-build: the
+                    if attempt == 5:           # stages keep what they finished, so the build is simply run again
+                        raise
+                    wait = 0 if self.settings.app_env == "test" else min(15 * 2 ** attempt, 120)
+                    log.warning("order %s interrupted (%s); running it again in %ss", order_id, type(e).__name__, wait)
+                    await asyncio.sleep(wait)
         except factory.Held as e:  # the gate said no: nothing is released, and the status says why
             log.error("order %s HELD: %s", order_id, e)
             await self.set_state(order_id, "testing", "held", f"HELD: {str(e)[:300]}")

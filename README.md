@@ -48,6 +48,7 @@ Useful commands (none of them calls a model or Sim Hours):
 | `uv run python -m harness.ops.gate_report [product]` | Why each failing check failed |
 | `uv run python -m harness.ops.run_app --list` | Play one recorded situation against a built app and print what it did |
 | `uv run python -m harness.ops.records` | Rewrite RELEASES.md and RESULTS.md from the records |
+| `uv run python -m harness.ops.casebook <product> --debrief debrief.txt` | After a run: write the casebook (cases, what the app did, the client's verdicts) the next build of that order reads |
 | `uv run pytest -q` | The test suite (needs the Compose database on port 5433) |
 
 ## Coding harnesses and models registered

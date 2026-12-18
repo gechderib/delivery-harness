@@ -83,12 +83,3 @@ def test_layouts_an_earlier_run_saw_live_come_back_as_samples(tmp_path):
 def test_a_tool_seen_live_needs_no_assumed_layout():
     known = [{"tool": "orders_get", "args": {"order_id": "O-1"}, "answer": {"order": {}}, "seen": "live systems, earlier run"}]
     assert "orders_get" not in [t["name"] for t in pipeline.unsampled(TOOLS, known)]
-
-
-def test_topics_a_person_offers_each_get_a_question():
-    got = pipeline.offered_topics([("declan", "Ask me about the kitchen, cutoffs or what goes in a box."),
-                                   ("aoife", "Ask me about refunds, credits or invoices."),
-                                   ("roisin", "We want every customer sorted the same day. Ask me about anything specific."),
-                                   ("tomas", "I look after our office customers.")])
-    assert got == [("declan", "kitchen"), ("declan", "cutoffs"), ("declan", "what goes in a box"),
-                   ("aoife", "refunds"), ("aoife", "credits"), ("aoife", "invoices")]

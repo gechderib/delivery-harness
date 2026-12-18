@@ -1,0 +1,151 @@
+{
+  "planted": 12,
+  "caught": 12,
+  "bugs": [
+    {
+      "line": 433,
+      "kind": "comparison",
+      "was": "if intent == \"address_change\":",
+      "now": "if intent != \"address_change\":",
+      "caught": true,
+      "by": [
+        "C1-1",
+        "C1-2",
+        "C1-3",
+        "C5-4",
+        "Cx1-1"
+      ]
+    },
+    {
+      "line": 56,
+      "kind": "comparison",
+      "was": "offset = datetime.timedelta(hours=1) if mar_sun <= dt_utc < oct_sun else datetime.timedelta(0)",
+      "now": "offset = datetime.timedelta(hours=1) if mar_sun < dt_utc < oct_sun else datetime.timedelta(0)",
+      "caught": true,
+      "by": [
+        "C5-4",
+        "Cx1-3"
+      ]
+    },
+    {
+      "line": 518,
+      "kind": "logic",
+      "was": "if not sub_id or not sub_facts:",
+      "now": "if not sub_id or sub_facts:",
+      "caught": true,
+      "by": [
+        "C1-1",
+        "C1-2",
+        "C1-3",
+        "C5-4"
+      ]
+    },
+    {
+      "line": 377,
+      "kind": "comparison",
+      "was": "if amount <= 0:",
+      "now": "if amount < 0:",
+      "caught": true,
+      "by": [
+        "C5-4",
+        "Cx1-3"
+      ]
+    },
+    {
+      "line": 50,
+      "kind": "arithmetic",
+      "was": "s = s[:-1] + \"+00:00\"",
+      "now": "s = s[:-1] - \"+00:00\"",
+      "caught": true,
+      "by": [
+        "C1-1",
+        "C1-2",
+        "C1-3",
+        "C1-4",
+        "C1-5",
+        "C1-6"
+      ]
+    },
+    {
+      "line": 16,
+      "kind": "comparison",
+      "was": "if kind == \"schedule.packing_report\":",
+      "now": "if kind != \"schedule.packing_report\":",
+      "caught": true,
+      "by": [
+        "C5-4",
+        "Cx1-3"
+      ]
+    },
+    {
+      "line": 566,
+      "kind": "comparison",
+      "was": "if dec == \"rejected\":",
+      "now": "if dec != \"rejected\":",
+      "caught": true,
+      "by": [
+        "C1-1",
+        "C1-2",
+        "C1-3",
+        "C5-4",
+        "Cx1-3"
+      ]
+    },
+    {
+      "line": 143,
+      "kind": "logic",
+      "was": "if oid and oid != tid and oid not in seen_ids:",
+      "now": "if oid and oid != tid and oid in seen_ids:",
+      "caught": true,
+      "by": [
+        "C4-6",
+        "C5-4",
+        "Cx1-3"
+      ]
+    },
+    {
+      "line": 230,
+      "kind": "comparison",
+      "was": "if override_approval == \"approved\" and (not override_channel or override_channel == p[\"accounts_approval_channel\"]):",
+      "now": "if override_approval == \"approved\" and (not override_channel or override_channel != p[\"accounts_approval_channel\"]):",
+      "caught": true,
+      "by": [
+        "C5-4",
+        "Cx1-3"
+      ]
+    },
+    {
+      "line": 7,
+      "kind": "comparison",
+      "was": "if kind == \"ticket.created\":",
+      "now": "if kind != \"ticket.created\":",
+      "caught": true,
+      "by": [
+        "C5-4",
+        "Cx1-3"
+      ]
+    },
+    {
+      "line": 9,
+      "kind": "comparison",
+      "was": "if kind == \"approval.decided\":",
+      "now": "if kind != \"approval.decided\":",
+      "caught": true,
+      "by": [
+        "C5-4",
+        "Cx1-3"
+      ]
+    },
+    {
+      "line": 537,
+      "kind": "logic",
+      "was": "if not has_allergen and ord_obj:",
+      "now": "if has_allergen and ord_obj:",
+      "caught": true,
+      "by": [
+        "C5-4",
+        "Cx1-3"
+      ]
+    }
+  ]
+}

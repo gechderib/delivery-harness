@@ -15,7 +15,7 @@ from datetime import datetime, timezone
 from sqlalchemy import select
 
 from harness.db.models import QA
-from harness.factory import gate, stages
+from harness.factory import casebook, gate, stages
 from harness.factory.agents import AGENTS, escalate
 from harness.factory.conversation import ask as ask_person
 from harness.factory.conversation import write_conversation
@@ -54,7 +54,8 @@ def _dump(path: pathlib.Path, obj) -> None:
 
 
 # ---- discover ------------------------------------------------------------------------------------------------------
-async def discover(rt, models, world, order: dict, people: list, brief: str, tools: list) -> list[dict]:
+async def discover(rt, models, world, order: dict, people: list, brief: str, tools: list,
+                   again: list | None = None, flags: list | None = None) -> list[dict]:
     """Ask in rounds: the people's own suggested questions, a planned first round, then follow-ups on what the
     answers left open. Every answer is saved as it arrives, so a restart continues instead of asking again."""
     oid, cap = order["order_id"], min(rt.settings.max_questions, stages.MAX_QUESTIONS)
@@ -74,14 +75,19 @@ async def discover(rt, models, world, order: dict, people: list, brief: str, too
 
     await ask([{"key": f"s_{p['id']}_{n}", "persona": p["id"], "question": t.strip()}
                for p in people for n, t in enumerate(p.get("suggested_questions") or []) if isinstance(t, str) and t.strip()])
+    # questions that earned a rule in an earlier run of this client are asked again first: this run's own planner
+    # may word things differently and miss what the last one found
+    ids = {p["id"] for p in people}
+    await ask([q for q in again or [] if q["persona"] in ids])
     # one open question each: people name the rules they own, and the planner then asks about each by name
     await ask([{"key": f"own_{p['id']}", "persona": p["id"],
                 "question": "Which rules and numbers in your area must the software follow? Please name each one."}
                for p in people])
-    # a person who says "ask me about A, B or C" has named what they own: one question per topic, in their words
-    await ask([{"key": f"topic_{who}_{re.sub(r'[^a-z0-9]+', '_', t.lower()).strip('_')[:30]}", "persona": who,
-                "question": f"What are the rules for {t}? Please give the exact numbers."}
-               for who, t in offered_topics([(p_, a) for p_, a, _ in list(done.values())])])
+    # a yes/no mark on the client's records usually has a rule behind it that nobody thinks to mention
+    await ask([{"key": f"flag_{p['id']}_{f}"[:60], "persona": p["id"],
+                "question": f"Some records are marked '{f.replace('_', ' ')}' ({f}). What must the software do "
+                            "differently for those? Please give the exact rule."}
+               for f in (flags or [])[:3] for p in people])
     # what to do when a request is silent on something: left unasked, the builder stops and asks every customer
     await ask([{"key": f"silent_{p['id']}", "persona": p["id"],
                 "question": "When a request leaves out a detail one of your rules depends on, should the software "
@@ -109,19 +115,47 @@ async def discover(rt, models, world, order: dict, people: list, brief: str, too
     return qa_list()
 
 
-def offered_topics(answers: list) -> list:
-    """(persona, topic) for every topic a person offered with "ask me about A, B or C". A vague "anything" is not
-    a topic."""
-    out = []
-    for who, answer in answers:
-        m = re.search(r"\bask me about ([^.!?\n]+)", str(answer or ""), re.I)
-        if not m:
+def asked_before(pid: str, mold_dir, conv_dir="conversations") -> list[dict]:
+    """The questions whose answers an earlier mold of the same client cited as the source of a rule or a number
+    (products of one client share the id up to its last part). One question per different answer."""
+    prefix, out, seen = pid.rsplit("-", 1)[0], [], set()
+    for path in sorted(pathlib.Path(mold_dir).glob(f"{prefix}-*.v1.json")):
+        other = path.name[:-len(".v1.json")]
+        conv = pathlib.Path(conv_dir) / f"{other}.jsonl"
+        if other == pid or not conv.exists():
             continue
-        for t in re.split(r",|\bor\b|\band\b", m.group(1)):
-            t = re.sub(r"^(the|a|an|our|my)\s+", "", t.strip(), flags=re.I).strip()
-            if 2 < len(t) <= 40 and not re.match(r"(anything|something|whatever|it|that)\b", t, re.I) and (who, t) not in out:
-                out.append((who, t))
+        try:
+            mold = json.loads(path.read_text())
+            qa = {q["key"]: q for q in map(json.loads, conv.read_text().splitlines())}
+        except (ValueError, KeyError, TypeError):
+            continue
+        sources = [r.get("source") for r in mold.get("rules") or []] + [v.get("source") for v in (mold.get("params") or {}).values()]
+        for src in sources:
+            parts = str(src or "").split(":")
+            q = qa.get(parts[2]) if len(parts) >= 3 and parts[0] == "confirmed" else None
+            if q and q.get("answer") and q["answer"] not in seen:
+                seen.add(q["answer"])
+                out.append({"key": f"again_{q['key']}"[:60], "persona": q["persona"], "question": q["question"]})
     return out
+
+
+def flag_fields(samples: list) -> list:
+    """Names of the yes/no fields in the answers of the client's systems, most common first."""
+    count: dict = {}
+
+    def walk(o):
+        if isinstance(o, dict):
+            for k, v in o.items():
+                if isinstance(v, bool):
+                    count[k] = count.get(k, 0) + 1
+                walk(v)
+        elif isinstance(o, list):
+            for v in o:
+                walk(v)
+
+    for x in samples:
+        walk(x.get("answer"))
+    return [k for k, _ in sorted(count.items(), key=lambda kv: (-kv[1], kv[0])) if k not in ("ok", "replayed", "success")]
 
 
 BROAD = ("", "a", "e", "o", "i", "the", "order", "office")
@@ -629,14 +663,18 @@ async def run_new_product(rt, order_id: str) -> None:
         people = [p for p in (view.get("personas") or view.get("people") or []) if isinstance(p, dict) and p.get("id")]
         brief = str((view.get("scenario") or {}).get("instruction_md") or "")
         tools = stages.tool_catalog(await world.list_tools())
-        qa = await discover(rt, models, world, order, people, brief, tools)
+        known = seen_live(f"records/world_log/{order_id}-app.jsonl")
+        again = asked_before(pid, rt.mold_dir)
+        qa = await discover(rt, models, world, order, people, brief, tools, again, flag_fields(known))
         conv = write_conversation(pid, {q["key"]: (q["persona"], q["answer"], q["question"]) for q in qa})
-        run.note = f"{len(qa)} questions to {len(people)} people"
+        run.note = f"{len(qa)} questions to {len(people)} people" + (
+            f"; {sum(q['key'].startswith('again_') for q in qa)} of them asked again because an earlier mold of "
+            "this client cited their answers" if again else "")
+    cases = casebook.load(order_id)
 
     samples = _load(work / "samples.json")
     if samples is None:
         async with ledger("explore") as run:
-            known = seen_live(f"records/world_log/{order_id}-app.jsonl")
             samples = await explore(models, world, tools, qa, known)
             _dump(work / "samples.json", samples)
             if known:
@@ -651,14 +689,14 @@ async def run_new_product(rt, order_id: str) -> None:
     mold = _load(mold_path)
     if mold is None:
         async with ledger("analyse") as run:
-            raw = await stages.write_mold(models, order["request_text"], brief, qa, tools, samples)
+            raw = await stages.write_mold(models, order["request_text"], brief, qa, tools, samples, cases=cases)
             reviewed = ""
             try:  # a second model reads the mold against the conversation; the analyst corrects what it can point to
                 problems = await stages.review_mold(models, raw, order["request_text"], brief, qa)
                 reviewed = f"; reviewer found {len(problems)} points"
                 if problems:
                     _dump(pathlib.Path(rt.mold_dir) / f"{pid}.v1.review.json", problems)
-                    fixed = await stages.write_mold(models, order["request_text"], brief, qa, tools, samples, raw, problems)
+                    fixed = await stages.write_mold(models, order["request_text"], brief, qa, tools, samples, raw, problems, cases)
                     if len(fixed.get("rules") or []) >= len(raw.get("rules") or []):   # a correction never loses rules
                         raw, reviewed = fixed, reviewed + ", mold corrected"
                     else:
@@ -668,9 +706,13 @@ async def run_new_product(rt, order_id: str) -> None:
                 reviewed = "; mold review failed and was skipped"
             mold = finish_mold(raw, product_id=pid, version=1, client=order["client_name"], request=order["request_text"],
                                conversation=conv, tools=tools, qa=qa, order_id=order_id)
+            if cases:   # the examiner and the builder read them from the mold, and the mold records what it was built on
+                mold["cases"] = cases
             _dump(mold_path, mold)
             run.note = (f"{len(mold['rules'])} rules, {len(mold['params'])} params, {len(mold['defaults'])} defaults"
-                        + (f", {len(mold['notes'])} sources unverified" if mold["notes"] else "") + reviewed)
+                        + (f", {len(mold['notes'])} sources unverified" if mold["notes"] else "") + reviewed
+                        + (f"; {len(cases)} cases of an earlier run read ({sum(casebook._wrong(c) for c in cases)} "
+                           "the client marked wrong)" if cases else ""))
     if not mold["rules"]:
         raise Held("the mold has no rules: nothing to build or check")
 
@@ -770,6 +812,8 @@ async def run_change(rt, order_id: str) -> None:
             if k in old["params"] and old["params"][k]["value"] == v["value"]:
                 v["source"] = old["params"][k]["source"]
         mold["notes"], mold["change_request"] = [], order["request_text"]
+        if old.get("cases"):
+            mold["cases"] = old["cases"]
         changed = [r["id"] for r in mold["rules"] if r["id"] not in was or r["text"] != was[r["id"]]["text"]]
         changed_params = [k for k, v in mold["params"].items() if k not in old["params"] or old["params"][k]["value"] != v["value"]]
         mold_path = pathlib.Path(rt.mold_dir) / f"{pid}.v{mold['version']}.json"

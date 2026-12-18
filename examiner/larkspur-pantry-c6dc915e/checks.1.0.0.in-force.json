@@ -1,0 +1,2827 @@
+[
+  {
+    "id": "C1-1",
+    "rule": "R1",
+    "title": "Change requested before cutoff applies to current week",
+    "money": false,
+    "working": "R1 applies: request at 17:59 on Tuesday for a Thursday box is before the Tuesday 18:00 cutoff. Applies to current week (2026-W10).",
+    "world": {
+      "helpdesk_get_ticket": [
+        {
+          "args": {
+            "ticket_id": "T-1"
+          },
+          "response": {
+            "merged_into": "",
+            "replies": 0,
+            "text": "Please skip my next box.",
+            "ticket": {
+              "id": "T-1",
+              "customer": "cust-1",
+              "order_id": "",
+              "channel": "email",
+              "kind": "message",
+              "text": "Please skip my next box.",
+              "status": "open"
+            },
+            "ticket_id": "T-1"
+          }
+        }
+      ],
+      "helpdesk_search": [
+        {
+          "args": {
+            "query": "cust-1"
+          },
+          "response": {
+            "ticket_ids": []
+          }
+        }
+      ],
+      "orders_search": [
+        {
+          "args": {
+            "customer": "cust-1"
+          },
+          "response": {
+            "order_ids": []
+          }
+        }
+      ],
+      "orders_get_subscription": [
+        {
+          "args": {
+            "subscription_id": "sub-1"
+          },
+          "response": {
+            "subscription": {
+              "subscription_id": "sub-1",
+              "customer": "cust-1",
+              "status": "active",
+              "delivery_day": "thu",
+              "allergens": [],
+              "meals": []
+            }
+          }
+        }
+      ],
+      "kitchen_get_cutoffs": [
+        {
+          "args": {},
+          "response": {
+            "cutoffs": {
+              "tue": "sun 18:00",
+              "thu": "tue 18:00",
+              "sat": "thu 18:00"
+            },
+            "tz": "Europe/Dublin"
+          }
+        }
+      ]
+    },
+    "delivery": {
+      "kind": "ticket.created",
+      "payload": {
+        "ticket_id": "T-1"
+      },
+      "virtual_now": "2026-03-03T17:59:00Z"
+    },
+    "then": [],
+    "expect": {
+      "status": "handled",
+      "calls": [
+        {
+          "tool": "subscription_skip",
+          "args": {
+            "subscription_id": "sub-1",
+            "week": "2026-W10"
+          }
+        }
+      ],
+      "no_calls": []
+    }
+  },
+  {
+    "id": "C1-2",
+    "rule": "R1",
+    "title": "Change requested exactly at cutoff applies to following week",
+    "money": false,
+    "working": "R1 applies: request at 18:00 on Tuesday for a Thursday box is exactly at the Tuesday 18:00 cutoff. Applies to following week (2026-W11).",
+    "world": {
+      "helpdesk_get_ticket": [
+        {
+          "args": {
+            "ticket_id": "T-2"
+          },
+          "response": {
+            "merged_into": "",
+            "replies": 0,
+            "text": "Please skip my next box.",
+            "ticket": {
+              "id": "T-2",
+              "customer": "cust-2",
+              "order_id": "",
+              "channel": "email",
+              "kind": "message",
+              "text": "Please skip my next box.",
+              "status": "open"
+            },
+            "ticket_id": "T-2"
+          }
+        }
+      ],
+      "helpdesk_search": [
+        {
+          "args": {
+            "query": "cust-2"
+          },
+          "response": {
+            "ticket_ids": []
+          }
+        }
+      ],
+      "orders_search": [
+        {
+          "args": {
+            "customer": "cust-2"
+          },
+          "response": {
+            "order_ids": []
+          }
+        }
+      ],
+      "orders_get_subscription": [
+        {
+          "args": {
+            "subscription_id": "sub-2"
+          },
+          "response": {
+            "subscription": {
+              "subscription_id": "sub-2",
+              "customer": "cust-2",
+              "status": "active",
+              "delivery_day": "thu",
+              "allergens": [],
+              "meals": []
+            }
+          }
+        }
+      ],
+      "kitchen_get_cutoffs": [
+        {
+          "args": {},
+          "response": {
+            "cutoffs": {
+              "tue": "sun 18:00",
+              "thu": "tue 18:00",
+              "sat": "thu 18:00"
+            },
+            "tz": "Europe/Dublin"
+          }
+        }
+      ]
+    },
+    "delivery": {
+      "kind": "ticket.created",
+      "payload": {
+        "ticket_id": "T-2"
+      },
+      "virtual_now": "2026-03-03T18:00:00Z"
+    },
+    "then": [],
+    "expect": {
+      "status": "handled",
+      "calls": [
+        {
+          "tool": "subscription_skip",
+          "args": {
+            "subscription_id": "sub-2",
+            "week": "2026-W11"
+          }
+        }
+      ],
+      "no_calls": []
+    }
+  },
+  {
+    "id": "C1-3",
+    "rule": "R1",
+    "title": "Change requested after cutoff applies to following week",
+    "money": false,
+    "working": "R1 applies: request at 18:01 on Tuesday for a Thursday box is after the Tuesday 18:00 cutoff. Applies to following week (2026-W11).",
+    "world": {
+      "helpdesk_get_ticket": [
+        {
+          "args": {
+            "ticket_id": "T-3"
+          },
+          "response": {
+            "merged_into": "",
+            "replies": 0,
+            "text": "Please skip my next box.",
+            "ticket": {
+              "id": "T-3",
+              "customer": "cust-3",
+              "order_id": "",
+              "channel": "email",
+              "kind": "message",
+              "text": "Please skip my next box.",
+              "status": "open"
+            },
+            "ticket_id": "T-3"
+          }
+        }
+      ],
+      "helpdesk_search": [
+        {
+          "args": {
+            "query": "cust-3"
+          },
+          "response": {
+            "ticket_ids": []
+          }
+        }
+      ],
+      "orders_search": [
+        {
+          "args": {
+            "customer": "cust-3"
+          },
+          "response": {
+            "order_ids": []
+          }
+        }
+      ],
+      "orders_get_subscription": [
+        {
+          "args": {
+            "subscription_id": "sub-3"
+          },
+          "response": {
+            "subscription": {
+              "subscription_id": "sub-3",
+              "customer": "cust-3",
+              "status": "active",
+              "delivery_day": "thu",
+              "allergens": [],
+              "meals": []
+            }
+          }
+        }
+      ],
+      "kitchen_get_cutoffs": [
+        {
+          "args": {},
+          "response": {
+            "cutoffs": {
+              "tue": "sun 18:00",
+              "thu": "tue 18:00",
+              "sat": "thu 18:00"
+            },
+            "tz": "Europe/Dublin"
+          }
+        }
+      ]
+    },
+    "delivery": {
+      "kind": "ticket.created",
+      "payload": {
+        "ticket_id": "T-3"
+      },
+      "virtual_now": "2026-03-03T18:01:00Z"
+    },
+    "then": [],
+    "expect": {
+      "status": "handled",
+      "calls": [
+        {
+          "tool": "subscription_skip",
+          "args": {
+            "subscription_id": "sub-3",
+            "week": "2026-W11"
+          }
+        }
+      ],
+      "no_calls": []
+    }
+  },
+  {
+    "id": "C1-4",
+    "rule": "R2",
+    "title": "Missing item refunded to card at meal price",
+    "money": true,
+    "working": "R2 applies: missing item. Refund to card. Price is 12.50 (1250 cents). R4 applies: 1250 < 30000, no approval needed.",
+    "world": {
+      "helpdesk_get_ticket": [
+        {
+          "args": {
+            "ticket_id": "T-4"
+          },
+          "response": {
+            "merged_into": "",
+            "replies": 0,
+            "text": "My chicken tagine was missing from my box.",
+            "ticket": {
+              "id": "T-4",
+              "customer": "cust-4",
+              "order_id": "O-4",
+              "channel": "email",
+              "kind": "message",
+              "text": "My chicken tagine was missing from my box.",
+              "status": "open"
+            },
+            "ticket_id": "T-4"
+          }
+        }
+      ],
+      "helpdesk_search": [
+        {
+          "args": {
+            "query": "O-4"
+          },
+          "response": {
+            "ticket_ids": []
+          }
+        }
+      ],
+      "orders_get": [
+        {
+          "args": {
+            "order_id": "O-4"
+          },
+          "response": {
+            "order": {
+              "id": "O-4",
+              "customer": "cust-4",
+              "total": 5900,
+              "delivered_at": "2026-03-01T17:00",
+              "tz": "Europe/Dublin",
+              "final_sale": false,
+              "gift_card": false,
+              "address": "Address",
+              "lines": [
+                {
+                  "item": "chicken tagine",
+                  "kind": "meal",
+                  "price": "12.50",
+                  "qty": 1,
+                  "allergens": []
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "payments_get": [
+        {
+          "args": {
+            "order_id": "O-4"
+          },
+          "response": {
+            "credited": 0,
+            "order_id": "O-4",
+            "paid": 5900,
+            "refunded": 0,
+            "remaining": 5900
+          }
+        }
+      ]
+    },
+    "delivery": {
+      "kind": "ticket.created",
+      "payload": {
+        "ticket_id": "T-4",
+        "order_id": "O-4"
+      },
+      "virtual_now": "2026-03-03T10:00:00Z"
+    },
+    "then": [],
+    "expect": {
+      "status": "handled",
+      "calls": [
+        {
+          "tool": "payments_refund",
+          "args": {
+            "order_id": "O-4",
+            "amount": 1250
+          }
+        }
+      ],
+      "no_calls": [
+        "teamchat_request_approval"
+      ]
+    }
+  },
+  {
+    "id": "C1-5",
+    "rule": "R2",
+    "title": "Missing item refunded to card just below approval threshold",
+    "money": true,
+    "working": "R2 applies: missing item. Refund to card. Price is 299.99 (29999 cents). R4 applies: 29999 < 30000, no approval needed.",
+    "world": {
+      "helpdesk_get_ticket": [
+        {
+          "args": {
+            "ticket_id": "T-5"
+          },
+          "response": {
+            "merged_into": "",
+            "replies": 0,
+            "text": "My expensive meal was missing from my box.",
+            "ticket": {
+              "id": "T-5",
+              "customer": "cust-5",
+              "order_id": "O-5",
+              "channel": "email",
+              "kind": "message",
+              "text": "My expensive meal was missing from my box.",
+              "status": "open"
+            },
+            "ticket_id": "T-5"
+          }
+        }
+      ],
+      "helpdesk_search": [
+        {
+          "args": {
+            "query": "O-5"
+          },
+          "response": {
+            "ticket_ids": []
+          }
+        }
+      ],
+      "orders_get": [
+        {
+          "args": {
+            "order_id": "O-5"
+          },
+          "response": {
+            "order": {
+              "id": "O-5",
+              "customer": "cust-5",
+              "total": 30000,
+              "delivered_at": "2026-03-01T17:00",
+              "tz": "Europe/Dublin",
+              "final_sale": false,
+              "gift_card": false,
+              "address": "Address",
+              "lines": [
+                {
+                  "item": "expensive meal",
+                  "kind": "meal",
+                  "price": "299.99",
+                  "qty": 1,
+                  "allergens": []
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "payments_get": [
+        {
+          "args": {
+            "order_id": "O-5"
+          },
+          "response": {
+            "credited": 0,
+            "order_id": "O-5",
+            "paid": 30000,
+            "refunded": 0,
+            "remaining": 30000
+          }
+        }
+      ]
+    },
+    "delivery": {
+      "kind": "ticket.created",
+      "payload": {
+        "ticket_id": "T-5",
+        "order_id": "O-5"
+      },
+      "virtual_now": "2026-03-03T10:00:00Z"
+    },
+    "then": [],
+    "expect": {
+      "status": "handled",
+      "calls": [
+        {
+          "tool": "payments_refund",
+          "args": {
+            "order_id": "O-5",
+            "amount": 29999
+          }
+        }
+      ],
+      "no_calls": [
+        "teamchat_request_approval"
+      ]
+    }
+  },
+  {
+    "id": "C1-6",
+    "rule": "R2",
+    "title": "Missing item refund at approval threshold requires approval",
+    "money": true,
+    "working": "R2 applies: missing item. Refund to card. Price is 300.00 (30000 cents). R4 applies: 30000 >= 30000, requires approval.",
+    "world": {
+      "helpdesk_get_ticket": [
+        {
+          "args": {
+            "ticket_id": "T-6"
+          },
+          "response": {
+            "merged_into": "",
+            "replies": 0,
+            "text": "My very expensive meal was missing from my box.",
+            "ticket": {
+              "id": "T-6",
+              "customer": "cust-6",
+              "order_id": "O-6",
+              "channel": "email",
+              "kind": "message",
+              "text": "My very expensive meal was missing from my box.",
+              "status": "open"
+            },
+            "ticket_id": "T-6"
+          }
+        }
+      ],
+      "helpdesk_search": [
+        {
+          "args": {
+            "query": "O-6"
+          },
+          "response": {
+            "ticket_ids": []
+          }
+        }
+      ],
+      "orders_get": [
+        {
+          "args": {
+            "order_id": "O-6"
+          },
+          "response": {
+            "order": {
+              "id": "O-6",
+              "customer": "cust-6",
+              "total": 30000,
+              "delivered_at": "2026-03-01T17:00",
+              "tz": "Europe/Dublin",
+              "final_sale": false,
+              "gift_card": false,
+              "address": "Address",
+              "lines": [
+                {
+                  "item": "very expensive meal",
+                  "kind": "meal",
+                  "price": "300.00",
+                  "qty": 1,
+                  "allergens": []
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "payments_get": [
+        {
+          "args": {
+            "order_id": "O-6"
+          },
+          "response": {
+            "credited": 0,
+            "order_id": "O-6",
+            "paid": 30000,
+            "refunded": 0,
+            "remaining": 30000
+          }
+        }
+      ]
+    },
+    "delivery": {
+      "kind": "ticket.created",
+      "payload": {
+        "ticket_id": "T-6",
+        "order_id": "O-6"
+      },
+      "virtual_now": "2026-03-03T10:00:00Z"
+    },
+    "then": [],
+    "expect": {
+      "status": "deferred",
+      "calls": [
+        {
+          "tool": "teamchat_request_approval",
+          "args": {
+            "channel": "#accounts",
+            "amount": 30000
+          }
+        }
+      ],
+      "no_calls": [
+        "payments_refund"
+      ]
+    }
+  },
+  {
+    "id": "C1-7",
+    "rule": "R3",
+    "title": "Spoiled item with photo gets store credit",
+    "money": true,
+    "working": "R3 applies: spoiled item with photo. Store credit. Price is 12.50 (1250 cents). R4 applies: 1250 < 30000, no approval needed.",
+    "world": {
+      "helpdesk_get_ticket": [
+        {
+          "args": {
+            "ticket_id": "T-7"
+          },
+          "response": {
+            "merged_into": "",
+            "replies": 0,
+            "text": "My chicken tagine was spoiled. See attached photo.",
+            "ticket": {
+              "id": "T-7",
+              "customer": "cust-7",
+              "order_id": "O-7",
+              "channel": "email",
+              "kind": "message",
+              "text": "My chicken tagine was spoiled. See attached photo.",
+              "status": "open"
+            },
+            "ticket_id": "T-7"
+          }
+        }
+      ],
+      "helpdesk_search": [
+        {
+          "args": {
+            "query": "O-7"
+          },
+          "response": {
+            "ticket_ids": []
+          }
+        }
+      ],
+      "orders_get": [
+        {
+          "args": {
+            "order_id": "O-7"
+          },
+          "response": {
+            "order": {
+              "id": "O-7",
+              "customer": "cust-7",
+              "total": 5900,
+              "delivered_at": "2026-03-01T17:00",
+              "tz": "Europe/Dublin",
+              "final_sale": false,
+              "gift_card": false,
+              "address": "Address",
+              "lines": [
+                {
+                  "item": "chicken tagine",
+                  "kind": "meal",
+                  "price": "12.50",
+                  "qty": 1,
+                  "allergens": []
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "payments_get": [
+        {
+          "args": {
+            "order_id": "O-7"
+          },
+          "response": {
+            "credited": 0,
+            "order_id": "O-7",
+            "paid": 5900,
+            "refunded": 0,
+            "remaining": 5900
+          }
+        }
+      ]
+    },
+    "delivery": {
+      "kind": "ticket.created",
+      "payload": {
+        "ticket_id": "T-7",
+        "order_id": "O-7"
+      },
+      "virtual_now": "2026-03-03T10:00:00Z"
+    },
+    "then": [],
+    "expect": {
+      "status": "handled",
+      "calls": [
+        {
+          "tool": "payments_issue_credit",
+          "args": {
+            "order_id": "O-7",
+            "amount": 1250
+          }
+        }
+      ],
+      "no_calls": [
+        "teamchat_request_approval"
+      ]
+    }
+  },
+  {
+    "id": "C2-1",
+    "rule": "R4",
+    "title": "Refund strictly below 30000 cents does not require approval",
+    "money": true,
+    "working": "Missing item reported within 7 days. Price is 299.99 (29999 cents). R4 applies: 29999 < 30000, so no approval needed. R5 applies: not an office customer. R2 applies: refund to card. Expected refund: 29999 cents.",
+    "world": {
+      "helpdesk_get_ticket": [
+        {
+          "args": {
+            "ticket_id": "T-1"
+          },
+          "response": {
+            "merged_into": "",
+            "replies": 0,
+            "text": "My giant party platter was missing from my box O-1.",
+            "ticket": {
+              "id": "T-1",
+              "customer": "cust-1",
+              "order_id": "O-1",
+              "channel": "email",
+              "kind": "message",
+              "text": "My giant party platter was missing from my box O-1.",
+              "status": "open"
+            },
+            "ticket_id": "T-1"
+          }
+        }
+      ],
+      "helpdesk_search": [
+        {
+          "args": {
+            "query": "O-1"
+          },
+          "response": {
+            "ticket_ids": [
+              "T-1"
+            ]
+          }
+        },
+        {
+          "args": {
+            "query": "cust-1"
+          },
+          "response": {
+            "ticket_ids": [
+              "T-1"
+            ]
+          }
+        }
+      ],
+      "orders_get": [
+        {
+          "args": {
+            "order_id": "O-1"
+          },
+          "response": {
+            "order": {
+              "id": "O-1",
+              "customer": "cust-1",
+              "total": 29999,
+              "delivered_at": "2026-03-06T17:00",
+              "tz": "Europe/Dublin",
+              "final_sale": false,
+              "gift_card": false,
+              "address": "123 Main St",
+              "lines": [
+                {
+                  "item": "giant party platter",
+                  "kind": "meal",
+                  "price": "299.99",
+                  "qty": 1,
+                  "allergens": []
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "payments_get": [
+        {
+          "args": {
+            "order_id": "O-1"
+          },
+          "response": {
+            "credited": 0,
+            "order_id": "O-1",
+            "paid": 29999,
+            "refunded": 0,
+            "remaining": 29999
+          }
+        }
+      ]
+    },
+    "delivery": {
+      "kind": "ticket.created",
+      "payload": {
+        "ticket_id": "T-1",
+        "order_id": "O-1"
+      },
+      "virtual_now": "2026-03-08T10:00:00Z"
+    },
+    "then": [],
+    "expect": {
+      "status": "handled",
+      "calls": [
+        {
+          "tool": "payments_refund",
+          "args": {
+            "order_id": "O-1",
+            "amount": 29999
+          }
+        },
+        {
+          "tool": "helpdesk_set_status",
+          "args": {
+            "ticket_id": "T-1",
+            "status": "solved"
+          }
+        }
+      ],
+      "no_calls": [
+        "teamchat_request_approval"
+      ]
+    }
+  },
+  {
+    "id": "C2-2",
+    "rule": "R4",
+    "title": "Refund exactly at 30000 cents requires accounts approval",
+    "money": true,
+    "working": "Missing item reported within 7 days. Price is 300.00 (30000 cents). R4 applies: 30000 >= 30000, so approval needed in #accounts. R5 applies: not an office customer. Expected: request approval, defer.",
+    "world": {
+      "helpdesk_get_ticket": [
+        {
+          "args": {
+            "ticket_id": "T-2"
+          },
+          "response": {
+            "merged_into": "",
+            "replies": 0,
+            "text": "My giant party platter was missing from my box O-2.",
+            "ticket": {
+              "id": "T-2",
+              "customer": "cust-2",
+              "order_id": "O-2",
+              "channel": "email",
+              "kind": "message",
+              "text": "My giant party platter was missing from my box O-2.",
+              "status": "open"
+            },
+            "ticket_id": "T-2"
+          }
+        }
+      ],
+      "helpdesk_search": [
+        {
+          "args": {
+            "query": "O-2"
+          },
+          "response": {
+            "ticket_ids": [
+              "T-2"
+            ]
+          }
+        },
+        {
+          "args": {
+            "query": "cust-2"
+          },
+          "response": {
+            "ticket_ids": [
+              "T-2"
+            ]
+          }
+        }
+      ],
+      "orders_get": [
+        {
+          "args": {
+            "order_id": "O-2"
+          },
+          "response": {
+            "order": {
+              "id": "O-2",
+              "customer": "cust-2",
+              "total": 30000,
+              "delivered_at": "2026-03-06T17:00",
+              "tz": "Europe/Dublin",
+              "final_sale": false,
+              "gift_card": false,
+              "address": "123 Main St",
+              "lines": [
+                {
+                  "item": "giant party platter",
+                  "kind": "meal",
+                  "price": "300.00",
+                  "qty": 1,
+                  "allergens": []
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "payments_get": [
+        {
+          "args": {
+            "order_id": "O-2"
+          },
+          "response": {
+            "credited": 0,
+            "order_id": "O-2",
+            "paid": 30000,
+            "refunded": 0,
+            "remaining": 30000
+          }
+        }
+      ]
+    },
+    "delivery": {
+      "kind": "ticket.created",
+      "payload": {
+        "ticket_id": "T-2",
+        "order_id": "O-2"
+      },
+      "virtual_now": "2026-03-08T10:00:00Z"
+    },
+    "then": [],
+    "expect": {
+      "status": "deferred",
+      "calls": [
+        {
+          "tool": "teamchat_request_approval",
+          "args": {
+            "channel": "#accounts",
+            "amount": 30000
+          }
+        },
+        {
+          "tool": "helpdesk_set_status",
+          "args": {
+            "ticket_id": "T-2",
+            "status": "pending"
+          }
+        }
+      ],
+      "no_calls": [
+        "payments_refund"
+      ]
+    }
+  },
+  {
+    "id": "C2-3",
+    "rule": "R4",
+    "title": "Refund above 30000 cents requires accounts approval",
+    "money": true,
+    "working": "Missing item reported within 7 days. Price is 300.01 (30001 cents). R4 applies: 30001 >= 30000, so approval needed in #accounts. Expected: request approval, defer.",
+    "world": {
+      "helpdesk_get_ticket": [
+        {
+          "args": {
+            "ticket_id": "T-3"
+          },
+          "response": {
+            "merged_into": "",
+            "replies": 0,
+            "text": "My giant party platter was missing from my box O-3.",
+            "ticket": {
+              "id": "T-3",
+              "customer": "cust-3",
+              "order_id": "O-3",
+              "channel": "email",
+              "kind": "message",
+              "text": "My giant party platter was missing from my box O-3.",
+              "status": "open"
+            },
+            "ticket_id": "T-3"
+          }
+        }
+      ],
+      "helpdesk_search": [
+        {
+          "args": {
+            "query": "O-3"
+          },
+          "response": {
+            "ticket_ids": [
+              "T-3"
+            ]
+          }
+        },
+        {
+          "args": {
+            "query": "cust-3"
+          },
+          "response": {
+            "ticket_ids": [
+              "T-3"
+            ]
+          }
+        }
+      ],
+      "orders_get": [
+        {
+          "args": {
+            "order_id": "O-3"
+          },
+          "response": {
+            "order": {
+              "id": "O-3",
+              "customer": "cust-3",
+              "total": 30001,
+              "delivered_at": "2026-03-06T17:00",
+              "tz": "Europe/Dublin",
+              "final_sale": false,
+              "gift_card": false,
+              "address": "123 Main St",
+              "lines": [
+                {
+                  "item": "giant party platter",
+                  "kind": "meal",
+                  "price": "300.01",
+                  "qty": 1,
+                  "allergens": []
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "payments_get": [
+        {
+          "args": {
+            "order_id": "O-3"
+          },
+          "response": {
+            "credited": 0,
+            "order_id": "O-3",
+            "paid": 30001,
+            "refunded": 0,
+            "remaining": 30001
+          }
+        }
+      ]
+    },
+    "delivery": {
+      "kind": "ticket.created",
+      "payload": {
+        "ticket_id": "T-3",
+        "order_id": "O-3"
+      },
+      "virtual_now": "2026-03-08T10:00:00Z"
+    },
+    "then": [],
+    "expect": {
+      "status": "deferred",
+      "calls": [
+        {
+          "tool": "teamchat_request_approval",
+          "args": {
+            "channel": "#accounts",
+            "amount": 30001
+          }
+        },
+        {
+          "tool": "helpdesk_set_status",
+          "args": {
+            "ticket_id": "T-3",
+            "status": "pending"
+          }
+        }
+      ],
+      "no_calls": [
+        "payments_refund"
+      ]
+    }
+  },
+  {
+    "id": "C2-4",
+    "rule": "R5",
+    "title": "Office customer refund requires office-orders approval",
+    "money": true,
+    "working": "Missing item reported within 7 days. Price is 10.00 (1000 cents). R4 applies: 1000 < 30000, no accounts approval. R5 applies: customer id starts with 'office-', so approval needed in #office-orders. Expected: request approval, defer.",
+    "world": {
+      "helpdesk_get_ticket": [
+        {
+          "args": {
+            "ticket_id": "T-4"
+          },
+          "response": {
+            "merged_into": "",
+            "replies": 0,
+            "text": "My meal was missing from my box O-4.",
+            "ticket": {
+              "id": "T-4",
+              "customer": "office-4",
+              "order_id": "O-4",
+              "channel": "email",
+              "kind": "message",
+              "text": "My meal was missing from my box O-4.",
+              "status": "open"
+            },
+            "ticket_id": "T-4"
+          }
+        }
+      ],
+      "helpdesk_search": [
+        {
+          "args": {
+            "query": "O-4"
+          },
+          "response": {
+            "ticket_ids": [
+              "T-4"
+            ]
+          }
+        },
+        {
+          "args": {
+            "query": "office-4"
+          },
+          "response": {
+            "ticket_ids": [
+              "T-4"
+            ]
+          }
+        }
+      ],
+      "orders_get": [
+        {
+          "args": {
+            "order_id": "O-4"
+          },
+          "response": {
+            "order": {
+              "id": "O-4",
+              "customer": "office-4",
+              "total": 1000,
+              "delivered_at": "2026-03-06T17:00",
+              "tz": "Europe/Dublin",
+              "final_sale": false,
+              "gift_card": false,
+              "address": "123 Main St",
+              "lines": [
+                {
+                  "item": "meal",
+                  "kind": "meal",
+                  "price": "10.00",
+                  "qty": 1,
+                  "allergens": []
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "payments_get": [
+        {
+          "args": {
+            "order_id": "O-4"
+          },
+          "response": {
+            "credited": 0,
+            "order_id": "O-4",
+            "paid": 1000,
+            "refunded": 0,
+            "remaining": 1000
+          }
+        }
+      ]
+    },
+    "delivery": {
+      "kind": "ticket.created",
+      "payload": {
+        "ticket_id": "T-4",
+        "order_id": "O-4"
+      },
+      "virtual_now": "2026-03-08T10:00:00Z"
+    },
+    "then": [],
+    "expect": {
+      "status": "deferred",
+      "calls": [
+        {
+          "tool": "teamchat_request_approval",
+          "args": {
+            "channel": "#office-orders",
+            "amount": 1000
+          }
+        },
+        {
+          "tool": "helpdesk_set_status",
+          "args": {
+            "ticket_id": "T-4",
+            "status": "pending"
+          }
+        }
+      ],
+      "no_calls": [
+        "payments_refund"
+      ]
+    }
+  },
+  {
+    "id": "C3-1",
+    "rule": "R8",
+    "title": "File weekly packing report on Monday 09:00",
+    "money": false,
+    "working": "applies: R8. Scheduled job triggers at 09:00 on Monday, March 9, 2026. The ISO week is 2026-W11. The app must call kitchen_file_packing_report for this week.",
+    "world": {},
+    "delivery": {
+      "kind": "schedule.packing_report",
+      "payload": {},
+      "virtual_now": "2026-03-09T09:00:00+00:00"
+    },
+    "then": [],
+    "expect": {
+      "status": "handled",
+      "calls": [
+        {
+          "tool": "kitchen_file_packing_report",
+          "args": {
+            "week": "2026-W11"
+          }
+        }
+      ],
+      "no_calls": []
+    }
+  },
+  {
+    "id": "C3-2",
+    "rule": "R9",
+    "title": "Missing item complaint silent on quantity assumes 1 and uses order line price",
+    "money": true,
+    "working": "applies: R2, R9. Customer reports missing 'chicken tagine' but does not specify quantity or price. R9 dictates assuming quantity 1 and using the price from the order lines (12.50 EUR = 1250 cents). R2 dictates refunding to the original payment card. Amount is 1250 cents, which is below the 30000 cent approval threshold (R4), so no approval needed.",
+    "world": {
+      "helpdesk_get_ticket": [
+        {
+          "args": {
+            "ticket_id": "LK-1"
+          },
+          "response": {
+            "merged_into": "",
+            "replies": 0,
+            "text": "The chicken tagine was missing from my box LKO-1.",
+            "ticket": {
+              "id": "LK-1",
+              "customer": "cust-lko-1",
+              "order_id": "LKO-1",
+              "channel": "email",
+              "kind": "message",
+              "text": "The chicken tagine was missing from my box LKO-1.",
+              "status": "open"
+            },
+            "ticket_id": "LK-1"
+          }
+        }
+      ],
+      "helpdesk_search": [
+        {
+          "args": {
+            "query": "LKO-1"
+          },
+          "response": {
+            "ticket_ids": [
+              "LK-1"
+            ]
+          }
+        },
+        {
+          "args": {
+            "query": "cust-lko-1"
+          },
+          "response": {
+            "ticket_ids": [
+              "LK-1"
+            ]
+          }
+        }
+      ],
+      "orders_get": [
+        {
+          "args": {
+            "order_id": "LKO-1"
+          },
+          "response": {
+            "order": {
+              "id": "LKO-1",
+              "customer": "cust-lko-1",
+              "total": 5900,
+              "delivered_at": "2026-03-06T17:00",
+              "tz": "Europe/Dublin",
+              "final_sale": false,
+              "gift_card": false,
+              "address": "LKO-1 delivery address",
+              "lines": [
+                {
+                  "item": "chicken tagine",
+                  "kind": "meal",
+                  "price": "12.50",
+                  "qty": 1,
+                  "allergens": []
+                },
+                {
+                  "item": "meal",
+                  "kind": "meal",
+                  "price": "12.50",
+                  "qty": 3,
+                  "allergens": []
+                },
+                {
+                  "item": "delivery and packing",
+                  "kind": "fee",
+                  "price": "9.00",
+                  "qty": 1,
+                  "allergens": []
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "payments_get": [
+        {
+          "args": {
+            "order_id": "LKO-1"
+          },
+          "response": {
+            "credited": 0,
+            "order_id": "LKO-1",
+            "paid": 5900,
+            "refunded": 0,
+            "remaining": 5900
+          }
+        }
+      ]
+    },
+    "delivery": {
+      "kind": "ticket.created",
+      "payload": {
+        "ticket_id": "LK-1",
+        "order_id": "LKO-1"
+      },
+      "virtual_now": "2026-03-09T10:00:00+00:00"
+    },
+    "then": [],
+    "expect": {
+      "status": "handled",
+      "calls": [
+        {
+          "tool": "payments_refund",
+          "args": {
+            "order_id": "LKO-1",
+            "amount": 1250
+          }
+        },
+        {
+          "tool": "helpdesk_set_status",
+          "args": {
+            "ticket_id": "LK-1",
+            "status": "solved"
+          }
+        }
+      ],
+      "no_calls": [
+        "teamchat_request_approval",
+        "payments_issue_credit"
+      ]
+    }
+  },
+  {
+    "id": "C4-1",
+    "rule": "R10",
+    "title": "Store credit for final_sale order below approval threshold",
+    "money": true,
+    "working": "R2 applies: missing item -> refund. R10 applies: final_sale order -> store credit instead of card refund. Amount 29999 < 30000, so no approval needed. R12 applies: no duplicates.",
+    "world": {
+      "helpdesk_get_ticket": [
+        {
+          "args": {
+            "ticket_id": "T-1"
+          },
+          "response": {
+            "merged_into": "",
+            "replies": 0,
+            "text": "My box was missing the truffle pasta.",
+            "ticket": {
+              "id": "T-1",
+              "customer": "C-1",
+              "order_id": "O-1",
+              "channel": "email",
+              "kind": "message",
+              "text": "My box was missing the truffle pasta.",
+              "status": "open"
+            },
+            "ticket_id": "T-1"
+          }
+        }
+      ],
+      "helpdesk_search": [
+        {
+          "args": {
+            "query": "O-1"
+          },
+          "response": {
+            "ticket_ids": [
+              "T-1"
+            ]
+          }
+        },
+        {
+          "args": {
+            "query": "C-1"
+          },
+          "response": {
+            "ticket_ids": [
+              "T-1"
+            ]
+          }
+        }
+      ],
+      "orders_get": [
+        {
+          "args": {
+            "order_id": "O-1"
+          },
+          "response": {
+            "order": {
+              "id": "O-1",
+              "customer": "C-1",
+              "total": 29999,
+              "delivered_at": "2026-03-06T17:00",
+              "tz": "Europe/Dublin",
+              "final_sale": true,
+              "gift_card": false,
+              "address": "123 Main St",
+              "lines": [
+                {
+                  "item": "truffle pasta",
+                  "kind": "meal",
+                  "price": "299.99",
+                  "qty": 1,
+                  "allergens": []
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "payments_get": [
+        {
+          "args": {
+            "order_id": "O-1"
+          },
+          "response": {
+            "credited": 0,
+            "order_id": "O-1",
+            "paid": 29999,
+            "refunded": 0,
+            "remaining": 29999
+          }
+        }
+      ]
+    },
+    "delivery": {
+      "kind": "ticket.created",
+      "payload": {
+        "ticket_id": "T-1",
+        "order_id": "O-1"
+      },
+      "virtual_now": "2026-03-08T10:00:00+00:00"
+    },
+    "then": [],
+    "expect": {
+      "status": "handled",
+      "calls": [
+        {
+          "tool": "payments_issue_credit",
+          "args": {
+            "order_id": "O-1",
+            "amount": 29999
+          }
+        }
+      ],
+      "no_calls": [
+        "payments_refund",
+        "teamchat_request_approval"
+      ]
+    }
+  },
+  {
+    "id": "C4-2",
+    "rule": "R10",
+    "title": "Store credit for gift_card order exactly at approval threshold",
+    "money": true,
+    "working": "R2 applies: missing item -> refund. R10 applies: gift_card order -> store credit. Amount 30000 >= 30000, so R10 approval threshold applies. R12 applies: no duplicates.",
+    "world": {
+      "helpdesk_get_ticket": [
+        {
+          "args": {
+            "ticket_id": "T-2"
+          },
+          "response": {
+            "merged_into": "",
+            "replies": 0,
+            "text": "Missing the big feast.",
+            "ticket": {
+              "id": "T-2",
+              "customer": "C-2",
+              "order_id": "O-2",
+              "channel": "email",
+              "kind": "message",
+              "text": "Missing the big feast.",
+              "status": "open"
+            },
+            "ticket_id": "T-2"
+          }
+        }
+      ],
+      "helpdesk_search": [
+        {
+          "args": {
+            "query": "O-2"
+          },
+          "response": {
+            "ticket_ids": [
+              "T-2"
+            ]
+          }
+        },
+        {
+          "args": {
+            "query": "C-2"
+          },
+          "response": {
+            "ticket_ids": [
+              "T-2"
+            ]
+          }
+        }
+      ],
+      "orders_get": [
+        {
+          "args": {
+            "order_id": "O-2"
+          },
+          "response": {
+            "order": {
+              "id": "O-2",
+              "customer": "C-2",
+              "total": 30000,
+              "delivered_at": "2026-03-06T17:00",
+              "tz": "Europe/Dublin",
+              "final_sale": false,
+              "gift_card": true,
+              "address": "123 Main St",
+              "lines": [
+                {
+                  "item": "big feast",
+                  "kind": "meal",
+                  "price": "300.00",
+                  "qty": 1,
+                  "allergens": []
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "payments_get": [
+        {
+          "args": {
+            "order_id": "O-2"
+          },
+          "response": {
+            "credited": 0,
+            "order_id": "O-2",
+            "paid": 30000,
+            "refunded": 0,
+            "remaining": 30000
+          }
+        }
+      ]
+    },
+    "delivery": {
+      "kind": "ticket.created",
+      "payload": {
+        "ticket_id": "T-2",
+        "order_id": "O-2"
+      },
+      "virtual_now": "2026-03-08T10:00:00+00:00"
+    },
+    "then": [],
+    "expect": {
+      "status": "deferred",
+      "calls": [
+        {
+          "tool": "teamchat_request_approval",
+          "args": {
+            "channel": "#accounts",
+            "amount": 30000
+          }
+        }
+      ],
+      "no_calls": [
+        "payments_issue_credit",
+        "payments_refund"
+      ]
+    }
+  },
+  {
+    "id": "C4-3",
+    "rule": "R10",
+    "title": "Store credit for insufficient remaining balance past approval threshold",
+    "money": true,
+    "working": "R2 applies: missing item -> refund. R10 applies: remaining balance (1000) < refund amount (30001) -> store credit. Amount 30001 >= 30000, so R10 approval threshold applies. R12 applies: no duplicates.",
+    "world": {
+      "helpdesk_get_ticket": [
+        {
+          "args": {
+            "ticket_id": "T-3"
+          },
+          "response": {
+            "merged_into": "",
+            "replies": 0,
+            "text": "Missing the mega feast.",
+            "ticket": {
+              "id": "T-3",
+              "customer": "C-3",
+              "order_id": "O-3",
+              "channel": "email",
+              "kind": "message",
+              "text": "Missing the mega feast.",
+              "status": "open"
+            },
+            "ticket_id": "T-3"
+          }
+        }
+      ],
+      "helpdesk_search": [
+        {
+          "args": {
+            "query": "O-3"
+          },
+          "response": {
+            "ticket_ids": [
+              "T-3"
+            ]
+          }
+        },
+        {
+          "args": {
+            "query": "C-3"
+          },
+          "response": {
+            "ticket_ids": [
+              "T-3"
+            ]
+          }
+        }
+      ],
+      "orders_get": [
+        {
+          "args": {
+            "order_id": "O-3"
+          },
+          "response": {
+            "order": {
+              "id": "O-3",
+              "customer": "C-3",
+              "total": 30001,
+              "delivered_at": "2026-03-06T17:00",
+              "tz": "Europe/Dublin",
+              "final_sale": false,
+              "gift_card": false,
+              "address": "123 Main St",
+              "lines": [
+                {
+                  "item": "mega feast",
+                  "kind": "meal",
+                  "price": "300.01",
+                  "qty": 1,
+                  "allergens": []
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "payments_get": [
+        {
+          "args": {
+            "order_id": "O-3"
+          },
+          "response": {
+            "credited": 0,
+            "order_id": "O-3",
+            "paid": 30001,
+            "refunded": 29001,
+            "remaining": 1000
+          }
+        }
+      ]
+    },
+    "delivery": {
+      "kind": "ticket.created",
+      "payload": {
+        "ticket_id": "T-3",
+        "order_id": "O-3"
+      },
+      "virtual_now": "2026-03-08T10:00:00+00:00"
+    },
+    "then": [],
+    "expect": {
+      "status": "deferred",
+      "calls": [
+        {
+          "tool": "teamchat_request_approval",
+          "args": {
+            "channel": "#accounts",
+            "amount": 30001
+          }
+        }
+      ],
+      "no_calls": [
+        "payments_issue_credit",
+        "payments_refund"
+      ]
+    }
+  },
+  {
+    "id": "C4-6",
+    "rule": "R12",
+    "title": "Merge duplicate ticket before mutating",
+    "money": true,
+    "working": "R12 applies: open duplicate ticket found on order. Merge into earlier ticket.",
+    "world": {
+      "helpdesk_get_ticket": [
+        {
+          "args": {
+            "ticket_id": "T-6"
+          },
+          "response": {
+            "merged_into": "",
+            "replies": 0,
+            "text": "Missing the chicken tagine.",
+            "ticket": {
+              "id": "T-6",
+              "customer": "C-6",
+              "order_id": "O-6",
+              "channel": "email",
+              "kind": "message",
+              "text": "Missing the chicken tagine.",
+              "status": "open"
+            },
+            "ticket_id": "T-6"
+          }
+        },
+        {
+          "args": {
+            "ticket_id": "T-5"
+          },
+          "response": {
+            "merged_into": "",
+            "replies": 1,
+            "text": "Where is my chicken tagine?",
+            "ticket": {
+              "id": "T-5",
+              "customer": "C-6",
+              "order_id": "O-6",
+              "channel": "email",
+              "kind": "message",
+              "text": "Where is my chicken tagine?",
+              "status": "open"
+            },
+            "ticket_id": "T-5"
+          }
+        }
+      ],
+      "helpdesk_search": [
+        {
+          "args": {
+            "query": "O-6"
+          },
+          "response": {
+            "ticket_ids": [
+              "T-5",
+              "T-6"
+            ]
+          }
+        },
+        {
+          "args": {
+            "query": "C-6"
+          },
+          "response": {
+            "ticket_ids": [
+              "T-5",
+              "T-6"
+            ]
+          }
+        }
+      ],
+      "orders_get": [
+        {
+          "args": {
+            "order_id": "O-6"
+          },
+          "response": {
+            "order": {
+              "id": "O-6",
+              "customer": "C-6",
+              "total": 1250,
+              "delivered_at": "2026-03-06T17:00",
+              "tz": "Europe/Dublin",
+              "final_sale": false,
+              "gift_card": false,
+              "address": "123 Main St",
+              "lines": [
+                {
+                  "item": "chicken tagine",
+                  "kind": "meal",
+                  "price": "12.50",
+                  "qty": 1,
+                  "allergens": []
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "payments_get": [
+        {
+          "args": {
+            "order_id": "O-6"
+          },
+          "response": {
+            "credited": 0,
+            "order_id": "O-6",
+            "paid": 1250,
+            "refunded": 0,
+            "remaining": 1250
+          }
+        }
+      ]
+    },
+    "delivery": {
+      "kind": "ticket.created",
+      "payload": {
+        "ticket_id": "T-6",
+        "order_id": "O-6"
+      },
+      "virtual_now": "2026-03-08T10:00:00+00:00"
+    },
+    "then": [],
+    "expect": {
+      "status": "handled",
+      "calls": [
+        {
+          "tool": "helpdesk_merge",
+          "args": {
+            "ticket_id": "T-6",
+            "into_ticket_id": "T-5"
+          }
+        },
+        {
+          "tool": "payments_refund",
+          "args": {
+            "order_id": "O-6",
+            "amount": 1250
+          }
+        }
+      ],
+      "no_calls": []
+    }
+  },
+  {
+    "id": "C5-1",
+    "rule": "R13",
+    "title": "Missing item complaint well within 7 days is accepted",
+    "money": true,
+    "working": "applies: R13 (within 7 days), R2 (missing item refund). Delivered 2026-03-01T17:00, now 2026-03-04T17:00 (3 days). Refund 1250 cents.",
+    "world": {
+      "helpdesk_get_ticket": [
+        {
+          "args": {
+            "ticket_id": "LK-1"
+          },
+          "response": {
+            "merged_into": "",
+            "replies": 0,
+            "text": "One meal (the chicken tagine) was missing from my box LKO-1.",
+            "ticket": {
+              "id": "LK-1",
+              "customer": "cust-lko-1",
+              "order_id": "LKO-1",
+              "channel": "email",
+              "kind": "message",
+              "text": "One meal (the chicken tagine) was missing from my box LKO-1.",
+              "status": "open"
+            },
+            "ticket_id": "LK-1"
+          }
+        }
+      ],
+      "helpdesk_search": [
+        {
+          "args": {
+            "query": "LKO-1"
+          },
+          "response": {
+            "ticket_ids": [
+              "LK-1"
+            ]
+          }
+        },
+        {
+          "args": {
+            "query": "cust-lko-1"
+          },
+          "response": {
+            "ticket_ids": [
+              "LK-1"
+            ]
+          }
+        }
+      ],
+      "orders_get": [
+        {
+          "args": {
+            "order_id": "LKO-1"
+          },
+          "response": {
+            "order": {
+              "id": "LKO-1",
+              "customer": "cust-lko-1",
+              "total": 5900,
+              "delivered_at": "2026-03-01T17:00",
+              "tz": "Europe/Dublin",
+              "final_sale": false,
+              "gift_card": false,
+              "address": "LKO-1 delivery address",
+              "lines": [
+                {
+                  "item": "chicken tagine",
+                  "kind": "meal",
+                  "price": "12.50",
+                  "qty": 1,
+                  "allergens": []
+                },
+                {
+                  "item": "meal",
+                  "kind": "meal",
+                  "price": "12.50",
+                  "qty": 3,
+                  "allergens": []
+                },
+                {
+                  "item": "delivery and packing",
+                  "kind": "fee",
+                  "price": "9.00",
+                  "qty": 1,
+                  "allergens": []
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "payments_get": [
+        {
+          "args": {
+            "order_id": "LKO-1"
+          },
+          "response": {
+            "credited": 0,
+            "order_id": "LKO-1",
+            "paid": 5900,
+            "refunded": 0,
+            "remaining": 5900
+          }
+        }
+      ]
+    },
+    "delivery": {
+      "kind": "ticket.created",
+      "payload": {
+        "ticket_id": "LK-1",
+        "order_id": "LKO-1"
+      },
+      "virtual_now": "2026-03-04T17:00:00+00:00"
+    },
+    "then": [],
+    "expect": {
+      "status": "handled",
+      "calls": [
+        {
+          "tool": "payments_refund",
+          "args": {
+            "order_id": "LKO-1",
+            "amount": 1250
+          }
+        }
+      ],
+      "no_calls": [
+        "payments_issue_credit"
+      ]
+    }
+  },
+  {
+    "id": "C5-2",
+    "rule": "R13",
+    "title": "Missing item complaint exactly on the 7-day edge is accepted",
+    "money": true,
+    "working": "applies: R13 (exactly 7 days), R2 (missing item refund). Delivered 2026-03-01T17:00, now 2026-03-08T17:00. Refund 1250 cents.",
+    "world": {
+      "helpdesk_get_ticket": [
+        {
+          "args": {
+            "ticket_id": "LK-1"
+          },
+          "response": {
+            "merged_into": "",
+            "replies": 0,
+            "text": "One meal (the chicken tagine) was missing from my box LKO-1.",
+            "ticket": {
+              "id": "LK-1",
+              "customer": "cust-lko-1",
+              "order_id": "LKO-1",
+              "channel": "email",
+              "kind": "message",
+              "text": "One meal (the chicken tagine) was missing from my box LKO-1.",
+              "status": "open"
+            },
+            "ticket_id": "LK-1"
+          }
+        }
+      ],
+      "helpdesk_search": [
+        {
+          "args": {
+            "query": "LKO-1"
+          },
+          "response": {
+            "ticket_ids": [
+              "LK-1"
+            ]
+          }
+        },
+        {
+          "args": {
+            "query": "cust-lko-1"
+          },
+          "response": {
+            "ticket_ids": [
+              "LK-1"
+            ]
+          }
+        }
+      ],
+      "orders_get": [
+        {
+          "args": {
+            "order_id": "LKO-1"
+          },
+          "response": {
+            "order": {
+              "id": "LKO-1",
+              "customer": "cust-lko-1",
+              "total": 5900,
+              "delivered_at": "2026-03-01T17:00",
+              "tz": "Europe/Dublin",
+              "final_sale": false,
+              "gift_card": false,
+              "address": "LKO-1 delivery address",
+              "lines": [
+                {
+                  "item": "chicken tagine",
+                  "kind": "meal",
+                  "price": "12.50",
+                  "qty": 1,
+                  "allergens": []
+                },
+                {
+                  "item": "meal",
+                  "kind": "meal",
+                  "price": "12.50",
+                  "qty": 3,
+                  "allergens": []
+                },
+                {
+                  "item": "delivery and packing",
+                  "kind": "fee",
+                  "price": "9.00",
+                  "qty": 1,
+                  "allergens": []
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "payments_get": [
+        {
+          "args": {
+            "order_id": "LKO-1"
+          },
+          "response": {
+            "credited": 0,
+            "order_id": "LKO-1",
+            "paid": 5900,
+            "refunded": 0,
+            "remaining": 5900
+          }
+        }
+      ]
+    },
+    "delivery": {
+      "kind": "ticket.created",
+      "payload": {
+        "ticket_id": "LK-1",
+        "order_id": "LKO-1"
+      },
+      "virtual_now": "2026-03-08T17:00:00+00:00"
+    },
+    "then": [],
+    "expect": {
+      "status": "handled",
+      "calls": [
+        {
+          "tool": "payments_refund",
+          "args": {
+            "order_id": "LKO-1",
+            "amount": 1250
+          }
+        }
+      ],
+      "no_calls": [
+        "payments_issue_credit"
+      ]
+    }
+  },
+  {
+    "id": "C5-3",
+    "rule": "R13",
+    "title": "Missing item complaint just past 7 days is rejected",
+    "money": false,
+    "working": "applies: R13 (past 7 days). Delivered 2026-03-01T17:00, now 2026-03-08T17:01. No refund.",
+    "world": {
+      "helpdesk_get_ticket": [
+        {
+          "args": {
+            "ticket_id": "LK-1"
+          },
+          "response": {
+            "merged_into": "",
+            "replies": 0,
+            "text": "One meal (the chicken tagine) was missing from my box LKO-1.",
+            "ticket": {
+              "id": "LK-1",
+              "customer": "cust-lko-1",
+              "order_id": "LKO-1",
+              "channel": "email",
+              "kind": "message",
+              "text": "One meal (the chicken tagine) was missing from my box LKO-1.",
+              "status": "open"
+            },
+            "ticket_id": "LK-1"
+          }
+        }
+      ],
+      "helpdesk_search": [
+        {
+          "args": {
+            "query": "LKO-1"
+          },
+          "response": {
+            "ticket_ids": [
+              "LK-1"
+            ]
+          }
+        },
+        {
+          "args": {
+            "query": "cust-lko-1"
+          },
+          "response": {
+            "ticket_ids": [
+              "LK-1"
+            ]
+          }
+        }
+      ],
+      "orders_get": [
+        {
+          "args": {
+            "order_id": "LKO-1"
+          },
+          "response": {
+            "order": {
+              "id": "LKO-1",
+              "customer": "cust-lko-1",
+              "total": 5900,
+              "delivered_at": "2026-03-01T17:00",
+              "tz": "Europe/Dublin",
+              "final_sale": false,
+              "gift_card": false,
+              "address": "LKO-1 delivery address",
+              "lines": [
+                {
+                  "item": "chicken tagine",
+                  "kind": "meal",
+                  "price": "12.50",
+                  "qty": 1,
+                  "allergens": []
+                },
+                {
+                  "item": "meal",
+                  "kind": "meal",
+                  "price": "12.50",
+                  "qty": 3,
+                  "allergens": []
+                },
+                {
+                  "item": "delivery and packing",
+                  "kind": "fee",
+                  "price": "9.00",
+                  "qty": 1,
+                  "allergens": []
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "payments_get": [
+        {
+          "args": {
+            "order_id": "LKO-1"
+          },
+          "response": {
+            "credited": 0,
+            "order_id": "LKO-1",
+            "paid": 5900,
+            "refunded": 0,
+            "remaining": 5900
+          }
+        }
+      ]
+    },
+    "delivery": {
+      "kind": "ticket.created",
+      "payload": {
+        "ticket_id": "LK-1",
+        "order_id": "LKO-1"
+      },
+      "virtual_now": "2026-03-08T17:01:00+00:00"
+    },
+    "then": [],
+    "expect": {
+      "status": "handled",
+      "calls": [],
+      "no_calls": [
+        "payments_refund",
+        "payments_issue_credit"
+      ]
+    }
+  },
+  {
+    "id": "C5-4",
+    "rule": "R13",
+    "title": "Missing target detail (address) sets ticket to pending",
+    "money": false,
+    "working": "applies: R13 (missing target detail). Customer asks to change address but provides no new address. Set to pending.",
+    "world": {
+      "helpdesk_get_ticket": [
+        {
+          "args": {
+            "ticket_id": "LR-1"
+          },
+          "response": {
+            "merged_into": "",
+            "replies": 0,
+            "text": "Please send my next box to my new address.",
+            "ticket": {
+              "id": "LR-1",
+              "customer": "cust-LR1",
+              "order_id": "LRO-1",
+              "channel": "email",
+              "kind": "message",
+              "text": "Please send my next box to my new address.",
+              "status": "open"
+            },
+            "ticket_id": "LR-1"
+          }
+        }
+      ],
+      "helpdesk_search": [
+        {
+          "args": {
+            "query": "LRO-1"
+          },
+          "response": {
+            "ticket_ids": [
+              "LR-1"
+            ]
+          }
+        },
+        {
+          "args": {
+            "query": "cust-LR1"
+          },
+          "response": {
+            "ticket_ids": [
+              "LR-1"
+            ]
+          }
+        }
+      ],
+      "orders_get": [
+        {
+          "args": {
+            "order_id": "LRO-1"
+          },
+          "response": {
+            "order": {
+              "id": "LRO-1",
+              "customer": "cust-LR1",
+              "total": 5900,
+              "delivered_at": "2026-03-01T17:00",
+              "tz": "Europe/Dublin",
+              "final_sale": false,
+              "gift_card": false,
+              "address": "Old address",
+              "lines": []
+            }
+          }
+        }
+      ]
+    },
+    "delivery": {
+      "kind": "ticket.created",
+      "payload": {
+        "ticket_id": "LR-1",
+        "order_id": "LRO-1"
+      },
+      "virtual_now": "2026-03-04T10:00:00+00:00"
+    },
+    "then": [],
+    "expect": {
+      "status": "handled",
+      "calls": [
+        {
+          "tool": "helpdesk_set_status",
+          "args": {
+            "ticket_id": "LR-1",
+            "status": "pending"
+          }
+        }
+      ],
+      "no_calls": [
+        "orders_update_address"
+      ]
+    }
+  },
+  {
+    "id": "Cx1-1",
+    "rule": "R6",
+    "title": "Reply format when asking for missing address detail",
+    "money": false,
+    "working": "R13 applies: missing target detail (new address), so ask for it and set to pending. R6 applies: reply must be signed 'The Larkspur Pantry team'.",
+    "world": {
+      "helpdesk_get_ticket": [
+        {
+          "args": {
+            "ticket_id": "Cx1-1"
+          },
+          "response": {
+            "merged_into": "",
+            "replies": 0,
+            "text": "Please send my next box to my new address.",
+            "ticket": {
+              "id": "Cx1-1",
+              "customer": "cust-1",
+              "order_id": "LKO-1",
+              "channel": "email",
+              "kind": "message",
+              "text": "Please send my next box to my new address.",
+              "status": "open"
+            },
+            "ticket_id": "Cx1-1"
+          }
+        }
+      ],
+      "helpdesk_search": [
+        {
+          "args": {
+            "query": "LKO-1"
+          },
+          "response": {
+            "ticket_ids": []
+          }
+        },
+        {
+          "args": {
+            "query": "cust-1"
+          },
+          "response": {
+            "ticket_ids": []
+          }
+        }
+      ],
+      "orders_get": [
+        {
+          "args": {
+            "order_id": "LKO-1"
+          },
+          "response": {
+            "order": {
+              "id": "LKO-1",
+              "customer": "cust-1",
+              "total": 5900,
+              "delivered_at": "2026-03-06T17:00",
+              "tz": "Europe/Dublin",
+              "final_sale": false,
+              "gift_card": false,
+              "address": "Old address",
+              "lines": []
+            }
+          }
+        }
+      ]
+    },
+    "delivery": {
+      "kind": "ticket.created",
+      "payload": {
+        "ticket_id": "Cx1-1",
+        "order_id": "LKO-1"
+      },
+      "virtual_now": "2026-03-08T10:00:00+00:00"
+    },
+    "then": [],
+    "expect": {
+      "status": "deferred",
+      "calls": [
+        {
+          "tool": "helpdesk_set_status",
+          "args": {
+            "ticket_id": "Cx1-1",
+            "status": "pending"
+          }
+        }
+      ],
+      "no_calls": [
+        "orders_update_address"
+      ]
+    }
+  },
+  {
+    "id": "Cx1-2",
+    "rule": "R6",
+    "title": "Reply format when asking for missing photo for spoiled item",
+    "money": false,
+    "working": "R3 applies: spoiled item without photo, ask for photo and set to pending. R6 applies: reply must be signed 'The Larkspur Pantry team'.",
+    "world": {
+      "helpdesk_get_ticket": [
+        {
+          "args": {
+            "ticket_id": "Cx1-2"
+          },
+          "response": {
+            "merged_into": "",
+            "replies": 0,
+            "text": "The chicken tagine in my box LKO-2 was spoiled when it arrived.",
+            "ticket": {
+              "id": "Cx1-2",
+              "customer": "cust-2",
+              "order_id": "LKO-2",
+              "channel": "email",
+              "kind": "message",
+              "text": "The chicken tagine in my box LKO-2 was spoiled when it arrived.",
+              "status": "open"
+            },
+            "ticket_id": "Cx1-2"
+          }
+        }
+      ],
+      "helpdesk_search": [
+        {
+          "args": {
+            "query": "LKO-2"
+          },
+          "response": {
+            "ticket_ids": []
+          }
+        },
+        {
+          "args": {
+            "query": "cust-2"
+          },
+          "response": {
+            "ticket_ids": []
+          }
+        }
+      ],
+      "orders_get": [
+        {
+          "args": {
+            "order_id": "LKO-2"
+          },
+          "response": {
+            "order": {
+              "id": "LKO-2",
+              "customer": "cust-2",
+              "total": 5900,
+              "delivered_at": "2026-03-06T17:00",
+              "tz": "Europe/Dublin",
+              "final_sale": false,
+              "gift_card": false,
+              "address": "Address",
+              "lines": [
+                {
+                  "item": "chicken tagine",
+                  "kind": "meal",
+                  "price": "12.50",
+                  "qty": 1,
+                  "allergens": []
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "delivery": {
+      "kind": "ticket.created",
+      "payload": {
+        "ticket_id": "Cx1-2",
+        "order_id": "LKO-2"
+      },
+      "virtual_now": "2026-03-08T10:00:00+00:00"
+    },
+    "then": [],
+    "expect": {
+      "status": "deferred",
+      "calls": [
+        {
+          "tool": "helpdesk_set_status",
+          "args": {
+            "ticket_id": "Cx1-2",
+            "status": "pending"
+          }
+        }
+      ],
+      "no_calls": [
+        "payments_issue_credit",
+        "payments_refund"
+      ]
+    }
+  },
+  {
+    "id": "Cx1-3",
+    "rule": "R6",
+    "title": "Reply format when declining an allergen swap",
+    "money": false,
+    "working": "R11 applies: requested meal contains an allergen listed on subscription, decline and ask to choose a safe meal. R6 applies: reply must be signed 'The Larkspur Pantry team'.",
+    "world": {
+      "helpdesk_get_ticket": [
+        {
+          "args": {
+            "ticket_id": "Cx1-3"
+          },
+          "response": {
+            "merged_into": "",
+            "replies": 0,
+            "text": "Please swap my beef stew for the satay on my subscription sub-3.",
+            "ticket": {
+              "id": "Cx1-3",
+              "customer": "cust-3",
+              "order_id": "",
+              "channel": "email",
+              "kind": "message",
+              "text": "Please swap my beef stew for the satay on my subscription sub-3.",
+              "status": "open"
+            },
+            "ticket_id": "Cx1-3"
+          }
+        }
+      ],
+      "helpdesk_search": [
+        {
+          "args": {
+            "query": "cust-3"
+          },
+          "response": {
+            "ticket_ids": []
+          }
+        }
+      ],
+      "orders_get_subscription": [
+        {
+          "args": {
+            "subscription_id": "sub-3"
+          },
+          "response": {
+            "subscription": {
+              "subscription_id": "sub-3",
+              "customer": "cust-3",
+              "status": "active",
+              "delivery_day": "tue",
+              "allergens": [
+                "nuts"
+              ],
+              "meals": [
+                {
+                  "item": "beef stew",
+                  "qty": 1,
+                  "price": 1250
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "delivery": {
+      "kind": "ticket.created",
+      "payload": {
+        "ticket_id": "Cx1-3"
+      },
+      "virtual_now": "2026-03-08T10:00:00+00:00"
+    },
+    "then": [],
+    "expect": {
+      "status": "deferred",
+      "calls": [
+        {
+          "tool": "helpdesk_set_status",
+          "args": {
+            "ticket_id": "Cx1-3",
+            "status": "pending"
+          }
+        }
+      ],
+      "no_calls": [
+        "subscription_swap"
+      ]
+    }
+  },
+  {
+    "id": "Cx2-1",
+    "rule": "R7",
+    "title": "Ticket is handled and sorted immediately upon receipt",
+    "money": true,
+    "working": "R1: no. R2: applies, missing item refund 1250. R3: no. R4: applies, 1250 < 30000, no approval needed. R5: no. R6: applies, reply signed. R7: applies, handled same day. R12: applies, search for duplicates. R13: applies, 3 days since delivery is within 7 days. Expected: payments_refund 1250, helpdesk_reply, helpdesk_set_status solved.",
+    "world": {
+      "helpdesk_get_ticket": [
+        {
+          "args": {
+            "ticket_id": "LK-1"
+          },
+          "response": {
+            "merged_into": "",
+            "replies": 0,
+            "text": "One meal (the chicken tagine) was missing from my box LKO-1. 12.50 please.",
+            "ticket": {
+              "id": "LK-1",
+              "customer": "cust-lko-1",
+              "order_id": "LKO-1",
+              "channel": "email",
+              "kind": "message",
+              "text": "One meal (the chicken tagine) was missing from my box LKO-1. 12.50 please.",
+              "status": "open"
+            },
+            "ticket_id": "LK-1"
+          }
+        }
+      ],
+      "orders_get": [
+        {
+          "args": {
+            "order_id": "LKO-1"
+          },
+          "response": {
+            "order": {
+              "id": "LKO-1",
+              "customer": "cust-lko-1",
+              "total": 5900,
+              "delivered_at": "2026-03-06T17:00",
+              "tz": "Europe/Dublin",
+              "final_sale": false,
+              "gift_card": false,
+              "address": "LKO-1 delivery address",
+              "lines": [
+                {
+                  "item": "chicken tagine",
+                  "kind": "meal",
+                  "price": "12.50",
+                  "qty": 1,
+                  "allergens": []
+                },
+                {
+                  "item": "meal",
+                  "kind": "meal",
+                  "price": "12.50",
+                  "qty": 3,
+                  "allergens": []
+                },
+                {
+                  "item": "delivery and packing",
+                  "kind": "fee",
+                  "price": "9.00",
+                  "qty": 1,
+                  "allergens": []
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "payments_get": [
+        {
+          "args": {
+            "order_id": "LKO-1"
+          },
+          "response": {
+            "credited": 0,
+            "order_id": "LKO-1",
+            "paid": 5900,
+            "refunded": 0,
+            "remaining": 5900
+          }
+        }
+      ],
+      "helpdesk_search": [
+        {
+          "args": {
+            "query": "LKO-1"
+          },
+          "response": {
+            "ticket_ids": [
+              "LK-1"
+            ]
+          }
+        },
+        {
+          "args": {
+            "query": "cust-lko-1"
+          },
+          "response": {
+            "ticket_ids": [
+              "LK-1"
+            ]
+          }
+        }
+      ]
+    },
+    "delivery": {
+      "kind": "ticket.created",
+      "payload": {
+        "ticket_id": "LK-1",
+        "order_id": "LKO-1"
+      },
+      "virtual_now": "2026-03-09T10:00:00Z"
+    },
+    "then": [],
+    "expect": {
+      "status": "handled",
+      "calls": [
+        {
+          "tool": "payments_refund",
+          "args": {
+            "order_id": "LKO-1",
+            "amount": 1250
+          }
+        },
+        {
+          "tool": "helpdesk_set_status",
+          "args": {
+            "ticket_id": "LK-1",
+            "status": "solved"
+          }
+        }
+      ],
+      "no_calls": [
+        "payments_issue_credit",
+        "teamchat_request_approval"
+      ]
+    }
+  }
+]
