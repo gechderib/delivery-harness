@@ -128,9 +128,11 @@ We make no claim about a Sim Hours score in this file: scores are in Sim Hours' 
     requests (skip, pause, swap, address) have never been carried out in a shift: no subscription id is known.
 36. **A refused "#channel" is tried once more without the "#"** by the app runtime. Whether Larkspur's channels
     are named that way is not known; another client (Halden) used a name without it.
-38. **OpenRouter as a second provider has unit tests and has made no real call.** With its key set, the
-    examiner, the mold reviewer and the referee go to `anthropic/claude-sonnet-5.5` there, up to $0.50 an
-    order, then back to Gemini. Whether that model's checks are better than Gemini's has not been measured.
+38. **OpenRouter is the first choice of every route and has built nothing yet.** Its four models each answered
+    one test call on 18 December (about 40 tokens each, $0.0005 in all); the rest is unit tests. The cap is
+    $0.50 an order because the key allows $3 a week, so a build starts on OpenRouter models and finishes on
+    Gemini ones: one app is written and repaired by two different models. Whether these models build or check
+    better than the Gemini ones has not been measured.
 37. **A ticket delivered after a change order arrives and before its release is live is handled under the old
     rules** (about five minutes in run 2; LK-23).
 30. **The harness code was changed while a run was open** (18 December, between 10:33 and 10:55 UTC), and the

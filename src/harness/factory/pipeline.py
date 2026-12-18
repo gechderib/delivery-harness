@@ -624,8 +624,14 @@ async def examine(b: Build, rule_ids: list, prefix: str) -> list:
     """The examiner writes checks a few rules at a time (small answers break less), all batches at once."""
     async with b.stage("examine") as run:
         batches = _split(rule_ids)
-        got = await asyncio.gather(*[stages.write_checks(b.models, b.mold, ids, b.tools, b.samples, f"{prefix}{n + 1}-")
-                                     for n, ids in enumerate(batches)], return_exceptions=True)
+
+        async def some(numbered):
+            return await asyncio.gather(*[stages.write_checks(b.models, b.mold, ids, b.tools, b.samples, f"{prefix}{n + 1}-")
+                                          for n, ids in numbered], return_exceptions=True)
+        # Every batch starts with the same long text (rules, tools, samples, cases) and differs only at its end.
+        # The first goes alone so a provider that caches a repeated beginning has it stored for the others.
+        numbered = list(enumerate(batches))
+        got = await some(numbered[:1]) + await some(numbered[1:])
         checks = gate.fill_checks([c for g in got if isinstance(g, list) for c in g], b.samples)
         failed = [str(g)[:120] for g in got if isinstance(g, Exception)]
         missing = [r for r in rule_ids if r not in {c["rule"] for c in checks}]

@@ -83,9 +83,12 @@ key>`, `request`, `default`, or `change:<order id>`. Each default is listed with
 
 A difficulty maps to a model and a fallback in `MODEL_ROUTES` (`factory/llm.py`). A route can name models of
 two providers: an entry `or:<model>` goes to OpenRouter (its own key, its own dollar cap per order), any other
-entry to the main provider. The `review` route starts on OpenRouter, so the examiner, the mold reviewer and the
-referee come from another vendor than the analyst and the builder; when the cap is spent or OpenRouter refuses,
-the route moves on to its Gemini entries and the ledger records the change. `implement` and `examine` run
+entry to the main provider. Every route starts on OpenRouter and continues with Gemini: easy on `anthropic/claude-haiku-5.5`, medium on
+`openai/gpt-5.6-luna`, hard on `anthropic/claude-sonnet-5.5`, review on `openai/gpt-5.6-terra`. The analyst and
+builder (hard) and the examiner, mold reviewer and referee (review) are from different vendors on OpenRouter and
+are different models on Gemini. When the cap is spent or OpenRouter refuses, a route moves on to its Gemini
+entries and the ledger records the change. The cap is small ($0.50 an order), so a build normally starts on
+OpenRouter and finishes on Gemini. `implement` and `examine` run
 side by side. Every stage run writes one ledger row: product, stage, harness, agent, model, calls, tokens,
 cost, seconds, outcome, commit. A token budget per run is the kill switch: when it is spent no further model
 call is made.

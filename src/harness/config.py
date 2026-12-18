@@ -27,12 +27,13 @@ class Settings(BaseSettings):
     # the examiner and the referee are a second opinion on the builder's work.
     # "agy:<model>" goes through the Antigravity CLI where it is installed. It is OFF: measured 2026-12-17, one
     # build on agy used 91% of the account's weekly allowance.
-    model_routes: str = ("easy=gemini-3.5-flash-lite,gemini-3.1-flash-lite;"
-                         "medium=gemini-3.5-flash,gemini-3.8-flash;"
-                         "hard=gemini-4-hydrogen,gemini-3.1-pro-preview;"
-                         "review=or:anthropic/claude-sonnet-5.5,gemini-3.1-pro-preview,gemini-3.8-flash")
-    # "or:<model>" goes to OpenRouter when OPENROUTER_API_KEY is set (dropped otherwise). The examiner, the mold
-    # reviewer and the referee then come from another vendor than the analyst and the builder they check.
+    model_routes: str = ("easy=or:anthropic/claude-haiku-5.5,gemini-3.5-flash-lite,gemini-3.1-flash-lite;"
+                         "medium=or:openai/gpt-5.6-luna,gemini-3.5-flash,gemini-3.8-flash;"
+                         "hard=or:anthropic/claude-sonnet-5.5,gemini-4-hydrogen,gemini-3.1-pro-preview;"
+                         "review=or:openai/gpt-5.6-terra,gemini-3.1-pro-preview,gemini-3.8-flash")
+    # "or:<model>" goes to OpenRouter when OPENROUTER_API_KEY is set (dropped otherwise), so OpenRouter is the
+    # first choice of every difficulty and Gemini the second. hard and review are different vendors on both:
+    # the examiner, the mold reviewer and the referee never share a model with the analyst and builder they check.
     # Measured 2026-12-17: gemini-4-carbon did not answer an examiner batch in 180 s, so it is not on a route.
     # gemini-3.1-pro-preview is allowed 250 requests a day on this key (about 30 are used per build).
     run_token_budget: int = 6_000_000    # kill switch in tokens: holds even when no price is configured

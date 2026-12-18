@@ -341,8 +341,26 @@ function sourceOf(source = "") {
   return { label: "from the order", tone: "slate" };
 }
 
-function show(v) {
-  return typeof v === "object" ? JSON.stringify(v) : String(v);
+// A number of the mold: {value, unit, source}, or a bare value in older molds.
+function figure(v) {
+  const o = v && typeof v === "object" && !Array.isArray(v) && "value" in v ? v : { value: v };
+  const raw = o.value;
+  const unit = String(o.unit || "").toLowerCase();
+  if (raw === null || raw === undefined || raw === "") return { text: "not set", note: "", source: o.source };
+  if (unit === "cents" && typeof raw === "number") {
+    return { text: (raw / 100).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }),
+             note: `${raw.toLocaleString()} cents`, source: o.source };
+  }
+  if (typeof raw === "number") return { text: raw.toLocaleString(), note: unit === "count" ? "" : unit, source: o.source };
+  if (typeof raw === "boolean") return { text: raw ? "yes" : "no", note: "", source: o.source };
+  if (typeof raw === "object") return { text: Array.isArray(raw) ? raw.join(", ") : JSON.stringify(raw), note: "", source: o.source };
+  return { text: String(raw), note: unit === "text" ? "" : unit, source: o.source };
+}
+
+// refund_approval_limit_cents -> "Refund approval limit"
+function nameOf(key) {
+  const words = String(key).replace(/_(cents|days|percent|count|text)$/, "").replace(/[_-]+/g, " ").trim();
+  return words.charAt(0).toUpperCase() + words.slice(1);
 }
 
 export default function App() {
@@ -489,13 +507,25 @@ export default function App() {
 
         <div className="grid gap-6 lg:grid-cols-2">
           <Card id="numbers" title="Numbers" hint="every figure the rules use">
-            <dl className="divide-y divide-slate-100 text-sm">
-              {Object.entries(p.params).map(([k, v]) => (
-                <div key={k} className="flex items-center justify-between gap-4 py-2.5">
-                  <dt className="truncate font-mono text-xs text-slate-600">{k}</dt>
-                  <dd className="shrink-0 rounded-md bg-slate-100 px-2 py-0.5 font-semibold tabular-nums text-slate-900">{show(v)}</dd>
-                </div>
-              ))}
+            <dl className="divide-y divide-slate-100">
+              {Object.entries(p.params || {}).map(([k, v]) => {
+                const f = figure(v);
+                const s = f.source ? sourceOf(f.source) : null;
+                return (
+                  <div key={k} className="grid grid-cols-1 gap-x-4 gap-y-2 py-3.5 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-start">
+                    <dt className="min-w-0">
+                      <p className="text-sm font-medium leading-snug text-slate-900">{nameOf(k)}</p>
+                      <p className="mt-0.5 break-all font-mono text-[11px] leading-snug text-slate-400">{k}</p>
+                      {s && <div className="mt-1.5"><Pill tone={s.tone}>{s.label}</Pill></div>}
+                    </dt>
+                    <dd className="min-w-0 sm:max-w-[14rem] sm:text-right">
+                      <p className="break-words text-base font-semibold tabular-nums leading-snug text-slate-900">{f.text}</p>
+                      {f.note && <p className="mt-0.5 text-xs text-slate-500">{f.note}</p>}
+                    </dd>
+                  </div>
+                );
+              })}
+              {Object.keys(p.params || {}).length === 0 && <p className="py-2 text-sm text-slate-500">The rules use no numbers.</p>}
             </dl>
           </Card>
           <Card id="decisions" title="Decisions where nobody answered" hint="taken by the harness and marked as such">
