@@ -33,6 +33,20 @@ two-part question gets only its first part answered. Every person is also asked 
 when a request is silent on a detail. `explore` then calls the practice copy of the client's services to
 record real answer shapes.
 
+A practice copy can be empty. Larkspur Pantry's was: every search returned nothing and nobody gave an id, so no
+order, ticket or subscription was ever seen, and the examiner and the builder each invented a layout (first
+attempt held at 13 of 24 checks). The harness now does three things about it, in this order:
+
+1. `widen` retries an empty search with a few broad queries (no model call).
+2. `seen_live` reads the harness's own log of the client's live answers from an earlier run of the same order
+   (`records/world_log/<order>-app.jsonl`) and gives those layouts to the build as samples marked `seen`. Only
+   layouts are reused; the rules are asked for again every run. The layouts used are kept in
+   `molds/<product>.layouts.json`.
+3. `agree_shapes` has the analyst write one layout for each read tool still unseen, and gives it to both the
+   examiner and the builder as a sample marked `assumed`. The builder may not index into such an answer: it
+   reads it with `ctx.facts`, the reader model filling a form from the raw answer, so the app does not depend
+   on field names nobody has seen.
+
 Every question and answer is appended to `conversations/<product>.jsonl`. The analyst turns the order text,
 the answers and the service shapes into the mold (`molds/<product>.v<n>.json`, and `mold/mold.json` in the
 product repository): summary, delivery kinds, rules, numbers (`params`), defaults, money guards, the approval

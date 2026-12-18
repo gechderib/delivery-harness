@@ -1,0 +1,161 @@
+{
+  "planted": 12,
+  "caught": 12,
+  "bugs": [
+    {
+      "line": 120,
+      "kind": "logic",
+      "was": "if al in declared and declared[al] not in conflicts:",
+      "now": "if al in declared and declared[al] in conflicts:",
+      "caught": true,
+      "by": [
+        "C2-2",
+        "C2-9"
+      ]
+    },
+    {
+      "line": 104,
+      "kind": "comparison",
+      "was": "if name and (name == needle or needle in name or name in needle):",
+      "now": "if name and (name != needle or needle in name or name in needle):",
+      "caught": true,
+      "by": [
+        "C2-2",
+        "C2-9"
+      ]
+    },
+    {
+      "line": 548,
+      "kind": "comparison",
+      "was": "if req_type == \"meal_swap\":",
+      "now": "if req_type != \"meal_swap\":",
+      "caught": true,
+      "by": [
+        "C1-4",
+        "C2-2",
+        "C2-9"
+      ]
+    },
+    {
+      "line": 431,
+      "kind": "comparison",
+      "was": "if req_type == \"meal_swap\" and not facts.get(\"target_meal\"):",
+      "now": "if req_type != \"meal_swap\" and not facts.get(\"target_meal\"):",
+      "caught": true,
+      "by": [
+        "C2-2",
+        "C2-9",
+        "V1C1-1",
+        "V1C1-2",
+        "V1C1-3",
+        "V1Cx1-1"
+      ]
+    },
+    {
+      "line": 383,
+      "kind": "comparison",
+      "was": "if dec_accounts == \"rejected\":",
+      "now": "if dec_accounts != \"rejected\":",
+      "caught": true,
+      "by": [
+        "C2-2",
+        "C2-9"
+      ]
+    },
+    {
+      "line": 513,
+      "kind": "logic",
+      "was": "if not until_week or not re.match(r\"^\\d{4}-W\\d{2}$\", str(until_week)):",
+      "now": "if not until_week or re.match(r\"^\\d{4}-W\\d{2}$\", str(until_week)):",
+      "caught": true,
+      "by": [
+        "C2-2",
+        "C2-9"
+      ]
+    },
+    {
+      "line": 87,
+      "kind": "arithmetic",
+      "was": "cutoff_dt = datetime.combine(upcoming_date - timedelta(days=days_before), c_time)",
+      "now": "cutoff_dt = datetime.combine(upcoming_date + timedelta(days=days_before), c_time)",
+      "caught": true,
+      "by": [
+        "C2-2",
+        "C2-9",
+        "V1C1-2",
+        "V1C1-3",
+        "V1Cx1-2",
+        "V1Cx1-3"
+      ]
+    },
+    {
+      "line": 500,
+      "kind": "comparison",
+      "was": "if req_type == \"skip\":",
+      "now": "if req_type != \"skip\":",
+      "caught": true,
+      "by": [
+        "C1-4",
+        "C2-2",
+        "C2-9",
+        "V1C1-1",
+        "V1C1-2",
+        "V1C1-3"
+      ]
+    },
+    {
+      "line": 423,
+      "kind": "logic",
+      "was": "if req_type == \"address_change\" and not facts.get(\"new_address\"):",
+      "now": "if req_type == \"address_change\" or not facts.get(\"new_address\"):",
+      "caught": true,
+      "by": [
+        "C1-4",
+        "C1-5",
+        "C2-2",
+        "C2-9",
+        "V1C1-1",
+        "V1C1-2"
+      ]
+    },
+    {
+      "line": 24,
+      "kind": "constant",
+      "was": "d = datetime(year, 3, 31, 1, 0, tzinfo=timezone.utc)",
+      "now": "d = datetime(year, 3, 32, 1, 0, tzinfo=timezone.utc)",
+      "caught": true,
+      "by": [
+        "C1-4",
+        "C1-5",
+        "C2-1",
+        "C2-2",
+        "C2-3",
+        "C2-7"
+      ]
+    },
+    {
+      "line": 88,
+      "kind": "comparison",
+      "was": "after_cutoff = now_dublin >= cutoff_dt",
+      "now": "after_cutoff = now_dublin > cutoff_dt",
+      "caught": true,
+      "by": [
+        "C2-2",
+        "C2-9",
+        "V1C1-2",
+        "V1Cx1-2"
+      ]
+    },
+    {
+      "line": 23,
+      "kind": "comparison",
+      "was": "if month == 3:",
+      "now": "if month != 3:",
+      "caught": true,
+      "by": [
+        "C2-2",
+        "C2-9"
+      ]
+    }
+  ]
+}

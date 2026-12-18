@@ -1,0 +1,129 @@
+{
+  "planted": 12,
+  "caught": 5,
+  "bugs": [
+    {
+      "line": 425,
+      "kind": "logic",
+      "was": "if req_type == \"address_change\" and not facts.get(\"new_address\"):",
+      "now": "if req_type == \"address_change\" or not facts.get(\"new_address\"):",
+      "caught": true,
+      "by": [
+        "C1-1",
+        "C1-2",
+        "C1-3",
+        "C1-4",
+        "C1-5"
+      ]
+    },
+    {
+      "line": 327,
+      "kind": "logic",
+      "was": "elif order.get(\"total\") is not None and len(sub_meals or order_items) > 0:",
+      "now": "elif order.get(\"total\") is None and len(sub_meals or order_items) > 0:",
+      "caught": false,
+      "by": []
+    },
+    {
+      "line": 453,
+      "kind": "arithmetic",
+      "was": "catalog = (subscription.get(\"meals\") or []) + (order.get(\"items\") or [])",
+      "now": "catalog = (subscription.get(\"meals\") or []) - (order.get(\"items\") or [])",
+      "caught": true,
+      "by": [
+        "C1-4",
+        "C1-5"
+      ]
+    },
+    {
+      "line": 83,
+      "kind": "logic",
+      "was": "if not meals:",
+      "now": "if meals:",
+      "caught": true,
+      "by": [
+        "C2-1",
+        "C2-4",
+        "C3-1",
+        "C3-2",
+        "C3-3",
+        "Cx1-1"
+      ]
+    },
+    {
+      "line": 191,
+      "kind": "logic",
+      "was": "if not order_id and customer_id:",
+      "now": "if not order_id or customer_id:",
+      "caught": false,
+      "by": []
+    },
+    {
+      "line": 232,
+      "kind": "comparison",
+      "was": "is_earlier = (other_created < my_created) if (other_created and my_created) else (cid < ticket_id)",
+      "now": "is_earlier = (other_created <= my_created) if (other_created and my_created) else (cid < ticket_id)",
+      "caught": false,
+      "by": []
+    },
+    {
+      "line": 20,
+      "kind": "constant",
+      "was": "d = datetime(year, 3, 31, 1, 0, tzinfo=timezone.utc)",
+      "now": "d = datetime(year, 3, 32, 1, 0, tzinfo=timezone.utc)",
+      "caught": true,
+      "by": [
+        "C1-1",
+        "C1-2",
+        "C1-3",
+        "C1-4",
+        "C1-5",
+        "C2-1"
+      ]
+    },
+    {
+      "line": 19,
+      "kind": "comparison",
+      "was": "if month == 3:",
+      "now": "if month != 3:",
+      "caught": false,
+      "by": []
+    },
+    {
+      "line": 478,
+      "kind": "comparison",
+      "was": "if dec_office == \"pending\":",
+      "now": "if dec_office != \"pending\":",
+      "caught": false,
+      "by": []
+    },
+    {
+      "line": 308,
+      "kind": "logic",
+      "was": "if not has_photo:",
+      "now": "if has_photo:",
+      "caught": true,
+      "by": [
+        "C2-4",
+        "C2-5",
+        "C2-6"
+      ]
+    },
+    {
+      "line": 109,
+      "kind": "logic",
+      "was": "stem = al_lower[:-1] if al_lower.endswith(\"s\") and len(al_lower) > 3 else al_lower",
+      "now": "stem = al_lower[:-1] if al_lower.endswith(\"s\") or len(al_lower) > 3 else al_lower",
+      "caught": false,
+      "by": []
+    },
+    {
+      "line": 122,
+      "kind": "comparison",
+      "was": "if kind == \"refund.settled\":",
+      "now": "if kind != \"refund.settled\":",
+      "caught": false,
+      "by": []
+    }
+  ]
+}

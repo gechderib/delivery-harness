@@ -1,0 +1,7 @@
+[
+  {
+    "where": "kinds",
+    "problem": "Missing the submit_order kind for the change order that arrives mid-shift, which must be shipped and reported via report_change_live.",
+    "evidence": "BRIEF"
+  }
+]

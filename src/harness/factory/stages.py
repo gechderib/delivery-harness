@@ -179,6 +179,30 @@ async def plan_calls(models: Models, tools: list, seen: list, hints: str, mutati
             and names[c["tool"]]["mutating"] == mutating]
 
 
+ASSUME = """You are the analysis stage of a software delivery harness. Some of the client's READ tools could not be \
+sampled: the practice copy held no record to look up. The examiner who writes the checks and the builder who \
+writes the app never see each other's work, so they must be handed ONE layout for each of these answers, or \
+correct code will fail correct checks. Write that layout: one plausible answer per tool, for an ordinary record.
+- Follow the conventions of the real SAMPLE ANSWERS (how they wrap a record, how they name ids, how they write
+  dates and money). Where a real sample wraps the record in a key (e.g. {"page": {...}}), wrap the same way.
+- Field names: plain snake_case; reuse the tools' own argument names for ids (order_id, subscription_id...).
+- Include every fact the RULES need to decide a case (who the customer is, what was bought and each item's
+  price, dates, flags, what a message says and which order it is about), and the ids that link one record to
+  another. Nothing else.
+- Money is a whole number of the smallest unit. Dates are ISO strings.
+- `args`: the arguments of the call that returns this answer."""
+
+
+async def assume_shapes(models: Models, mold: dict, missing: list, samples: list) -> dict:
+    user = (f"THE APP\n{mold.get('summary')}\n\nRULES\n{_j(mold.get('rules'))}\n\nDELIVERY KINDS\n{_j(mold.get('kinds'))}\n\n"
+            f"REAL SAMPLE ANSWERS\n{_j([x for x in samples if 'answer' in x], 6000)}\n\n"
+            f"TOOLS WITHOUT A SAMPLE (write one answer for each)\n{_j(missing)}\n\n"
+            'Answer as JSON: {"shapes": {"<tool name>": {"args": {...}, "answer": {...}}}}')
+    out = await _json(models, "analyst", ASSUME, user, max_tokens=8000)
+    shapes = out.get("shapes") if isinstance(out, dict) else None
+    return shapes if isinstance(shapes, dict) else {}
+
+
 # ---- analyse -------------------------------------------------------------------------------------------------------
 ANALYSE = """You are the analysis stage of a software delivery harness. From a client's order, the brief, and the \
 logged answers of the client's people, you write the MOLD: the complete, precise description the app is built from \
@@ -420,6 +444,8 @@ ctx gives you everything else:
     await ctx.extract(text, {"name": "meaning and allowed answers"})
                                             read a customer's words into facts. Values are None when unsure:
                                             then take the cautious path (ask the customer or hand to a person).
+    await ctx.facts(answer, {"name": "meaning"})
+                                            the same, for an answer of the client's systems whose layout is assumed.
     ctx.done(summary) / ctx.defer(summary)  the result. The summary names what was done and the rules used.
 
 RULES OF THE HOUSE
@@ -437,6 +463,17 @@ RULES OF THE HOUSE
 - Read fields exactly where the SAMPLE ANSWERS show them (mind the nesting). Where a tool has no sample, do not
   guess one shape: accept the id from the delivery payload first, and look for a field both at the top level
   and one level down.
+- A sample marked "assumed": true was never seen in the client's systems: its field names are a guess, and the
+  real answer may be laid out differently. NEVER index into such an answer. Get what you need from it with
+      f = await ctx.facts(answer, {"name": "meaning, unit and allowed answers"})
+  which reads any layout (values are plain: a string, a number, true/false, or None when the record does not
+  say; ask for a list as one comma-separated string). A None you need means unknown: take the cautious path.
+- A sample marked "seen" is a real answer of the client's live systems: read its fields exactly as shown. When
+  two samples of one tool differ, handle both (a field may sit at the top level in one and nested in another,
+  or be empty in one place and filled in the other: take the first non-empty). Mind value types as shown: a
+  price written as a string of major units ("12.50") is 1250 in the smallest unit.
+- When a lookup needs an id that no delivery, ticket or record gives you (e.g. a subscription id), try the ids
+  you do have that could name it (the order id, the customer id), catching Refused, before giving up.
 - Deliveries of a kind you do not know: return ctx.done("ignored: unknown kind <kind>").
 - subject(): return the same string for the same piece of work even when it is delivered again under another
   request id, e.g. f"ticket:{payload['ticket_id']}". Leave it out if the payload has one obvious id field.'''

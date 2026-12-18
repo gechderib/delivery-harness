@@ -23,7 +23,7 @@ from harness.factory.deploy import deploy_console
 from harness.factory.repo import ProductRepo
 from harness.factory.webapp import web_files
 from harness.live.apphost import AppRejected, version_from_files, vet
-from harness.world.client import WorldError, is_real_world_url
+from harness.world.client import WorldError, is_real_world_url, unwrap
 
 log = logging.getLogger("harness.factory")
 ID_LIKE = re.compile(r"\b[A-Z]{2,}[-_ ]?\d{2,}\b|\bpractice\b|\bexample\b", re.I)
@@ -33,12 +33,12 @@ class Held(Exception):
     """The gate did not release. The order stops before the shift starts, with the reason in its status."""
 
 
-def shrink(o, depth: int = 0):
-    """A sample answer cut to its shape: long lists to two items, long strings to their start."""
+def shrink(o, depth: int = 0, keep: int = 2):
+    """A sample answer cut to its shape: long lists to `keep` items, long strings to their start."""
     if isinstance(o, dict):
-        return {k: shrink(v, depth + 1) for k, v in list(o.items())[:40]}
+        return {k: shrink(v, depth + 1, keep) for k, v in list(o.items())[:40]}
     if isinstance(o, list):
-        return [shrink(v, depth + 1) for v in o[:2]]
+        return [shrink(v, depth + 1, keep) for v in o[:keep]]
     if isinstance(o, str) and len(o) > 300:
         return o[:300] + "…"
     return o
@@ -105,12 +105,119 @@ async def discover(rt, models, world, order: dict, people: list, brief: str, too
     return qa_list()
 
 
+BROAD = ("", "a", "e", "o", "i", "the", "order", "office")
+
+
+def _empty(answer) -> bool:
+    if isinstance(answer, dict):
+        return all(_empty(v) for v in answer.values())
+    if isinstance(answer, list):
+        return not answer
+    return False
+
+
+def _search_arg(tool: dict) -> str | None:
+    """The one text argument of a tool that searches or lists, or None for any other tool."""
+    args = tool.get("args") or {}
+    if tool.get("mutating") or len(args) != 1 or not re.search(r"(^|_)(search|find|list|lookup)(_|$)", tool["name"]):
+        return None
+    name, kind = next(iter(args.items()))
+    return name if str(kind).startswith("string") and not (name == "id" or name.endswith("_id")) else None
+
+
+async def widen(world, tools: list, seen: list) -> int:
+    """A search that found nothing teaches nothing, and then no single record is ever looked up and the build
+    never sees what an order or a ticket looks like. Before giving up, every search tool whose answers so far
+    were all empty is tried with a few broad queries (no model call). Returns how many found something."""
+    found = 0
+    for t in tools:
+        arg = _search_arg(t)
+        got = [x for x in seen if x["tool"] == t["name"] and "answer" in x]
+        if arg is None or any(not _empty(x["answer"]) for x in got):
+            continue
+        for q in BROAD:
+            if any(x["tool"] == t["name"] and x["args"] == {arg: q} for x in seen):
+                continue
+            try:
+                answer = shrink(await world.call(t["name"], {arg: q}))
+            except Exception:
+                continue
+            if not _empty(answer):
+                seen.append({"tool": t["name"], "args": {arg: q}, "answer": answer})
+                found += 1
+                break
+    return found
+
+
+def unsampled(tools: list, samples: list) -> list:
+    """Read tools that look one record up and have no real answer among the samples."""
+    have = {x["tool"] for x in samples if "answer" in x}
+    return [t for t in tools if not t["mutating"] and t["args"] and t["name"] not in have]
+
+
+async def agree_shapes(models, mold: dict, tools: list, samples: list) -> int:
+    """Where the practice copy showed no record, the examiner and the builder would each invent an answer layout,
+    and correct code would fail correct checks. One layout is written once and given to both as a sample marked
+    `assumed`. It is a guess about the client's systems and is recorded as one. Returns how many were added."""
+    missing = unsampled(tools, samples)
+    if not missing:
+        return 0
+    shapes = await stages.assume_shapes(models, mold, missing, samples)
+    names = {t["name"] for t in missing}
+    n = 0
+    for tool, v in shapes.items():
+        if tool in names and isinstance(v, dict) and isinstance(v.get("answer"), dict) and v["answer"]:
+            samples.append({"tool": tool, "args": v.get("args") if isinstance(v.get("args"), dict) else {},
+                            "answer": v["answer"], "assumed": True})
+            n += 1
+    return n
+
+
+def _keys(o, depth: int = 0) -> frozenset:
+    if isinstance(o, dict) and depth < 4:
+        return frozenset(k if not kk else f"{k}.{kk}" for k, v in o.items() for kk in (_keys(v, depth + 1) or {""}))
+    if isinstance(o, list) and o:
+        return _keys(o[0], depth)
+    return frozenset()
+
+
+def seen_live(log_path, per_tool: int = 2) -> list[dict]:
+    """What this client's LIVE systems answered in an earlier run, from the harness's own call log: for each tool
+    the answers with the most fields, at most `per_tool` different layouts. A second run of a client need not
+    guess a layout the first run already saw. Only layouts are taken (answers cut to their shape); the rules
+    still come from the order and the people, every run."""
+    path = pathlib.Path(log_path)
+    if not path.exists():
+        return []
+    best: dict = {}
+    for line in path.read_text().splitlines():
+        try:
+            r = json.loads(line)
+            if not r.get("ok"):
+                continue
+            answer = unwrap(r["tool"], r["result"])
+        except Exception:
+            continue
+        if not isinstance(answer, dict) or _empty(answer):
+            continue
+        args = {k: v for k, v in (r.get("args") or {}).items() if k != "idempotency_key"}
+        best.setdefault(r["tool"], {}).setdefault(_keys(answer), {"tool": r["tool"], "args": args, "answer": shrink(answer, keep=4),
+                                                                 "seen": "live systems, earlier run"})
+    out = []
+    for tool in sorted(best):
+        out += [v for _, v in sorted(best[tool].items(), key=lambda kv: -len(kv[0]))[:per_tool]]
+    return out
+
+
 # ---- explore -------------------------------------------------------------------------------------------------------
-async def explore(models, world, tools: list, qa: list) -> list[dict]:
+async def explore(models, world, tools: list, qa: list, known: list | None = None) -> list[dict]:
     """Real answers from the practice copy, cut to their shapes. Reads first; then one call per mutating tool,
     and the practice copy is reset."""
     hints = "\n".join(f"{q['persona']}: {q['answer']}" for q in qa if ID_LIKE.search(q["answer"] or ""))
-    seen: list[dict] = []
+    seen: list[dict] = list(known or [])   # layouts (and ids) the live systems showed in an earlier run
+    if seen:
+        ids = sorted({str(v) for x in seen for k, v in x["args"].items() if k == "id" or k.endswith("_id")})[:20]
+        hints += f"\nids seen in this client's live systems in an earlier run (try them on the practice copy): {', '.join(ids)}"
 
     async def run(calls, mutating):
         for n, c in enumerate(calls):
@@ -126,8 +233,10 @@ async def explore(models, world, tools: list, qa: list) -> list[dict]:
 
     await run([{"tool": t["name"], "args": {}} for t in tools if not t["mutating"] and not t["args"]], False)
     try:
-        for _ in range(2):
+        for n in range(3):
             await run(await stages.plan_calls(models, tools, seen, hints, False, 8), False)
+            if n == 0:
+                await widen(world, tools, seen)
         await run(await stages.plan_calls(models, tools, seen, hints, True, 6), True)
     except Exception as e:
         log.warning("exploring stopped early: %s", e)
@@ -508,9 +617,15 @@ async def run_new_product(rt, order_id: str) -> None:
     samples = _load(work / "samples.json")
     if samples is None:
         async with ledger("explore") as run:
-            samples = await explore(models, world, tools, qa)
+            known = seen_live(f"records/world_log/{order_id}-app.jsonl")
+            samples = await explore(models, world, tools, qa, known)
             _dump(work / "samples.json", samples)
-            run.note = f"{len(samples)} practice calls, {sum('answer' in s for s in samples)} answered"
+            if known:
+                _dump(pathlib.Path(rt.mold_dir) / f"{pid}.layouts.json", known)
+            run.note = (f"{len(samples) - len(known)} practice calls, "
+                        f"{sum('answer' in s and not s.get('seen') for s in samples)} answered"
+                        + (f"; {len(known)} answer layouts of {len({k['tool'] for k in known})} tools taken from this "
+                           f"client's live systems as an earlier run saw them" if known else ""))
 
     await rt.set_state(order_id, "building", "writing the mold, the checks and the app")
     mold_path = pathlib.Path(rt.mold_dir) / f"{pid}.v1.json"
@@ -540,7 +655,32 @@ async def run_new_product(rt, order_id: str) -> None:
     if not mold["rules"]:
         raise Held("the mold has no rules: nothing to build or check")
 
+    reshaped = False
+    if unsampled(tools, samples) and not (work / "shapes.done").exists():
+        async with ledger("explore") as run:
+            found = assumed = 0
+            try:  # look once more for real records, then agree one layout for what is still unseen
+                found = await widen(world, tools, samples)
+                if found:
+                    more = await stages.plan_calls(models, tools, samples, "", False, 8)
+                    for c in more:
+                        try:
+                            samples.append({"tool": c["tool"], "args": c.get("args") or {},
+                                            "answer": shrink(await world.call(c["tool"], dict(c.get("args") or {})))})
+                        except Exception as e:
+                            samples.append({"tool": c["tool"], "args": c.get("args") or {}, "error": str(getattr(e, "code", "") or type(e).__name__)[:120]})
+                assumed = await agree_shapes(models, mold, tools, samples)
+            except Exception as e:
+                log.warning("agreeing shapes stopped early: %s", e)
+            _dump(work / "samples.json", samples)
+            (work / "shapes.done").write_text("1")
+            reshaped = bool(found or assumed)
+            run.note = (f"{found} broad searches found records; {assumed} answer layouts assumed "
+                        f"(no record seen): {', '.join(x['tool'] for x in samples if x.get('assumed'))}")
+
     b = Build(rt, order, models, version, mold, tools, samples)
+    if reshaped and (b.dir / "checks.v1.json").exists():   # checks written before the layout was agreed
+        (b.dir / "checks.v1.json").rename(b.dir / "checks.v1.before-shapes.json")
     await b.repo.init(f"{order['client_name']}: built by the Verified Delivery Harness")
     issue = await b.repo.open_issue(f"Build {order['client_name']} app {version} from mold v1",
                                     f"{mold.get('summary')}\n\nRules: {', '.join(r['id'] for r in mold['rules'])}\n\n"

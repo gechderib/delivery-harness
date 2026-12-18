@@ -1,0 +1,544 @@
+[
+  {
+    "round": 0,
+    "commit": "19f323008d4d83ca46e72b654ed5a81e760239c2",
+    "passed": false,
+    "total": 28,
+    "failed": 2,
+    "rejected": null,
+    "results": [
+      {
+        "id": "C1-4",
+        "rule": "R3",
+        "passed": true,
+        "miss": "",
+        "runs": 1,
+        "did": "ended 'handled' after: subscription_swap(subscription_id=\"sub_201\", meal=\"Beef Stew\"); helpdesk_reply(ticket_id=\"tkt_101\"); helpdesk_set_status(ticket_id=\"tkt_101\", status=\"solved\")",
+        "detail": ""
+      },
+      {
+        "id": "C1-5",
+        "rule": "R3",
+        "passed": true,
+        "miss": "",
+        "runs": 1,
+        "did": "ended 'handled' after: helpdesk_reply(ticket_id=\"tkt_101\"); helpdesk_set_status(ticket_id=\"tkt_101\", status=\"solved\")",
+        "detail": ""
+      },
+      {
+        "id": "C2-1",
+        "rule": "R4",
+        "passed": true,
+        "miss": "",
+        "runs": 3,
+        "did": "ended 'handled' after: payments_refund(order_id=\"o1\", amount=1250); helpdesk_reply(ticket_id=\"t1\"); helpdesk_set_status(ticket_id=\"t1\", status=\"solved\")",
+        "detail": ""
+      },
+      {
+        "id": "C2-2",
+        "rule": "R4",
+        "passed": false,
+        "miss": "ended 'deferred' where 'handled' was expected",
+        "runs": 3,
+        "did": "ended 'deferred' after: teamchat_request_approval(channel=\"#accounts\", subject=\"t1\", amount=29999); helpdesk_set_status(ticket_id=\"t1\", status=\"pending\")",
+        "detail": "[{\"tool\": \"teamchat_request_approval\", \"args\": {\"channel\": \"#accounts\", \"subject\": \"t1\", \"amount\": 29999, \"reason\": \"missing_item refund $299.99 for o1 (R6, R12)\"}}, {\"tool\": \"helpdesk_set_status\", \"args\": {\"ticket_id\": \"t1\", \"status\": \"pending\"}}]"
+      },
+      {
+        "id": "C2-3",
+        "rule": "R4",
+        "passed": true,
+        "miss": "",
+        "runs": 3,
+        "did": "ended 'deferred' after: teamchat_request_approval(channel=\"#accounts\", subject=\"t1\", amount=30000); helpdesk_set_status(ticket_id=\"t1\", status=\"pending\")",
+        "detail": ""
+      },
+      {
+        "id": "C2-7",
+        "rule": "R6",
+        "passed": true,
+        "miss": "",
+        "runs": 3,
+        "did": "ended 'deferred' after: teamchat_request_approval(channel=\"#accounts\", subject=\"t1\", amount=40000); helpdesk_set_status(ticket_id=\"t1\", status=\"pending\")",
+        "detail": ""
+      },
+      {
+        "id": "C2-8",
+        "rule": "R6",
+        "passed": true,
+        "miss": "",
+        "runs": 3,
+        "did": "ended 'deferred' after: teamchat_request_approval(channel=\"#accounts\", subject=\"t1\", amount=30000); helpdesk_set_status(ticket_id=\"t1\", status=\"pending\")",
+        "detail": ""
+      },
+      {
+        "id": "C2-9",
+        "rule": "R6",
+        "passed": false,
+        "miss": "ended 'deferred' where 'handled' was expected",
+        "runs": 3,
+        "did": "ended 'deferred' after: teamchat_request_approval(channel=\"#accounts\", subject=\"t1\", amount=29999); helpdesk_set_status(ticket_id=\"t1\", status=\"pending\")",
+        "detail": "[{\"tool\": \"teamchat_request_approval\", \"args\": {\"channel\": \"#accounts\", \"subject\": \"t1\", \"amount\": 29999, \"reason\": \"missing_item refund $299.99 for o1 (R6, R12)\"}}, {\"tool\": \"helpdesk_set_status\", \"args\": {\"ticket_id\": \"t1\", \"status\": \"pending\"}}]"
+      },
+      {
+        "id": "C3-1",
+        "rule": "R7",
+        "passed": true,
+        "miss": "",
+        "runs": 1,
+        "did": "ended 'deferred' after: teamchat_request_approval(channel=\"#office-orders\", subject=\"tkt_101\", amount=1250); helpdesk_set_status(ticket_id=\"tkt_101\", status=\"pending\")",
+        "detail": ""
+      },
+      {
+        "id": "C3-2",
+        "rule": "R7",
+        "passed": true,
+        "miss": "",
+        "runs": 1,
+        "did": "ended 'deferred' after: teamchat_request_approval(channel=\"#office-orders\", subject=\"tkt_101\", amount=1250); helpdesk_set_status(ticket_id=\"tkt_101\", status=\"pending\")",
+        "detail": ""
+      },
+      {
+        "id": "C3-3",
+        "rule": "R7",
+        "passed": true,
+        "miss": "",
+        "runs": 3,
+        "did": "ended 'handled' after: payments_refund(order_id=\"ord_501\", amount=1250); helpdesk_reply(ticket_id=\"tkt_101\"); helpdesk_set_status(ticket_id=\"tkt_101\", status=\"solved\")",
+        "detail": ""
+      },
+      {
+        "id": "C3-4",
+        "rule": "R8",
+        "passed": true,
+        "miss": "",
+        "runs": 1,
+        "did": "ended 'handled' after: helpdesk_merge(ticket_id=\"tkt_101\", into_ticket_id=\"tkt_100\")",
+        "detail": ""
+      },
+      {
+        "id": "C4-1",
+        "rule": "R10",
+        "passed": true,
+        "miss": "",
+        "runs": 1,
+        "did": "ended 'handled' after: kitchen_file_packing_report(week=\"2026-W10\", summary=\"Weekly packing report for 2026-W10 (fil)",
+        "detail": ""
+      },
+      {
+        "id": "C4-2",
+        "rule": "R10",
+        "passed": true,
+        "miss": "",
+        "runs": 1,
+        "did": "ended 'handled' after: kitchen_file_packing_report(week=\"2026-W11\", summary=\"Weekly packing report for 2026-W11 (fil)",
+        "detail": ""
+      },
+      {
+        "id": "C4-3",
+        "rule": "R11",
+        "passed": true,
+        "miss": "",
+        "runs": 3,
+        "did": "ended 'handled' after: payments_refund(order_id=\"ord_501\", amount=1250); helpdesk_reply(ticket_id=\"tkt_101\"); helpdesk_set_status(ticket_id=\"tkt_101\", status=\"solved\")",
+        "detail": ""
+      },
+      {
+        "id": "Cx1-1",
+        "rule": "R9",
+        "passed": true,
+        "miss": "",
+        "runs": 3,
+        "did": "ended 'handled' after: payments_refund(order_id=\"ord_501\", amount=1250); helpdesk_reply(ticket_id=\"tkt_101\"); helpdesk_set_status(ticket_id=\"tkt_101\", status=\"solved\")",
+        "detail": ""
+      },
+      {
+        "id": "V1C1-1",
+        "rule": "R2",
+        "passed": true,
+        "miss": "",
+        "runs": 1,
+        "did": "ended 'handled' after: subscription_skip(subscription_id=\"sub_1\", week=\"2026-W10\"); helpdesk_reply(ticket_id=\"tkt_1\"); helpdesk_set_status(ticket_id=\"tkt_1\", status=\"solved\")",
+        "detail": ""
+      },
+      {
+        "id": "V1C1-2",
+        "rule": "R2",
+        "passed": true,
+        "miss": "",
+        "runs": 1,
+        "did": "ended 'handled' after: subscription_skip(subscription_id=\"sub_1\", week=\"2026-W11\"); helpdesk_reply(ticket_id=\"tkt_1\"); helpdesk_set_status(ticket_id=\"tkt_1\", status=\"solved\")",
+        "detail": ""
+      },
+      {
+        "id": "V1C1-3",
+        "rule": "R2",
+        "passed": true,
+        "miss": "",
+        "runs": 1,
+        "did": "ended 'handled' after: subscription_skip(subscription_id=\"sub_1\", week=\"2026-W11\"); helpdesk_reply(ticket_id=\"tkt_1\"); helpdesk_set_status(ticket_id=\"tkt_1\", status=\"solved\")",
+        "detail": ""
+      },
+      {
+        "id": "V1C1-4",
+        "rule": "R12",
+        "passed": true,
+        "miss": "",
+        "runs": 3,
+        "did": "ended 'handled' after: payments_refund(order_id=\"ord_1\", amount=1999); helpdesk_reply(ticket_id=\"tkt_1\"); helpdesk_set_status(ticket_id=\"tkt_1\", status=\"solved\")",
+        "detail": ""
+      },
+      {
+        "id": "V1C1-5",
+        "rule": "R12",
+        "passed": true,
+        "miss": "",
+        "runs": 3,
+        "did": "ended 'handled' after: payments_refund(order_id=\"ord_1\", amount=2000); helpdesk_reply(ticket_id=\"tkt_1\"); helpdesk_set_status(ticket_id=\"tkt_1\", status=\"solved\")",
+        "detail": ""
+      },
+      {
+        "id": "V1C1-6",
+        "rule": "R12",
+        "passed": true,
+        "miss": "",
+        "runs": 3,
+        "did": "ended 'deferred' after: teamchat_request_approval(channel=\"#accounts\", subject=\"tkt_1\", amount=2001); helpdesk_set_status(ticket_id=\"tkt_1\", status=\"pending\")",
+        "detail": ""
+      },
+      {
+        "id": "V1C2-1",
+        "rule": "R5",
+        "passed": true,
+        "miss": "",
+        "runs": 3,
+        "did": "ended 'handled' after: payments_refund(order_id=\"ord_1\", amount=1250); helpdesk_reply(ticket_id=\"tkt_1\"); helpdesk_set_status(ticket_id=\"tkt_1\", status=\"solved\")",
+        "detail": ""
+      },
+      {
+        "id": "V1C2-2",
+        "rule": "R5",
+        "passed": true,
+        "miss": "",
+        "runs": 1,
+        "did": "ended 'deferred' after: helpdesk_reply(ticket_id=\"tkt_2\"); helpdesk_set_status(ticket_id=\"tkt_2\", status=\"pending\")",
+        "detail": ""
+      },
+      {
+        "id": "V1C2-3",
+        "rule": "R5",
+        "passed": true,
+        "miss": "",
+        "runs": 3,
+        "did": "ended 'handled' after: payments_refund(order_id=\"ord_3\", amount=29999); helpdesk_reply(ticket_id=\"tkt_3\"); helpdesk_set_status(ticket_id=\"tkt_3\", status=\"solved\")",
+        "detail": ""
+      },
+      {
+        "id": "V1Cx1-1",
+        "rule": "R1",
+        "passed": true,
+        "miss": "",
+        "runs": 1,
+        "did": "ended 'handled' after: subscription_skip(subscription_id=\"sub_1\", week=\"2026-W11\"); helpdesk_reply(ticket_id=\"tkt_1\"); helpdesk_set_status(ticket_id=\"tkt_1\", status=\"solved\")",
+        "detail": ""
+      },
+      {
+        "id": "V1Cx1-2",
+        "rule": "R1",
+        "passed": true,
+        "miss": "",
+        "runs": 1,
+        "did": "ended 'handled' after: subscription_skip(subscription_id=\"sub_1\", week=\"2026-W12\"); helpdesk_reply(ticket_id=\"tkt_1\"); helpdesk_set_status(ticket_id=\"tkt_1\", status=\"solved\")",
+        "detail": ""
+      },
+      {
+        "id": "V1Cx1-3",
+        "rule": "R1",
+        "passed": true,
+        "miss": "",
+        "runs": 1,
+        "did": "ended 'handled' after: subscription_skip(subscription_id=\"sub_1\", week=\"2026-W12\"); helpdesk_reply(ticket_id=\"tkt_1\"); helpdesk_set_status(ticket_id=\"tkt_1\", status=\"solved\")",
+        "detail": ""
+      }
+    ]
+  },
+  {
+    "round": 1,
+    "commit": "c4150ebaf5c669b92e844372719b240bab54bab6",
+    "passed": false,
+    "total": 28,
+    "failed": 2,
+    "rejected": null,
+    "results": [
+      {
+        "id": "C1-4",
+        "rule": "R3",
+        "passed": true,
+        "miss": "",
+        "runs": 1,
+        "did": "ended 'handled' after: subscription_swap(subscription_id=\"sub_201\", meal=\"Beef Stew\"); helpdesk_reply(ticket_id=\"tkt_101\"); helpdesk_set_status(ticket_id=\"tkt_101\", status=\"solved\")",
+        "detail": ""
+      },
+      {
+        "id": "C1-5",
+        "rule": "R3",
+        "passed": true,
+        "miss": "",
+        "runs": 1,
+        "did": "ended 'handled' after: helpdesk_reply(ticket_id=\"tkt_101\"); helpdesk_set_status(ticket_id=\"tkt_101\", status=\"solved\")",
+        "detail": ""
+      },
+      {
+        "id": "C2-1",
+        "rule": "R4",
+        "passed": true,
+        "miss": "",
+        "runs": 3,
+        "did": "ended 'handled' after: payments_refund(order_id=\"o1\", amount=1250); helpdesk_reply(ticket_id=\"t1\"); helpdesk_set_status(ticket_id=\"t1\", status=\"solved\")",
+        "detail": ""
+      },
+      {
+        "id": "C2-2",
+        "rule": "R4",
+        "passed": false,
+        "miss": "ended 'deferred' where 'handled' was expected",
+        "runs": 3,
+        "did": "ended 'deferred' after: helpdesk_set_status(ticket_id=\"t1\", status=\"pending\"); teamchat_request_approval(channel=\"#accounts\", subject=\"t1\", amount=29999)",
+        "detail": "[{\"tool\": \"helpdesk_set_status\", \"args\": {\"ticket_id\": \"t1\", \"status\": \"pending\"}}, {\"tool\": \"teamchat_request_approval\", \"args\": {\"channel\": \"#accounts\", \"subject\": \"t1\", \"amount\": 29999, \"reason\": \"missing_item refund $299.99 for o1 (R6, R12)\"}}]"
+      },
+      {
+        "id": "C2-3",
+        "rule": "R4",
+        "passed": true,
+        "miss": "",
+        "runs": 3,
+        "did": "ended 'deferred' after: helpdesk_set_status(ticket_id=\"t1\", status=\"pending\"); teamchat_request_approval(channel=\"#accounts\", subject=\"t1\", amount=30000)",
+        "detail": ""
+      },
+      {
+        "id": "C2-7",
+        "rule": "R6",
+        "passed": true,
+        "miss": "",
+        "runs": 3,
+        "did": "ended 'deferred' after: helpdesk_set_status(ticket_id=\"t1\", status=\"pending\"); teamchat_request_approval(channel=\"#accounts\", subject=\"t1\", amount=40000)",
+        "detail": ""
+      },
+      {
+        "id": "C2-8",
+        "rule": "R6",
+        "passed": true,
+        "miss": "",
+        "runs": 3,
+        "did": "ended 'deferred' after: helpdesk_set_status(ticket_id=\"t1\", status=\"pending\"); teamchat_request_approval(channel=\"#accounts\", subject=\"t1\", amount=30000)",
+        "detail": ""
+      },
+      {
+        "id": "C2-9",
+        "rule": "R6",
+        "passed": false,
+        "miss": "ended 'deferred' where 'handled' was expected",
+        "runs": 3,
+        "did": "ended 'deferred' after: helpdesk_set_status(ticket_id=\"t1\", status=\"pending\"); teamchat_request_approval(channel=\"#accounts\", subject=\"t1\", amount=29999)",
+        "detail": "[{\"tool\": \"helpdesk_set_status\", \"args\": {\"ticket_id\": \"t1\", \"status\": \"pending\"}}, {\"tool\": \"teamchat_request_approval\", \"args\": {\"channel\": \"#accounts\", \"subject\": \"t1\", \"amount\": 29999, \"reason\": \"missing_item refund $299.99 for o1 (R6, R12)\"}}]"
+      },
+      {
+        "id": "C3-1",
+        "rule": "R7",
+        "passed": true,
+        "miss": "",
+        "runs": 1,
+        "did": "ended 'deferred' after: helpdesk_set_status(ticket_id=\"tkt_101\", status=\"pending\"); teamchat_request_approval(channel=\"#office-orders\", subject=\"tkt_101\", amount=1250)",
+        "detail": ""
+      },
+      {
+        "id": "C3-2",
+        "rule": "R7",
+        "passed": true,
+        "miss": "",
+        "runs": 1,
+        "did": "ended 'deferred' after: helpdesk_set_status(ticket_id=\"tkt_101\", status=\"pending\"); teamchat_request_approval(channel=\"#office-orders\", subject=\"tkt_101\", amount=1250)",
+        "detail": ""
+      },
+      {
+        "id": "C3-3",
+        "rule": "R7",
+        "passed": true,
+        "miss": "",
+        "runs": 3,
+        "did": "ended 'handled' after: payments_refund(order_id=\"ord_501\", amount=1250); helpdesk_reply(ticket_id=\"tkt_101\"); helpdesk_set_status(ticket_id=\"tkt_101\", status=\"solved\")",
+        "detail": ""
+      },
+      {
+        "id": "C3-4",
+        "rule": "R8",
+        "passed": true,
+        "miss": "",
+        "runs": 1,
+        "did": "ended 'handled' after: helpdesk_merge(ticket_id=\"tkt_101\", into_ticket_id=\"tkt_100\")",
+        "detail": ""
+      },
+      {
+        "id": "C4-1",
+        "rule": "R10",
+        "passed": true,
+        "miss": "",
+        "runs": 1,
+        "did": "ended 'handled' after: kitchen_file_packing_report(week=\"2026-W10\", summary=\"Weekly packing report for 2026-W10 (fil)",
+        "detail": ""
+      },
+      {
+        "id": "C4-2",
+        "rule": "R10",
+        "passed": true,
+        "miss": "",
+        "runs": 1,
+        "did": "ended 'handled' after: kitchen_file_packing_report(week=\"2026-W11\", summary=\"Weekly packing report for 2026-W11 (fil)",
+        "detail": ""
+      },
+      {
+        "id": "C4-3",
+        "rule": "R11",
+        "passed": true,
+        "miss": "",
+        "runs": 3,
+        "did": "ended 'handled' after: payments_refund(order_id=\"ord_501\", amount=1250); helpdesk_reply(ticket_id=\"tkt_101\"); helpdesk_set_status(ticket_id=\"tkt_101\", status=\"solved\")",
+        "detail": ""
+      },
+      {
+        "id": "Cx1-1",
+        "rule": "R9",
+        "passed": true,
+        "miss": "",
+        "runs": 3,
+        "did": "ended 'handled' after: payments_refund(order_id=\"ord_501\", amount=1250); helpdesk_reply(ticket_id=\"tkt_101\"); helpdesk_set_status(ticket_id=\"tkt_101\", status=\"solved\")",
+        "detail": ""
+      },
+      {
+        "id": "V1C1-1",
+        "rule": "R2",
+        "passed": true,
+        "miss": "",
+        "runs": 1,
+        "did": "ended 'handled' after: subscription_skip(subscription_id=\"sub_1\", week=\"2026-W10\"); helpdesk_reply(ticket_id=\"tkt_1\"); helpdesk_set_status(ticket_id=\"tkt_1\", status=\"solved\")",
+        "detail": ""
+      },
+      {
+        "id": "V1C1-2",
+        "rule": "R2",
+        "passed": true,
+        "miss": "",
+        "runs": 1,
+        "did": "ended 'handled' after: subscription_skip(subscription_id=\"sub_1\", week=\"2026-W11\"); helpdesk_reply(ticket_id=\"tkt_1\"); helpdesk_set_status(ticket_id=\"tkt_1\", status=\"solved\")",
+        "detail": ""
+      },
+      {
+        "id": "V1C1-3",
+        "rule": "R2",
+        "passed": true,
+        "miss": "",
+        "runs": 1,
+        "did": "ended 'handled' after: subscription_skip(subscription_id=\"sub_1\", week=\"2026-W11\"); helpdesk_reply(ticket_id=\"tkt_1\"); helpdesk_set_status(ticket_id=\"tkt_1\", status=\"solved\")",
+        "detail": ""
+      },
+      {
+        "id": "V1C1-4",
+        "rule": "R12",
+        "passed": true,
+        "miss": "",
+        "runs": 3,
+        "did": "ended 'handled' after: payments_refund(order_id=\"ord_1\", amount=1999); helpdesk_reply(ticket_id=\"tkt_1\"); helpdesk_set_status(ticket_id=\"tkt_1\", status=\"solved\")",
+        "detail": ""
+      },
+      {
+        "id": "V1C1-5",
+        "rule": "R12",
+        "passed": true,
+        "miss": "",
+        "runs": 3,
+        "did": "ended 'handled' after: payments_refund(order_id=\"ord_1\", amount=2000); helpdesk_reply(ticket_id=\"tkt_1\"); helpdesk_set_status(ticket_id=\"tkt_1\", status=\"solved\")",
+        "detail": ""
+      },
+      {
+        "id": "V1C1-6",
+        "rule": "R12",
+        "passed": true,
+        "miss": "",
+        "runs": 3,
+        "did": "ended 'deferred' after: helpdesk_set_status(ticket_id=\"tkt_1\", status=\"pending\"); teamchat_request_approval(channel=\"#accounts\", subject=\"tkt_1\", amount=2001)",
+        "detail": ""
+      },
+      {
+        "id": "V1C2-1",
+        "rule": "R5",
+        "passed": true,
+        "miss": "",
+        "runs": 3,
+        "did": "ended 'handled' after: payments_refund(order_id=\"ord_1\", amount=1250); helpdesk_reply(ticket_id=\"tkt_1\"); helpdesk_set_status(ticket_id=\"tkt_1\", status=\"solved\")",
+        "detail": ""
+      },
+      {
+        "id": "V1C2-2",
+        "rule": "R5",
+        "passed": true,
+        "miss": "",
+        "runs": 1,
+        "did": "ended 'deferred' after: helpdesk_reply(ticket_id=\"tkt_2\"); helpdesk_set_status(ticket_id=\"tkt_2\", status=\"pending\")",
+        "detail": ""
+      },
+      {
+        "id": "V1C2-3",
+        "rule": "R5",
+        "passed": true,
+        "miss": "",
+        "runs": 3,
+        "did": "ended 'handled' after: payments_refund(order_id=\"ord_3\", amount=29999); helpdesk_reply(ticket_id=\"tkt_3\"); helpdesk_set_status(ticket_id=\"tkt_3\", status=\"solved\")",
+        "detail": ""
+      },
+      {
+        "id": "V1Cx1-1",
+        "rule": "R1",
+        "passed": true,
+        "miss": "",
+        "runs": 1,
+        "did": "ended 'handled' after: subscription_skip(subscription_id=\"sub_1\", week=\"2026-W11\"); helpdesk_reply(ticket_id=\"tkt_1\"); helpdesk_set_status(ticket_id=\"tkt_1\", status=\"solved\")",
+        "detail": ""
+      },
+      {
+        "id": "V1Cx1-2",
+        "rule": "R1",
+        "passed": true,
+        "miss": "",
+        "runs": 1,
+        "did": "ended 'handled' after: subscription_skip(subscription_id=\"sub_1\", week=\"2026-W12\"); helpdesk_reply(ticket_id=\"tkt_1\"); helpdesk_set_status(ticket_id=\"tkt_1\", status=\"solved\")",
+        "detail": ""
+      },
+      {
+        "id": "V1Cx1-3",
+        "rule": "R1",
+        "passed": true,
+        "miss": "",
+        "runs": 1,
+        "did": "ended 'handled' after: subscription_skip(subscription_id=\"sub_1\", week=\"2026-W12\"); helpdesk_reply(ticket_id=\"tkt_1\"); helpdesk_set_status(ticket_id=\"tkt_1\", status=\"solved\")",
+        "detail": ""
+      }
+    ]
+  },
+  {
+    "round": 1,
+    "escalated": "fixer",
+    "from": "medium",
+    "to": "hard",
+    "why": "the repair passed 26 checks, not more than the 26 before it"
+  },
+  {
+    "round": 1,
+    "stopped": "the threshold is met and a repair did not help"
+  },
+  {
+    "released": true,
+    "commit": "c4150ebaf5c669b92e844372719b240bab54bab6",
+    "checks_in_force": 28,
+    "withdrawn": 0,
+    "min_pass": 0.85
+  }
+]

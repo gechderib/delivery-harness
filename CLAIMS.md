@@ -89,6 +89,20 @@ We make no claim about a Sim Hours score in this file: scores are in Sim Hours' 
     obeyed it, other than the checks the examiner writes from the people's rules.
 25. **The mold reviewer has run in one recorded build** (`contract-check-shop-c89e0f0c`, 18 December: one point found, mold corrected; `molds/contract-check-shop-c89e0f0c.v1.review.json`). A change order's mold is not reviewed.
 26. **A scheduled job's delivery name can be a guess.** In that same build the reviewer added the missing scheduled job, the mold named it `schedule.daily`, and the world delivered `schedule.daily_summary`, which release 1.0.0 answered "ignored: unknown kind" (`deliveries/contract-check-shop-c89e0f0c.jsonl`). Since then the app host gives an unnamed `schedule.` delivery to the mold's scheduled kind when exactly one fits; that rule has unit tests and has not run in a recorded shift, and with several unnamed jobs it does nothing.
+27. **The first Larkspur Pantry build was held at the gate, and the release that followed did almost no work.**
+    The practice copy held no record, so the answer layouts were guessed. Attempt 1 ended at 13 of 24 checks
+    (`examiner/larkspur-pantry-aba345c4/gate.1.0.0.json`, `checks.v1.before-shapes.json`). The harness was
+    changed during the open run and restarted; release 1.0.0 then passed 22 of 22 checks written on an
+    agreed, guessed layout, and in the shift it answered nearly every ticket "unclear request; asked for
+    clarification", because the live layouts differ from the guess
+    (`deliveries/larkspur-pantry-aba345c4.jsonl`). A passing gate on a guessed layout says nothing about the
+    live systems.
+28. **A second run of a client reuses the answer layouts its first run saw live** (`seen_live`). That is memory
+    across runs: a first run of a client with an empty practice copy does not have it and depends on gap 29.
+29. **`ctx.facts` (the reader model reading an answer of unknown layout) has unit tests and has not run in a
+    recorded shift.** Its answers are not checked against the record by code.
+30. **The harness code was changed while a run was open** (18 December, between 10:33 and 10:55 UTC), and the
+    relay was restarted to resume the held build.
 24. **A scheduled job is told apart by its virtual day.** A job that is due several times a day with the same
     payload runs once that day, and a scheduled request sent again on a later virtual day runs again.
 
