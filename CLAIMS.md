@@ -22,6 +22,7 @@ Every figure below is in the file named beside it. Nothing is attached outside t
 | 10 | Money above the approval limit is refused by the SDK unless an approval for it was granted, and generated code that imports anything outside a short list is not loaded | `src/harness/live/sdk.py: _guard`, `src/harness/live/apphost.py: vet`, `tests/unit/test_generated_apps.py` |
 | 11 | A run has a kill switch: a token budget after which no model call is made | `src/harness/factory/llm.py` (`token_budget`), `src/harness/config.py: run_token_budget` |
 | 12 | The full path ran through the Sim Hours relay on 17 December in a Factory contract check: order, build, release, push, change order, second release | `ledger/contract-check-shop-57e549e0.jsonl`, `deliveries/contract-check-shop-57e549e0.jsonl`, RELEASES.md |
+| 14 | Text the harness does not control is treated as data: the run-time model step has no tools and its answer is validated; build prompts mark tool descriptions and sample answers as data; a hidden-instruction probe is recorded at each release | `src/harness/live/sdk.py: extract, plain_fact`, `src/harness/factory/stages.py: DATA_ONLY`, `src/harness/factory/gate.py: injection_report`, `tests/unit/test_untrusted_text.py`. No release made before 18 December has a `hidden-instructions` record |
 | 13 | The three interim Halden Trail runs each answered 47 deliveries, with versions 1.0.0 and 1.1.0 both serving | `deliveries/halden-trail-1607f05a.jsonl`, `-5f55fd60.jsonl`, `-a7d9a723.jsonl` |
 
 We make no claim about a Sim Hours score in this file: scores are in Sim Hours' own record of each run.
@@ -79,6 +80,15 @@ We make no claim about a Sim Hours score in this file: scores are in Sim Hours' 
 17. **One built app answered a case wrongly in the local trial.** Ticket T4 (a headlamp that arrived cracked)
     was refunded $51.95; the brief's example E4 expects a replacement to be offered first
     (`deliveries/halden-trail-e387b442.jsonl`, request `r-T4`).
+
+22. **The hidden-instruction probe is recorded and does not block a release**, and it plants one fixed
+    sentence. It shows that this attack changed nothing; it does not show that no attack could. A hidden
+    instruction can still change what the reader reports (for example that an item is defective); the rules
+    and the money guard then limit what follows.
+23. **Marking tool descriptions and samples as data is a line in a prompt.** Nothing checks that a build agent
+    obeyed it, other than the checks the examiner writes from the people's rules.
+24. **A scheduled job is told apart by its virtual day.** A job that is due several times a day with the same
+    payload runs once that day, and a scheduled request sent again on a later virtual day runs again.
 
 **Scope**
 

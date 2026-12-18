@@ -20,3 +20,6 @@ workdir/
 records/relay_samples/
 records/world_log/
 debrief.txt
+# personal study notes
+study/
+Session-2-MCP-Clients.pdf

@@ -80,16 +80,31 @@ class AppVersion:
     mold_path: str = ""
     commit: str | None = None
 
-    def subject(self, kind: str, payload: dict) -> str:
+    def subject(self, kind: str, payload: dict, now: str = "") -> str:
+        return (self._subject(kind, payload) + self._firing(kind, now))[:250]
+
+    def _subject(self, kind: str, payload: dict) -> str:
         fn = getattr(self.module, "subject", None)
         if callable(fn):
             try:
                 s = fn(kind, payload)
                 if isinstance(s, str) and s:
-                    return s[:250]
+                    return s[:230]
             except Exception:
                 log.exception("the app's subject() failed; using the default")
-        return sdk.default_subject(kind, payload)[:250]
+        return sdk.default_subject(kind, payload)[:230]
+
+    def _firing(self, kind: str, now: str) -> str:
+        """A scheduled job is due again and again, often with the same payload each time. Without this its
+        second firing would look like a repeat of the first and be answered from the record, and the job would
+        run once in the whole shift. The virtual day tells firings apart; a duplicate of one firing arrives on
+        the same day and is still recognised as a repeat."""
+        if not str(kind).startswith("schedule.") or not now:
+            return ""
+        try:
+            return "@" + sdk.to_date(now, self.tz).isoformat()
+        except (ValueError, KeyError):
+            return ""
 
 
 def version_from_files(version: str, source_path: str, mold: dict, mold_path: str = "", commit=None) -> AppVersion:
@@ -147,7 +162,7 @@ class AppHost:
         wait = await self.waiting_for(pid, payload)
         if wait is not None:
             return await self._event(pid, wait, live, versions, world_for, payload, models, usage)
-        subject = live.subject(kind, payload)
+        subject = live.subject(kind, payload, now)
         return await self._run(pid, subject, live, versions, world_for, models, usage,
                                fresh=sdk.new_record(kind, payload, now, live.version))
 

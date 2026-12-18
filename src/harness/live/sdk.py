@@ -265,7 +265,7 @@ class Ctx:
                     agent="reader", json_mode=True, max_tokens=600)
                 got = reply.json()
                 if isinstance(got, dict):
-                    out.update({k: got.get(k) for k in fields})
+                    out.update({k: plain_fact(got.get(k)) for k in fields})   # the form's keys only, plain values only
                 if self._on_model:
                     self._on_model(reply)
             except Exception as e:  # reading failed: every fact stays None and the app takes the cautious path
@@ -273,6 +273,20 @@ class Ctx:
                 return out      # not remembered: a later run may succeed
         self.rec["reads"][key] = {"ok": out}
         return dict(out)
+
+
+def plain_fact(v):
+    """One answer of the reader, or None. A fact is true/false, a number, or a short string; anything else (a
+    list, an object, a paragraph) is not what the form asked for and is dropped, so the app takes the cautious
+    path. This is the "validate its typed answer; reject anything else" step for text we do not control."""
+    if isinstance(v, bool) or v is None:
+        return v
+    if isinstance(v, (int, float)):
+        return v if abs(v) < 1e12 else None
+    if isinstance(v, str):
+        v = v.strip()
+        return v if 0 < len(v) <= 200 and "\n" not in v else None
+    return None
 
 
 def text_has(text: str, *patterns: str) -> bool:

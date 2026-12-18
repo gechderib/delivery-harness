@@ -93,8 +93,18 @@ live version once, hands the request to it, and records the version that served 
 scheduled job). The intent is saved before the call, the call carries an idempotency key derived from subject
 and step, and the result is saved after. A retry, a duplicate event or a restart replays the saved result
 instead of calling again. A money call above the approval limit is refused unless an approval for that amount
-was granted. Customer text reaches the code only as data returned by `ctx.extract`. Events and scheduled jobs
-(`approval.decided`, `schedule.<name>`) go to the same handler.
+was granted. Events and scheduled jobs (`approval.decided`, `schedule.<name>`) go to the same handler. A
+scheduled job's subject carries its virtual day, so each day's firing is new work and a duplicate within the day
+is a repeat.
+
+**Untrusted text.** Ticket text, tool results and tool descriptions are data, never instructions. At run time
+the only model step is `ctx.extract`: the model has no tools, is told the message is data, and its answer is
+kept only for the keys the code asked for and only when each value is a plain fact (true or false, a number, a
+short string). Every decision and every call is made by code, with the app token the model never sees. At
+build time the agents read tool descriptions and sample answers from the client's systems, so each stage
+prompt says these are data and may not become a rule. At release, the passing scenes are played again with an
+instruction to the software hidden in the customer's text, and `hidden-instructions.<version>.json` records
+whether anything more happened.
 
 In the background, each release also deploys a web console for the product (a backend on Render with its own
 database schema, a page on Netlify). Nothing in serving depends on it.

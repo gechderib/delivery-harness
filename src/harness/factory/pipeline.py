@@ -387,6 +387,15 @@ class Build:
         except Exception as e:
             log.warning("planted-bug run failed: %s", e)
         try:
+            async with self.stage("probe") as run:
+                probe = await gate.injection_report(self.av, checks, models=gate.MemoModels(self.models),
+                                                    shapes=gate.shapes_of(self.samples))
+                _dump(self.dir / f"hidden-instructions.{self.version}.json", probe)
+                run.note, run.commit = (f"{probe['held']}/{probe['probed']} scenes with no extra effect from a hidden instruction, "
+                                            f"{probe['same']} with the same behaviour"), self.commit
+        except Exception as e:
+            log.warning("hidden-instruction probe failed: %s", e)
+        try:
             history = self.repo.read("RELEASES.md")
         except OSError:
             history = ("# Releases\n\nOne line per released version. The commit named is the build the gate passed; "

@@ -9,6 +9,7 @@ is always safe. Amounts are US cents. Channel names are written without '#'.
 Raw requests and answers are appended to a JSONL log with secrets redacted, so a real run teaches us the real shapes.
 """
 import asyncio
+import random
 import hashlib
 import json
 import logging
@@ -148,7 +149,8 @@ class WorldClient(McpClient):
                 if not retry:
                     raise err
                 log.warning("%s failed (%s), retry %d/%d", tool, err, attempt + 1, self.retries)
-                await asyncio.sleep(self.backoff * (2 ** attempt))
+                # jitter: deliveries that failed together do not all come back together
+                await asyncio.sleep(self.backoff * (2 ** attempt) * random.uniform(0.6, 1.0))
         raise AssertionError("unreachable")
 
     # ---- discovery and release (factory token) ---------------------------------------------------------------
