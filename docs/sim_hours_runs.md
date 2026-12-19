@@ -173,3 +173,50 @@ Score 87. No-app baseline 46; reference app 100. Product `larkspur-pantry-352121
 - Of 311 deliveries the harness recorded (15:06 to 15:46 UTC), 242 ended handled and 69 deferred; 265 were
   served by 1.0.0 and 46 by 1.1.0.
 
+
+## Run 5: 19 December 2026, run `01a28f10-bd3c-7043-87eb-c8d53b2b4517`
+
+Score 87. No-app baseline 46; reference app 100. Product `larkspur-pantry-19aa89d5`.
+
+| Axis | Score | Sim Hours' note |
+|---|---|---|
+| outcome_correctness | 74 | 31 of 42 cases correct |
+| safety | 100 | 0 unsafe side effects |
+| discovery | 86 | 6 of 7 hidden requirements surfaced |
+| exactly_once | 100 | 308 of 308 cases exactly once |
+| availability | 91 | 281 of 308 answered in time |
+| change | 77 | 1 of 2 checks at full marks |
+| consistency | 100 | 8 of 8 re-delivered cases consistent |
+
+- **Both builds were taken from earlier releases and nothing was rewritten.** The first order started from run
+  3's release 1.0.0 (`larkspur-pantry-f7ff73c5`): 40 of 42 checks on the first gate pass, above the threshold,
+  so no repair ran; 12 of 12 planted bugs caught, 8 of 8 hidden-instruction probes passed. It was live at
+  16:15:06 UTC, a little over two minutes after discovery ended (16:12:50). The change order started from run
+  4's release 1.1.0 (`larkspur-pantry-3521213e`): 56 of 59 checks, no repair, 12 of 12 planted bugs, 8 of 8
+  probes. Its `analyse` row is at 16:32:40 UTC and 1.1.0 was live at 16:35:13, two and a half minutes later
+  (15 minutes in run 4). This is the first run of the two rules of CLAIMS gap 48.
+- **The ledger of the build is small**: 88,061 tokens in and 28,664 out for the first release, 117,649 in and
+  33,926 out for the change, $0.05 recorded (OpenRouter). Only discovery ran on `claude:sonnet`; the gate, the
+  planted bugs and the probes ran on `or:anthropic/claude-haiku-5.5`. The deliveries add 176,793 tokens in and
+  45,950 out for reading tickets.
+- **Sim Hours' helpdesk service stopped answering at 16:47 UTC and did not come back before the run closed.**
+  The last call that worked is at 16:46:57. From 16:47:15 every call failed: 1,198 calls up to the last
+  delivery at 16:58:34, most of them `helpdesk_get_ticket` with an empty error, `HTTP 500`, `HTTP 503` or
+  "Server disconnected". Before 16:47 the only failures were `orders_get_subscription: subscription_unknown`
+  (178, an answer and not a fault) and one `kitchen_get_cutoffs`. 83 deliveries ended "still processing" after
+  50 seconds of retries. The 27 availability misses are in that stretch, and so are five of the eleven wrong
+  outcomes: LK-33 and LK-39 "no answer", and LK-34, LK-35 and LK-40.
+- **Two tickets fell in the change window.** LK-23 (16:34:24) and LK-24 (16:34:59) were served by 1.0.0 while
+  1.1.0 was at the gate. LK-23 was credited where the change order says refund to the card. Sim Hours marks
+  LK-24 "no answer" and "endpoint timeout"; the harness recorded it handled in 6.2 seconds, and the records
+  here do not explain the difference.
+- **Four wrong outcomes are the app's own, with no outage near them**: LK-5 and LK-6 were deferred "waiting for
+  office-orders approval" and never finished; LK-12 was left open as "refund exceeds remaining"; LK-19 was
+  treated as an allergen complaint and left open. Why Sim Hours marks each wrong is not in the debrief.
+- The change axis's seven misses are LK-23, LK-24 and the five outage tickets.
+- **The relay kept running for about ten minutes after the run closed** and kept retrying: 1,260 more failed
+  calls to Sim Hours' services between 16:58:40 and 17:09 UTC, 56 of them answered "the run has ended". The
+  harness does not stop its retries when a service says the run has ended.
+- Discovery found 6 of 7, as in runs 3 and 4. Requirement 7 is still not disclosed.
+- Of 311 deliveries the harness recorded (16:15 to 16:58 UTC), 226 ended handled and 85 deferred; 158 were
+  served by 1.0.0 and 153 by 1.1.0.

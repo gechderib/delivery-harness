@@ -167,9 +167,22 @@ We make no claim about a Sim Hours score in this file: scores are in Sim Hours' 
     processing"; the harness has no way to answer in time when the ticket cannot be read.
 48. **A repeated change order starts from its earlier release, and a build taken from a release is released
     without a repair when it meets the gate's threshold on the first pass** (`last_change` and `from_release` in
-    `factory/pipeline.py`). Both were added on 19 December after run 4 and are unit-tested only. They shorten
-    the window of gap 45; they do not close it, because the gate, the planted bugs and the hidden-instruction
-    probe still run before the release.
+    `factory/pipeline.py`). Both were added on 19 December after run 4 and ran once, in run 5: 1.0.0 at 40 of 42
+    checks and 1.1.0 at 56 of 59, each with no repair, the change live two and a half minutes after its
+    `analyse` row (ledger `larkspur-pantry-19aa89d5`). They shorten the window of gap 45; they do not close it:
+    LK-23 and LK-24 arrived inside it in run 5 and were served by 1.0.0. The checks that failed (2 and 3) were
+    released as they were.
+49. **Run 5 lost 27 deliveries' timing and five outcomes to a second Sim Hours outage** (from 16:47 UTC to the
+    end of the run, every service call failing). 83 deliveries answered "still processing". The harness has no
+    answer for a ticket it cannot read, as in gap 47.
+50. **The harness does not stop when a run ends.** In run 5 the relay ran about ten minutes after the run
+    closed and sent 1,260 more calls that all failed, 56 of them with "the run has ended". Nothing reads that
+    answer as a reason to stop; a person has to stop the relay.
+51. **Four wrong outcomes of run 5 are the app's own**: LK-5 and LK-6 (deferred for an office approval and
+    never finished), LK-12 and LK-19. The app is run 3's, taken as released at 40 of 42 checks; the cause of
+    each is not known, because the debrief gives only "wrong outcome".
+52. **Runs 4 and 5 both scored 87 with different misses**, so the score does not show that the reuse rules
+    made the result better; they made the builds shorter and cheaper.
 37. **A ticket delivered after a change order arrives and before its release is live is handled under the old
     rules** (about five minutes in run 2; LK-23).
 30. **The harness code was changed while a run was open** (18 December, between 10:33 and 10:55 UTC), and the
@@ -182,7 +195,8 @@ We make no claim about a Sim Hours score in this file: scores are in Sim Hours' 
 18. **The harness builds one kind of product:** a worker that receives deliveries and acts through the
     client's services. The web console it adds shows the mold, the releases and the work handled; it is not
     gated and is not the product.
-19. **Only two clients have been built with a model:** Halden Trail and the contract check's shop.
+19. **Only three clients have been built with a model:** Halden Trail, the contract check's shop and Larkspur
+    Pantry (five runs, `docs/sim_hours_runs.md`).
 20. **The console's database is a free instance that expires on 16 January 2027.** The backend then falls
     back to the files in the repository.
 21. **The single-container image for the sandbox run (`Dockerfile`, `src/harness/ops/serve.py`) has been run

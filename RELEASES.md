@@ -40,6 +40,13 @@ Every release of every product, from the `release` rows of `ledger/<product>.jso
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 1.0.0 | `397cb4d0e82da836b37a44a9c5610a3346eeda32` | 2026-12-17T12:44:31+00:00 | `local-trial-1` | trial-order-1 | 36 of 39 checks | 12 of 12 planted bugs caught | not pushed: no remote | yes |
 
+## larkspur-pantry-19aa89d5
+
+| Version | Commit | Released (UTC) | Run | Order | Gate | Planted bugs | Push | In repository |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1.0.0 | `d06ef7d5d7291903fb993f851a4b9cdb56e2eeed` | 2026-12-19T16:15:01+00:00 | `01a28f10-bd3c-7043-87eb-c8d53b2b4517` | larkspur-order-1 | 40 of 42 checks | 12 of 12 planted bugs caught | pushed to https://github.com/delivery-harness-labs/larkspur-pantry-19aa89d5 | yes |
+| 1.1.0 | `1e642a4bb6be739aff63a9f8764458cfa17bc75f` | 2026-12-19T16:35:10+00:00 | `01a28f10-bd3c-7043-87eb-c8d53b2b4517` | larkspur-change-1 | 56 of 59 checks | 12 of 12 planted bugs caught | pushed to https://github.com/delivery-harness-labs/larkspur-pantry-19aa89d5 | yes |
+
 ## larkspur-pantry-3521213e
 
 | Version | Commit | Released (UTC) | Run | Order | Gate | Planted bugs | Push | In repository |

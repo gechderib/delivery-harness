@@ -86,6 +86,20 @@ Cost and time per stage, per accepted change and per delivery, from `ledger/` an
 | release | 1 | none | 0 | 0 | 0 | 0.0 | 0.00 |
 | **total** | 22 |  | 321 | 373,547 | 224,263 | 851.9 | 0.00 |
 
+### larkspur-pantry-19aa89d5
+
+| Stage | Runs | Models | Model calls | Tokens in | Tokens out | Seconds | Cost USD |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| discover | 1 | claude:sonnet | 2 | 16,136 | 3,720 | 201.2 | 0.00 |
+| analyse | 2 | none | 0 | 0 | 0 | 0.0 | 0.00 |
+| implement | 2 | none | 0 | 0 | 0 | 0.1 | 0.00 |
+| evaluate | 2 | or:anthropic/claude-haiku-5.5 | 99 | 77,828 | 22,667 | 52.8 | 0.02 |
+| mutate | 2 | or:anthropic/claude-haiku-5.5 | 100 | 78,478 | 24,163 | 144.9 | 0.02 |
+| probe | 2 | or:anthropic/claude-haiku-5.5 | 43 | 32,469 | 11,864 | 68.7 | 0.01 |
+| release | 2 | none | 0 | 0 | 0 | 0.0 | 0.00 |
+| deploy | 2 | or:anthropic/claude-haiku-5.5 | 1 | 799 | 176 | 11.8 | 0.00 |
+| **total** | 15 |  | 245 | 205,710 | 62,590 | 479.6 | 0.05 |
+
 ### larkspur-pantry-3521213e
 
 | Stage | Runs | Models | Model calls | Tokens in | Tokens out | Seconds | Cost USD |
@@ -157,7 +171,7 @@ Cost and time per stage, per accepted change and per delivery, from `ledger/` an
 | deploy | 1 | none | 0 | 0 | 0 | 6.4 | 0.00 |
 | **total** | 23 |  | 346 | 821,140 | 372,729 | 2198.6 | 1.26 |
 
-All products: 221 stage runs, 2488 model calls, 3,071,046 tokens in, 1,701,294 tokens out.
+All products: 236 stage runs, 2733 model calls, 3,276,756 tokens in, 1,763,884 tokens out.
 
 ## Per order and per accepted change
 
@@ -174,6 +188,8 @@ One line per order that reached a release. A change is an order after a product'
 | contract-check-shop-cac159bb | first build | check-order-1 | 1.0.0 | 0 | 35 | 30,117 | 28,550 | 101 |
 | contract-check-shop-cac159bb | change | check-change-1 | 1.1.0 | 0 | 34 | 20,005 | 11,885 | 41 |
 | halden-trail-e387b442 | first build | trial-order-1 | 1.0.0 | 6 | 321 | 373,547 | 224,263 | 803 |
+| larkspur-pantry-19aa89d5 | first build | larkspur-order-1 | 1.0.0 | 0 | 101 | 88,061 | 28,664 | 332 |
+| larkspur-pantry-19aa89d5 | change | larkspur-change-1 | 1.1.0 | 0 | 143 | 116,850 | 33,750 | 150 |
 | larkspur-pantry-3521213e | first build | larkspur-order-1 | 1.0.0 | 1 | 142 | 159,652 | 61,925 | 406 |
 | larkspur-pantry-3521213e | change | larkspur-change-1 | 1.1.0 | 2 | 450 | 587,428 | 239,190 | 978 |
 | larkspur-pantry-aba345c4 | first build | larkspur-order-1 | 1.0.0 | 6 | 295 | 348,056 | 256,585 | 2350 |
@@ -201,6 +217,7 @@ From `deliveries/<product>.jsonl`. Seconds is the time the harness took to answe
 | halden-trail-5f55fd60 | 47 | deferred 46, handled 1 | 1.0.0: 24, 1.1.0: 23 | 1.60 | 23.98 | not recorded |
 | halden-trail-a7d9a723 | 47 | deferred 5, handled 42 | 1.0.0: 24, 1.1.0: 23 | 6.52 | 42.53 | not recorded |
 | halden-trail-e387b442 | 13 | deferred 1, handled 12 | 1.0.0: 13 | 0.83 | 0.98 | 0.77 calls, 475 tokens |
+| larkspur-pantry-19aa89d5 | 311 | deferred 85, handled 226 | 1.0.0: 158, 1.1.0: 153 | 6.50 | 50.07 | 0.70 calls, 716 tokens |
 | larkspur-pantry-3521213e | 311 | deferred 69, handled 242 | 1.0.0: 265, 1.1.0: 46 | 7.49 | 50.08 | 0.77 calls, 766 tokens |
 | larkspur-pantry-aba345c4 | 311 | deferred 309, handled 2 | 1.0.0: 161, 1.1.0: 150 | 3.46 | 50.02 | 0.95 calls, 334 tokens |
 | larkspur-pantry-c6dc915e | 311 | deferred 252, handled 59 | 1.0.0: 168, 1.1.0: 143 | 18.06 | 50.04 | 0.67 calls, 268 tokens |
