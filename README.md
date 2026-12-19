@@ -49,6 +49,7 @@ Useful commands (none of them calls a model or Sim Hours):
 | `uv run python -m harness.ops.run_app --list` | Play one recorded situation against a built app and print what it did |
 | `uv run python -m harness.ops.records` | Rewrite RELEASES.md and RESULTS.md from the records |
 | `uv run python -m harness.ops.casebook <product> --debrief debrief.txt` | After a run: write the casebook (cases, what the app did, the client's verdicts) the next build of that order reads |
+| `uv run python -m harness.ops.commits` | After a run: write `records/commits/`, each product repository's commits with the issue and run each one names |
 | `uv run python -m harness.ops.calls` | After a run: write `records/calls/`, a slim copy of the log of calls to the client's services (time, tool, result, error; no customer data) that can be committed |
 | `uv run pytest -q` | The test suite (needs the Compose database on port 5433) |
 
@@ -85,6 +86,16 @@ the gate's threshold on the first pass. `REUSE_LAST_RELEASE=false` turns all of 
 `describe` reports the harness name from `CODING_HARNESS` and the models of these routes. RESULTS.md has the
 routing table per agent and each routing change.
 
+## Where to look first
+
+| To check | Read |
+| --- | --- |
+| One answer traced to a mold default and its check; one commit traced to its issue, run, routing and release row; one check and what it misses | `docs/traces.md` |
+| Each routing change, its reason and its measured effect | `docs/routing.md` (also the end of `RESULTS.md`) |
+| The gate's release condition and what it does not see | `DESIGN.md`, "Where the checks live" |
+| Every Sim Hours run of the final, with what went wrong | `docs/sim_hours_runs.md` |
+| What is not proven | `CLAIMS.md` |
+
 ## Layout
 
 ```
@@ -95,7 +106,7 @@ src/harness/
   live/      running products: app host, the SDK generated apps are written against, runtime, change-over
   halden/    the hand-written Halden Trail desk used for the interim runs (not used for new products)
   db/        the harness's own tables: orders, questions and answers, deliveries, each subject's progress
-  ops/       command-line tools: status, gate report, run an app, write the records
+  ops/       command-line tools: status, gate report, run an app, write the records, the call log, the commits
 tests/       unit and integration tests
 ```
 

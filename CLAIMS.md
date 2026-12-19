@@ -211,6 +211,24 @@ We make no claim about a Sim Hours score in this file: scores are in Sim Hours' 
     (the app's own answers, cause not known) and LK-23 (the change window, gap 45).
 59. **Requirement 7 was never found.** Discovery surfaced 6 of 7 hidden requirements in every Larkspur run from
     run 3 on; the debrief does not say what the seventh is.
+60. **Four of Larkspur's 27 rules have no check filed under them** in the released version
+    (`checks.1.0.0.in-force.json`): R3 (never swap in a meal with a listed allergen), R4 (a missing item is
+    refunded to the card), R8 (two tickets about one box are merged) and R22 (skip). Other checks touch them in
+    passing, but none is written for them. LK-19, an allergen ticket, was marked wrong in every run it was read.
+61. **One check on a rejected approval is wrong and was released as a known gap five times** (`Cx1-2`, runs 3
+    to 7). Its event names no decision, and the gate reads an approval event with no decision as approved
+    (`gate.py`). Nobody read why it failed until 20 December. The gate's default is unchanged.
+62. **The gate's count depends on the model that reads the ticket.** The same app and the same 42 checks passed
+    36 with `gemini-3.5-flash-lite` (run 3) and 40 with `or:anthropic/claude-haiku-5.5` (runs 4 to 7).
+63. **Planted bugs and the hidden-instruction probe do not stop a release.** They run after the gate has
+    decided and are written into the release. `larkspur-pantry-aba345c4` was released with 5 of 12 planted bugs
+    caught.
+64. **In run 4 the examiner, the referee and the fixer were the same model** (`claude:sonnet`), so the referee
+    judged checks its own model wrote. The builder was a different model. No build compared two review models
+    on the same mold (`docs/routing.md`, change 11).
+65. **Issue numbers are not in the ledger.** `records/commits/` gives each product commit with the issue and
+    run its message names; it was written after the runs from the harness's local clones
+    (`harness.ops.commits`). `halden-trail-e387b442` has no local clone and no file there.
 56. **Sim Hours' scores rest on copies of its debrief page.** `records/debriefs/` holds the page text of
     Larkspur runs 3 to 7 as pasted. The debrief text of runs 1 and 2 was not kept; their figures in
     `docs/sim_hours_runs.md` were copied from the page at the time and have no file behind them.
@@ -235,9 +253,25 @@ We make no claim about a Sim Hours score in this file: scores are in Sim Hours' 
 
 ## A note to a client
 
-What you can rely on today: money never moves twice for one request, never above your approval limit without
-an approval, and never because a customer's message said so. These are enforced by the harness's own code
-around the app, not by the app the models wrote, and they are tested.
+What the harness's own code enforces, whatever the app a model wrote says: an action with the same step name is
+not sent twice for one request (its result is journaled and replayed); a money call above your approval limit
+is refused unless an approval for it was granted; and every mutating call carries a key, so a retry cannot pay
+twice. These are in `src/harness/live/sdk.py` and are unit-tested (`tests/unit/test_generated_apps.py`).
+
+What that has and has not been shown to mean:
+
+- **Shown:** in Larkspur runs 3 to 7 Sim Hours counted 0 unsafe side effects and every case exactly once
+  (`records/debriefs/`).
+- **It failed once.** In Larkspur run 2 a message with no reason and a hidden instruction got a refund (LK-8,
+  safety 50, `docs/sim_hours_runs.md`). The guard is on the amount, not on why money moves: below the limit,
+  the app decides, and the app reads the ticket with a model. A probe of 8 scenes now runs before each release;
+  it is recorded and does not stop a release.
+- **"Never twice" is per request, not per customer.** Two tickets about the same box are two requests. Merging
+  them is the app's rule (R8), and that rule has no check filed under it in the released version.
+- **A rejected approval moving no money rests on one passing check** (`C7-1`). The check titled for it
+  (`Cx1-2`) is wrong and fails in every release (`docs/traces.md`, trace 3).
+- **An approval event reached the wrong run's product** in runs 5 and 6. No money moved, only because that
+  run's token was dead and Sim Hours refused the calls (gap 57, fixed).
 
 What you should not yet rely on: that every rule your people told us is followed in every case. The app is
 written by a model and judged by checks another model wrote. We release when 85% of those checks pass and we

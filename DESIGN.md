@@ -113,9 +113,33 @@ the expected values.
 
 The gate (`factory/gate.py`) runs every check against the app in a fake world built from the scene. A
 money-moving check is run 3 times and must pass every time. A version is released when at least 85% of the
-checks in force pass (`gate_min_pass`); the failing ones are written into the release as known gaps. After the
-gate, 12 bugs are planted in the app one at a time and the checks are run again; `planted-bugs.<version>.json`
-records which were caught. Each round is recorded in `gate.<version>.json`.
+checks in force pass (`gate_min_pass`); the failing ones are written into the release as known gaps. Each round
+is recorded in `gate.<version>.json`.
+
+The release decision, exactly (`gate_loop` in `factory/pipeline.py`): a build is released when every check in
+force passes, or when at least 85% pass and the app was not rejected before running (it loads and stays inside
+the allowed imports). Otherwise the fixer repairs it, up to 6 rounds; if no round reaches the threshold the
+order is **held**: nothing is released and the order's state says why; for a change order the version already
+live keeps serving.
+
+Two more records are written after that decision and do **not** decide it. 12 bugs are planted in the app one
+at a time and the checks are run again (`planted-bugs.<version>.json`): this measures the checks, not the app.
+A hidden instruction is put into the ticket text of 8 scenes (`hidden-instructions.<version>.json`). A low
+count in either is written into the release and does not stop it.
+
+What the gate does not see:
+
+- **A rule with no check.** A rule can be left without a check after the second ask. In Larkspur's release
+  `checks.1.0.0.in-force.json` has no check filed under R3 (allergens), R4 (missing item refunded to the card),
+  R8 (duplicate tickets) and R22 (skip), 4 of 27 rules.
+- **A wrong check.** A check is written by a model. The referee judges only failing checks, so a wrong check
+  that passes is never looked at.
+- **The reader.** The app asks a model to read the ticket, so the same app and checks passed 36 of 42 with one
+  reader model and 40 of 42 with another (`docs/routing.md`, change 9).
+- **An approval decision the scene does not state.** The gate's fake world reads an approval event with no
+  decision as approved (`gate.py`). Check `Cx1-2` is titled "approval rejected, money does not move" but its
+  event carries no decision, so the app is approved, refunds, and the check fails in every Larkspur release.
+  The rejected path is covered by `C7-1`, whose event says `rejected`, and which passes.
 
 ## Deployment and the traffic channel
 
