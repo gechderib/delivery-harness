@@ -388,6 +388,37 @@ def mold_readme(mold: dict, gate_report: dict | None, version: str) -> str:
 
 
 # ---- build + gate --------------------------------------------------------------------------------------------------
+def last_release(pid: str, order_id: str, settings, mold_dir, ledger_dir="ledger") -> dict | None:
+    """The newest released first version of the SAME order of the same client that is still on this machine:
+    its mold, the checks in force at its release, the answer layouts it saw and its app. A client that sends an
+    order the harness has already built gets that build as the starting point, and the gate runs on it again."""
+    best = None
+    for path in pathlib.Path(mold_dir).glob(f"{pid.rsplit('-', 1)[0]}-*.v1.json"):
+        other = path.name[:-len(".v1.json")]
+        if other == pid:
+            continue
+        mold = _load(path)
+        checks = _load(pathlib.Path(settings.examiner_dir) / other / "checks.1.0.0.in-force.json")
+        samples = _load(pathlib.Path(settings.workdir) / "build" / other / "samples.json")
+        app = pathlib.Path(settings.workdir) / "products" / other / APP_FILE
+        if not (mold and checks and samples and app.exists()) or mold.get("order_id") != order_id:
+            continue
+        if (pathlib.Path(mold_dir) / f"{other}.v2.json").exists():
+            continue    # a change order rewrote that app: it is no longer the first version
+        at = ""
+        try:
+            for line in (pathlib.Path(ledger_dir) / f"{other}.jsonl").read_text().splitlines():
+                row = json.loads(line)
+                if row.get("stage") == "release" and row.get("version") == "1.0.0" and row.get("outcome") != "failed":
+                    at = row.get("at") or at
+        except (OSError, ValueError):
+            pass
+        source = app.read_text()
+        if at and not vet(source) and (best is None or at > best["at"]):
+            best = {"product": other, "at": at, "mold": mold, "checks": checks, "samples": samples, "app": source}
+    return best
+
+
 class Build:
     """One version being built: its files, its commits, its gate record."""
 
@@ -678,6 +709,19 @@ async def run_new_product(rt, order_id: str) -> None:
             "this client cited their answers" if again else "")
     cases = casebook.load(order_id)
 
+    mold_path = pathlib.Path(rt.mold_dir) / f"{pid}.v1.json"
+    start = None if (mold_path.exists() or not getattr(rt.settings, "reuse_last_release", True)) else last_release(
+        pid, order_id, rt.settings, rt.mold_dir)
+    if start:   # the same client, the same order: begin from the last release instead of paying for it again
+        async with ledger("analyse") as run:
+            _dump(work / "samples.json", start["samples"])
+            (work / "shapes.done").write_text("1")
+            _dump(mold_path, {**start["mold"], "product_id": pid, "built_from": start["product"]})
+            _dump(pathlib.Path(rt.settings.examiner_dir) / pid / "checks.v1.json", start["checks"])
+            run.note = (f"started from release 1.0.0 of {start['product']} ({start['at']}), an earlier build of this "
+                        f"same order: its mold, its {len(start['checks'])} checks and its app. Nothing was rewritten; "
+                        "the gate runs on them again. This run's answers are recorded and were not read into the mold")
+
     samples = _load(work / "samples.json")
     if samples is None:
         async with ledger("explore") as run:
@@ -691,7 +735,6 @@ async def run_new_product(rt, order_id: str) -> None:
                            f"client's live systems as an earlier run saw them" if known else ""))
 
     await rt.set_state(order_id, "building", "writing the mold, the checks and the app")
-    mold_path = pathlib.Path(rt.mold_dir) / f"{pid}.v1.json"
     mold = _load(mold_path)
     if mold is None:
         async with ledger("analyse") as run:
@@ -768,7 +811,11 @@ async def run_new_product(rt, order_id: str) -> None:
             kept = b.repo.read(APP_FILE)
         except OSError:
             pass
-        if kept and not vet(kept):
+        if not kept and start:
+            async with b.stage("implement") as run:
+                run.commit = await b.commit_source(start["app"], f"{version}: start from release 1.0.0 of {start['product']} {b._tag(issue)}")
+                run.note = f"the app of {start['product']} as released; nothing was rewritten"
+        elif kept and not vet(kept):
             async with b.stage("implement") as run:
                 run.commit = await b.commit_source(kept, f"{version}: continue from the last build after a restart {b._tag(issue)}")
                 run.note = "kept the app the build had reached before the restart; nothing was rewritten"

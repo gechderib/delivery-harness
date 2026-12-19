@@ -46,3 +46,5 @@ in this repository, that is said, and no figure is claimed.
    review; commit `9ba74f7`). Reason: on these models thinking tokens count against the answer's length limit,
    and a first trial returned code cut off mid-line. Effect: no file of the failed trial was kept; in the kept
    ledgers no `analyse` or `implement` stage failed.
+7. **Routes to the Claude Code CLI (`claude:`) added** (19 December, after run 3). Reason: the Gemini credit and
+   the OpenRouter allowance were both spent. Effect: not measured; two test calls answered.

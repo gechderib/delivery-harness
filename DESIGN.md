@@ -83,7 +83,7 @@ key>`, `request`, `default`, or `change:<order id>`. Each default is listed with
 
 A difficulty maps to a model and a fallback in `MODEL_ROUTES` (`factory/llm.py`). A route can name models of
 two providers: an entry `or:<model>` goes to OpenRouter (its own key, its own dollar cap per order, with a part kept apart for reading tickets while the app serves), any other
-entry to the main provider. Every route starts on OpenRouter and continues with Gemini: easy on `anthropic/claude-haiku-5.5`, medium on
+entry to the main provider (and `claude:<model>` to the Claude Code CLI on the machine, when it is there). Every route starts on OpenRouter and continues with Gemini: easy on `anthropic/claude-haiku-5.5`, medium on
 `openai/gpt-5.6-luna`, hard on `anthropic/claude-sonnet-5.5`, review on `openai/gpt-5.6-terra`. The analyst and
 builder (hard) and the examiner, mold reviewer and referee (review) are from different vendors on OpenRouter and
 are different models on Gemini. When the cap is spent or OpenRouter refuses, a route moves on to its Gemini

@@ -61,6 +61,7 @@ class Settings(BaseSettings):
     # two: the product and its change order), set so three runs fit in the key's weekly allowance of $3.
     openrouter_api_key: str = ""
     openrouter_order_usd: float = 0.5
+    reuse_last_release: bool = True      # an order already built for this client starts from its last release
     openrouter_live_usd: float = 0.25    # kept for reading tickets while the app serves; the build cannot spend it
     anthropic_api_key: str = ""
     github_org_or_user: str = ""

@@ -70,6 +70,15 @@ The models are set by `MODEL_ROUTES`, one route per difficulty, first choice the
 An entry starting `or:` goes to OpenRouter (`OPENROUTER_API_KEY`), up to `OPENROUTER_ORDER_USD` an order (and `OPENROUTER_LIVE_USD` more, kept for reading tickets while the app serves); after
 that, or without the key, the route continues with its Gemini entries.
 
+An entry starting `claude:` (for example `claude:sonnet`) goes to the Claude Code CLI signed in on the machine,
+in print mode with no tools, no MCP servers and no settings. It bills a subscription, not a key, so its
+`cost_usd` is 0 and its tokens are the CLI's own count. The CLI is not in the relay's container: to use these
+routes the relay runs on the host, `uv run python -m harness.door.relay`.
+
+An order the harness has already built and released for a client starts from that release (its mold, the checks
+in force and the app); the people are asked again, the whole gate runs again, and nothing is rewritten unless the
+gate fails. `REUSE_LAST_RELEASE=false` turns this off.
+
 `describe` reports the harness name from `CODING_HARNESS` and the models of these routes. RESULTS.md has the
 routing table per agent and each routing change.
 

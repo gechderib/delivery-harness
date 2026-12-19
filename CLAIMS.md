@@ -147,6 +147,14 @@ We make no claim about a Sim Hours score in this file: scores are in Sim Hours' 
     ignored when they are compared.
 42. **Run 3's build cost about twice run 2's** (821,140 tokens in, 372,729 out): the mold had 27 rules against
     13, so more checks and longer prompts. Nothing limits the size of a mold.
+43. **A repeat order starts from the last release, and this is only unit-tested.** When a client sends an order
+    the harness has already built and released, the new build copies that release's mold, checks and app and
+    runs the gate on them (`last_release` in `factory/pipeline.py`). The answers of the new run are recorded
+    and are not read into the mold, so a rule a person reveals only in that run is missed. It was added on
+    19 December after run 3, because a full build cost more than the model money left.
+44. **Routes to the Claude Code CLI (`claude:`) were added on 19 December and have answered two test calls.**
+    They use a subscription whose holder agreed to it, the CLI reports the tokens, and no cost is recorded. Each
+    call starts a process (3 to 8 seconds for a one-line answer), at most six at a time.
 37. **A ticket delivered after a change order arrives and before its release is live is handled under the old
     rules** (about five minutes in run 2; LK-23).
 30. **The harness code was changed while a run was open** (18 December, between 10:33 and 10:55 UTC), and the

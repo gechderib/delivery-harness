@@ -218,6 +218,39 @@ async def agy_chat(model: str, messages: list[dict], workdir: str, timeout: floa
     return data
 
 
+CLAUDE = "claude:"
+_claude_slots = asyncio.Semaphore(6)     # the CLI is one person's subscription: a few calls at a time, not a burst
+
+
+async def claude_chat(model: str, messages: list[dict], workdir: str, timeout: float) -> dict:
+    """One prompt through the Claude Code CLI in print mode, signed in on this machine. It runs in an empty scratch
+    folder with no tools, no MCP servers, no settings and no saved session: only its text answer is used."""
+    scratch = pathlib.Path(workdir) / "claude-scratch"
+    scratch.mkdir(parents=True, exist_ok=True)
+    system = "\n\n".join(m["content"] for m in messages if m["role"] == "system") or "Answer the request."
+    prompt = "\n\n".join(m["content"] if m["role"] == "user" else f"[{m['role'].upper()}]\n{m['content']}"
+                         for m in messages if m["role"] != "system")
+    async with _claude_slots:
+        proc = await asyncio.create_subprocess_exec(
+            "claude", "-p", "--model", model, "--output-format", "json", "--tools", "", "--strict-mcp-config",
+            "--disable-slash-commands", "--no-session-persistence", "--setting-sources", "",
+            "--system-prompt", system + "\n\nAnswer in text only, complete, with nothing before or after it.",
+            cwd=str(scratch), stdin=asyncio.subprocess.PIPE,
+            stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE)
+        try:
+            out, err = await asyncio.wait_for(proc.communicate(prompt.encode()), timeout + 20)
+        except asyncio.TimeoutError:
+            proc.kill()
+            raise ModelError(f"no answer in {timeout:.0f}s")
+    try:
+        data = json.loads(out.decode(errors="replace").strip().splitlines()[-1])
+    except (ValueError, IndexError):
+        raise ModelError((err.decode(errors="replace") or out.decode(errors="replace")).strip()[-160:] or "no output")
+    if not isinstance(data, dict) or data.get("is_error") or not str(data.get("result") or "").strip():
+        raise ModelError(str((data.get("result") if isinstance(data, dict) else "") or "no answer")[:160])
+    return data
+
+
 class Models:
     """One per order. `on_call(reply, stage)` is told about every answered call (the ledger listens)."""
 
@@ -228,6 +261,9 @@ class Models:
         self.agy = shutil.which("agy") is not None and transport is None
         if not self.agy:  # the CLI is not on this machine (the sandbox, a container): its entries cannot be used
             routes = {t: [m for m in ms if not m.startswith(AGY)] for t, ms in routes.items()}
+        self.claude = shutil.which("claude") is not None and transport is None
+        if not self.claude:
+            routes = {t: [m for m in ms if not m.startswith(CLAUDE)] for t, ms in routes.items()}
         if second is None:  # no OpenRouter key: its entries cannot be used, the rest of each route stands
             routes = {t: [m for m in ms if not m.startswith(OR)] for t, ms in routes.items()}
         self.second, self.second_spent = second, 0.0
@@ -246,7 +282,7 @@ class Models:
 
     @property
     def available(self) -> bool:
-        return (self.provider is not None or self.second is not None or self.agy) and not self.killed
+        return (self.provider is not None or self.second is not None or self.agy or self.claude) and not self.killed
 
     def kill(self) -> None:
         self.killed = True
@@ -262,7 +298,7 @@ class Models:
         if not offered:
             return
         for tier, route in list(self.routes.items()):
-            keep = [m for m in route if m in offered or m.startswith((AGY, OR))]
+            keep = [m for m in route if m in offered or m.startswith((AGY, OR, CLAUDE))]
             if keep:
                 self.routes[tier] = keep
                 continue
@@ -328,6 +364,19 @@ class Models:
                     tout = int(u.get("output_tokens") or 0) + int(u.get("thinking_tokens") or 0)
                     return self._answered(str(data["response"]), model, "antigravity-cli", tin, tout, 0.0,
                                           tried, route, stage, tier, started, agent)
+                if model.startswith(CLAUDE):
+                    try:
+                        data = await claude_chat(model[len(CLAUDE):], messages, self.workdir,
+                                                 40 if live and rounds == 1 else max(self.timeout, 600))
+                    except ModelError as e:
+                        tried.append((model, str(e)))
+                        self._cool[model] = time.monotonic() + 120
+                        continue
+                    u = data.get("usage") or {}
+                    # what the subscription was charged in tokens, cached parts included; no money is billed per call
+                    tin = sum(int(u.get(k) or 0) for k in ("input_tokens", "cache_creation_input_tokens", "cache_read_input_tokens"))
+                    return self._answered(str(data["result"]), model, "claude-cli", tin, int(u.get("output_tokens") or 0),
+                                          0.0, tried, route, stage, tier, started, agent)
                 prov, name = (self.second, model[len(OR):]) if model.startswith(OR) else (self.provider, model)
                 if prov is None:
                     tried.append((model, "no model API is configured"))
@@ -379,7 +428,7 @@ class Models:
                         raise ModelError(f"{prov.name} refused the key ({r.status_code})")
                     if r.status_code == 402:     # the credit is spent: no call on this key works until it is topped up
                         for m in route:
-                            if not m.startswith((AGY, OR)):
+                            if not m.startswith((AGY, OR, CLAUDE)):
                                 self._cool[m] = time.monotonic() + 600
                         continue
                     if r.status_code in SKIP_STATUS:
@@ -427,7 +476,7 @@ class Models:
         secs = time.monotonic() - started
         self.log.append({"stage": stage, "agent": agent, "tier": tier, "model": model, "tokens_in": tin, "tokens_out": tout,
                          "cost_usd": cost, "seconds": round(secs, 3),
-                         "harness": "antigravity-cli" if model.startswith(AGY) else "stage-loop"})
+                         "harness": "antigravity-cli" if model.startswith(AGY) else "claude-cli" if model.startswith(CLAUDE) else "stage-loop"})
         return Reply(text, model, provider, tin, tout, cost, secs, tried)
 
     async def aclose(self) -> None:
