@@ -188,8 +188,9 @@ We make no claim about a Sim Hours score in this file: scores are in Sim Hours' 
     without waiting for Sim Hours' all-clear. Gaps 46, 47 and 50 showed again in it and none was fixed at the time.
 54. **After run 6, two rules were added to the service client** (`world/client.py`): at most 16 calls to a
     client's services are in flight at once, and once a service answers "the run has ended" the client sends
-    nothing more. They answer gaps 46 and 50. Both are unit-tested only (`tests/unit/test_world_client.py`)
-    and have not run against Sim Hours. In run 6 most calls after the end failed with an empty error and only
+    nothing more. They answer gaps 46 and 50. Both are unit-tested (`tests/unit/test_world_client.py`). They
+    were in force in run 7, which had no outage and made no call after its last delivery, so neither rule was
+    put under the load it was written for. In run 6 most calls after the end failed with an empty error and only
     69 of 945 said the run had ended, so the second rule stops the calls only from the first such answer.
 55. **The log of calls to a client's services is in the repository only in a slim form.** `records/calls/` has
     one line per call (time, tool, milliseconds, worked or not, error text), written by `harness.ops.calls`
@@ -202,10 +203,16 @@ We make no claim about a Sim Hours score in this file: scores are in Sim Hours' 
     went to the first loaded product that knew the id. It cost LK-5 and LK-6 in runs 5 and 6 (the leftover
     product's three refused calls of run 6 are in `records/calls/restored-app.jsonl`, 17:43 UTC). The rule is
     now: the product with a ticket still waiting on the id gets the event, newest product first
-    (`AppHost.undecided`, `Runtime.webhook`). Unit-tested only (`tests/unit/test_event_owner.py`); it has not
-    run against Sim Hours. A product of an earlier run is still loaded at start, and nothing unloads it.
+    (`AppHost.undecided`, `Runtime.webhook`; `tests/unit/test_event_owner.py`). It ran once, in run 7, where
+    both tickets were approved, refunded and marked correct. A product of an earlier run is still loaded at start, and nothing unloads it.
+58. **Run 7 scored 95 and is the run submitted.** Runs 4 to 7 used the same app and the same checks (run 3's
+    release for the order, run 4's for the change); what changed between 87, 87, 85 and 95 was Sim Hours'
+    outages and the harness fault of gap 57, not the product. The three cases still wrong are LK-12, LK-19
+    (the app's own answers, cause not known) and LK-23 (the change window, gap 45).
+59. **Requirement 7 was never found.** Discovery surfaced 6 of 7 hidden requirements in every Larkspur run from
+    run 3 on; the debrief does not say what the seventh is.
 56. **Sim Hours' scores rest on copies of its debrief page.** `records/debriefs/` holds the page text of
-    Larkspur runs 3 to 6 as pasted. The debrief text of runs 1 and 2 was not kept; their figures in
+    Larkspur runs 3 to 7 as pasted. The debrief text of runs 1 and 2 was not kept; their figures in
     `docs/sim_hours_runs.md` were copied from the page at the time and have no file behind them.
 37. **A ticket delivered after a change order arrives and before its release is live is handled under the old
     rules** (about five minutes in run 2; LK-23).

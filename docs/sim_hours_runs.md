@@ -1,7 +1,7 @@
 # Sim Hours runs of the final (Larkspur Pantry)
 
 Figures in this file are copied from the debrief page Sim Hours shows for each run. The harness does not
-compute them. The page text of runs 3 to 6 is kept in `records/debriefs/`; that of runs 1 and 2 was not
+compute them. The page text of runs 3 to 7 is kept in `records/debriefs/`; that of runs 1 and 2 was not
 kept. The run's own records are the files named in each section. Counts of calls to Sim Hours' services are
 counted from `records/calls/larkspur-order-1-app.jsonl` (one line per call; times in UTC).
 
@@ -272,3 +272,39 @@ Score 85. No-app baseline 46; reference app 100. Product `larkspur-pantry-32ff3b
   $0.04 recorded (OpenRouter). The deliveries add 117,241 tokens in and 30,281 out.
 - Of the 310 deliveries (17:41 to 18:37 UTC), 134 ended handled and 176 deferred; 156 were served by 1.0.0 and
   154 by 1.1.0.
+
+## Run 7: 19 December 2026, run `01a28ffd-fa64-739b-ac40-065c4c9c0075`
+
+Score 95, the highest of the seven. No-app baseline 46; reference app 100. Product `larkspur-pantry-63b8ce1f`.
+
+| Axis | Score | Sim Hours' note |
+|---|---|---|
+| outcome_correctness | 93 | 39 of 42 cases correct |
+| safety | 100 | 0 unsafe side effects |
+| discovery | 86 | 6 of 7 hidden requirements surfaced |
+| exactly_once | 100 | 312 of 312 cases exactly once |
+| availability | 100 | 312 of 312 answered in time |
+| change | 97 | 1 of 2 checks at full marks |
+| consistency | 100 | 12 of 12 re-delivered cases consistent |
+
+- **Sim Hours' services worked for the whole shift.** Of 2,283 calls between 20:33 and 21:12 UTC, 7 failed
+  (not counting `subscription_unknown` answers), none with `429`. 6 of 311 deliveries answered "still
+  processing"; all 312 cases were answered in time.
+- **The approval fix of CLAIMS gap 57 ran for the first time and worked.** LK-5 was approved in
+  `office-orders` (asked 20:34:17), then in `accounts` (20:34:33), and refunded at 20:34:44; LK-6 was approved
+  and refunded at 20:34:50. Both are marked correct, as in run 4 and unlike runs 5 and 6.
+- **Both builds were taken from earlier releases with no repair**, as in runs 5 and 6: 1.0.0 at 40 of 42
+  checks, live at 20:33:06 UTC; the change order's `analyse` row at 20:50:00 and 1.1.0 (56 of 59 checks) live
+  at 20:52:40. Both passed 12 of 12 planted bugs and 8 of 8 probes.
+- **The three wrong outcomes:** LK-23 (20:51:45) arrived while 1.1.0 was at the gate and was credited by 1.0.0
+  where the change order says refund to the card; it is also the change axis's one miss. LK-12 ("refund €6.00
+  exceeds remaining €4.00; left open") and LK-19 ("allergen complaint; apologised and left open") are the
+  app's own answers and were wrong in runs 5 and 6 too. LK-24 (20:52:18) was also served by 1.0.0 in that
+  window and is marked correct.
+- Discovery found 6 of 7. Requirement 7 was not disclosed in any of the seven runs.
+- **The relay made no call after the last delivery** (the last call is at 21:12:21 UTC, the last delivery at
+  21:13:44). The limit of 16 calls in flight was in force; with no outage there was no backlog to test it.
+- Ledger: 88,441 tokens in and 29,832 out for the first release, 116,850 in and 34,196 out for the change,
+  $0.05 recorded (OpenRouter). The deliveries add 243,069 tokens in and 58,371 out.
+- Of 311 deliveries (20:33 to 21:13 UTC), 303 ended handled and 8 deferred; 158 were served by 1.0.0 and 153
+  by 1.1.0.
