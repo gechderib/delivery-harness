@@ -56,6 +56,7 @@ class Provider:
     base_url: str
     api_key: str
     budget_usd: float | None = None
+    live_usd: float = 0.0     # kept apart from the build's cap, for reading tickets while the app serves
 
 
 @dataclass
@@ -155,7 +156,8 @@ def provider_from(settings, gateway: dict | None = None, env=os.environ) -> Prov
 def second_from(settings) -> Provider | None:
     """OpenRouter beside the main provider, when its key is set."""
     key = getattr(settings, "openrouter_api_key", "")
-    return Provider("openrouter", OPENROUTER, key, getattr(settings, "openrouter_order_usd", None)) if key else None
+    return Provider("openrouter", OPENROUTER, key, getattr(settings, "openrouter_order_usd", None),
+                    float(getattr(settings, "openrouter_live_usd", 0.0) or 0.0)) if key else None
 
 
 def _num(v) -> float | None:
@@ -229,6 +231,7 @@ class Models:
         if second is None:  # no OpenRouter key: its entries cannot be used, the rest of each route stands
             routes = {t: [m for m in ms if not m.startswith(OR)] for t, ms in routes.items()}
         self.second, self.second_spent = second, 0.0
+        self._second_held, self._second_calls = 0.0, 0   # money of calls still in the air, and calls answered
         self.provider, self.routes, self.prices, self.workdir = provider, routes, prices or {}, workdir
         self.budget_usd = min(budget_usd, provider.budget_usd) if provider and provider.budget_usd else budget_usd
         self.spent_usd, self.calls, self.tokens_in, self.tokens_out = 0.0, 0, 0, 0
@@ -329,9 +332,17 @@ class Models:
                 if prov is None:
                     tried.append((model, "no model API is configured"))
                     continue
-                if prov is self.second and prov.budget_usd is not None and self.second_spent >= prov.budget_usd:
-                    tried.append((model, f"{prov.name} cap of ${prov.budget_usd:.2f} for this order is spent"))
-                    continue
+                hold = 0.0
+                if prov is self.second and prov.budget_usd is not None:
+                    # Calls that run side by side all pass a check made only on what is already billed, so each
+                    # call first sets aside what a call has cost so far. Reading a live ticket may also use the
+                    # part kept for the shift, so a costly build cannot leave the serving app without a reader.
+                    cap = prov.budget_usd + (prov.live_usd if live else 0.0)
+                    if self.second_spent + self._second_held >= cap:
+                        tried.append((model, f"{prov.name} cap of ${cap:.2f} for this order is spent"))
+                        continue
+                    hold = max(0.01, self.second_spent / self._second_calls) if self._second_calls else 0.01
+                    self._second_held += hold
                 body = {"model": name, "messages": messages, "temperature": temperature, "max_tokens": max_tokens}
                 if EFFORT.get(tier) and prov.name == "gemini":
                     body["reasoning_effort"] = EFFORT[tier]    # how long the model may think before it writes
@@ -344,6 +355,7 @@ class Models:
                                               headers={"Authorization": f"Bearer {prov.api_key}"},
                                               timeout=25 if live and rounds == 1 else self.timeout)
                 except httpx.HTTPError as e:
+                    self._second_held -= hold
                     tried.append((model, f"no answer in {self.timeout:.0f}s" if isinstance(e, httpx.TimeoutException)
                                   else f"network: {type(e).__name__}"))
                     self._cool[model] = time.monotonic() + 300
@@ -356,6 +368,7 @@ class Models:
                                                   headers={"Authorization": f"Bearer {prov.api_key}"})
                     except httpx.HTTPError:
                         pass
+                self._second_held -= hold
                 if r.status_code != 200:
                     reason = f"HTTP {r.status_code}: {_short(r)}"
                     tried.append((model, reason))
@@ -364,6 +377,11 @@ class Models:
                         continue
                     if r.status_code in (401, 403):
                         raise ModelError(f"{prov.name} refused the key ({r.status_code})")
+                    if r.status_code == 402:     # the credit is spent: no call on this key works until it is topped up
+                        for m in route:
+                            if not m.startswith((AGY, OR)):
+                                self._cool[m] = time.monotonic() + 600
+                        continue
                     if r.status_code in SKIP_STATUS:
                         self._cool[model] = time.monotonic() + (600 if r.status_code == 404 else 60)
                         continue
@@ -378,6 +396,7 @@ class Models:
                 cost = _num(u.get("cost")) if u.get("cost") is not None else (tin * pin + tout * pout) / 1e6
                 if prov is self.second:
                     self.second_spent += cost or 0.0
+                    self._second_calls += 1
                 cut = (data.get("choices") or [{}])[0].get("finish_reason") == "length"
                 if not text.strip() or (cut and (json_mode or agent in ("builder", "fixer"))):
                     # The answer is unusable (the thinking used up the room, or the text was cut mid-way), but

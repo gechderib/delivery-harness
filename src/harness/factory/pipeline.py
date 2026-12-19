@@ -763,7 +763,17 @@ async def run_new_product(rt, order_id: str) -> None:
         checks, _ = await asyncio.gather(examine(b, [r["id"] for r in mold["rules"]], "C"), implement())
         _dump(b.dir / "checks.v1.json", checks)
     else:
-        await implement()
+        kept = ""
+        try:  # a restart mid-build: go on from the app the repairs had reached, do not pay for a new one
+            kept = b.repo.read(APP_FILE)
+        except OSError:
+            pass
+        if kept and not vet(kept):
+            async with b.stage("implement") as run:
+                run.commit = await b.commit_source(kept, f"{version}: continue from the last build after a restart {b._tag(issue)}")
+                run.note = "kept the app the build had reached before the restart; nothing was rewritten"
+        else:
+            await implement()
 
     await rt.set_state(order_id, "testing", "running the examiner's checks against the app")
     checks, report = await b.gate_loop(checks, issue)

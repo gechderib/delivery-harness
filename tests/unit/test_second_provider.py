@@ -64,3 +64,24 @@ async def test_without_a_key_the_or_entries_are_dropped():
     assert second_from(types.SimpleNamespace(openrouter_api_key="")) is None
     p = second_from(types.SimpleNamespace(openrouter_api_key="k", openrouter_order_usd=0.5))
     assert (p.name, p.base_url, p.budget_usd) == ("openrouter", OPENROUTER, 0.5)
+
+
+async def test_calls_side_by_side_cannot_all_slip_under_the_cap():
+    import asyncio
+    seen = []
+    m = models(seen, second=Provider("openrouter", OPENROUTER, "or-key", 0.5), cost=0.3)
+    await m.chat(MSG, agent="examiner")                      # 0.3 spent: one more call of that size reaches the cap
+    await asyncio.gather(*[m.chat(MSG, agent="examiner") for _ in range(6)])
+    assert [s[0] for s in seen].count("openrouter.ai") == 2 and m.second_spent == 0.6 and m._second_held == 0
+
+
+async def test_a_part_is_kept_for_reading_tickets_while_the_app_serves():
+    seen = []
+    routes = "review=or:big,gemini-pro;easy=or:small,gemini-lite"
+    m = Models(Provider("gemini", "http://gemini/v1", "g-key"), parse_routes(routes), transport=world(seen, cost=0.5),
+               second=Provider("openrouter", OPENROUTER, "or-key", 0.5, 0.25))
+    await m.chat(MSG, agent="examiner")                      # the build spends its whole cap
+    assert (await m.chat(MSG, agent="reader", stage="evaluate")).provider == "gemini"
+    assert (await m.chat(MSG, agent="reader", stage="deliver")).provider == "openrouter"
+    p = second_from(types.SimpleNamespace(openrouter_api_key="k", openrouter_order_usd=0.5, openrouter_live_usd=0.25))
+    assert (p.budget_usd, p.live_usd) == (0.5, 0.25)

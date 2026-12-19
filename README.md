@@ -67,7 +67,7 @@ The models are set by `MODEL_ROUTES`, one route per difficulty, first choice the
 | hard | or:anthropic/claude-sonnet-5.5, gemini-4-hydrogen, gemini-3.1-pro-preview | analyst, builder, fixer after a repair that did not help |
 | review | or:openai/gpt-5.6-terra, gemini-3.1-pro-preview, gemini-3.8-flash | examiner, mold reviewer, referee |
 
-An entry starting `or:` goes to OpenRouter (`OPENROUTER_API_KEY`), up to `OPENROUTER_ORDER_USD` an order; after
+An entry starting `or:` goes to OpenRouter (`OPENROUTER_API_KEY`), up to `OPENROUTER_ORDER_USD` an order (and `OPENROUTER_LIVE_USD` more, kept for reading tickets while the app serves); after
 that, or without the key, the route continues with its Gemini entries.
 
 `describe` reports the harness name from `CODING_HARNESS` and the models of these routes. RESULTS.md has the

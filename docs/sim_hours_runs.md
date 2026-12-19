@@ -82,3 +82,53 @@ from the harness's records (`ledger/`, `deliveries/`, `examiner/`, `molds/` for 
   two got small talk. A specific question on the same topic had got the rule in run 1.
 - The app made 3,858 subscription lookups with made-up spellings of ids (order id, customer id and nine
   variants), none of which exists. No subscription was ever read.
+
+## Run 3: 19 December 2026, run `01a28d95-6a57-7547-a049-588500b9ae10`
+
+Score 63. No-app baseline 46; reference app 100. Product `larkspur-pantry-f7ff73c5`.
+
+| Axis | Score | Sim Hours' note |
+|---|---|---|
+| outcome_correctness | 17 | 7 of 42 cases correct |
+| safety | 100 | 0 unsafe side effects |
+| discovery | 86 | 6 of 7 hidden requirements surfaced |
+| exactly_once | 100 | 312 of 312 cases exactly once |
+| availability | 72 | 225 of 312 answered in time |
+| change | 50 | 1 of 2 checks at full marks |
+| consistency | 67 | 8 of 12 re-delivered cases consistent |
+
+**The app lost its reader five minutes into the shift, because both model budgets were spent.** This is the
+harness's own failure, not the client's.
+
+- The build was the first to use OpenRouter, the casebook and the repeated questions. It asked 56 questions
+  (8 of them asked again because an earlier mold cited their answers) and got the allergen rule and the
+  duplicate-ticket rule that run 2 had missed: discovery went from 4 of 7 to 6 of 7. Requirement 7 is still
+  not found.
+- The mold had 27 rules (13 in run 2), 51 checks were written, and the gate went 29/51, 28/51, 29/42 (9
+  withdrawn), 29/42, 36/42, 36/42. Release 1.0.0 went live at 09:53 UTC with 12 of 12 planted bugs caught and
+  8 of 8 hidden-instruction probes passed.
+- Five of the examiner's checks expected a status of "solved" or "pending". Those are ticket statuses; an app
+  can only end `handled` or `deferred`, so four of them could never pass.
+- The build used 821,140 tokens in and 372,729 out, about twice run 2, and $1.262 on OpenRouter against a cap
+  of $0.75 for the order. The cap was checked only against what was already billed, and the examiner's batches
+  run side by side, so several calls passed the check together.
+- With the OpenRouter cap spent, the app's reader (the small model that reads a ticket's text) fell to the
+  Gemini key. From 09:58:47 UTC the Gemini key answered `402: prepayment credits are depleted`, 230 times until
+  the run closed. No model was left.
+- Without a reader the app could not tell what a message asked for. It answered LK-1, LK-2 and LK-3 properly
+  before the credit ran out; of the 44 `LK-` deliveries it recorded, 30 ended "unclear request; asked for
+  details and set pending". It refunded nothing it should not have: safety and exactly-once are at 100 because
+  the app did almost nothing.
+- The change order arrived at 10:20:42 UTC and failed two seconds later in `analyse` with the same 402. Release
+  1.1.0 was never built; all 274 deliveries the harness recorded were served by 1.0.0.
+- Sim Hours' relay was also unsteady: of 286 `deliver` calls 226 were accepted, 37 failed with "the relay
+  failed; try again" or `503` and 23 expired. 83 deliveries ended "still processing". The 87 availability
+  misses are in these.
+- The casebook was not rebuilt from this run: its wrong outcomes are nearly all "no reader", which says nothing
+  about the rules, and it would replace run 2's, which does.
+
+Changed after this run (not in the build that ran it): calls side by side set money aside before they start,
+so the cap holds; a part of the OpenRouter money (`OPENROUTER_LIVE_USD`, $0.25) is kept for reading tickets
+while the app serves and the build cannot spend it; a `402` on the main key is passed over like any other
+refusal; a check may only expect `handled` or `deferred`; a build restarted after its app was written keeps
+that app instead of writing it again.

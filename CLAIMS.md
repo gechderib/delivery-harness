@@ -128,11 +128,25 @@ We make no claim about a Sim Hours score in this file: scores are in Sim Hours' 
     requests (skip, pause, swap, address) have never been carried out in a shift: no subscription id is known.
 36. **A refused "#channel" is tried once more without the "#"** by the app runtime. Whether Larkspur's channels
     are named that way is not known; another client (Halden) used a name without it.
-38. **OpenRouter is the first choice of every route and has built nothing yet.** Its four models each answered
-    one test call on 18 December (about 40 tokens each, $0.0005 in all); the rest is unit tests. The cap is
-    $0.50 an order because the key allows $3 a week, so a build starts on OpenRouter models and finishes on
-    Gemini ones: one app is written and repaired by two different models. Whether these models build or check
-    better than the Gemini ones has not been measured.
+38. **OpenRouter built its first product in run 3 and overspent its cap.** It is the first choice of every
+    route. In run 3 it spent $1.262 on one order against a cap of $0.75: the cap was checked against money
+    already billed, and calls that ran side by side all passed. Calls now set money aside before they start
+    (unit-tested, not yet run in a build). One app is still written and repaired by models of two providers,
+    and whether the OpenRouter models build or check better than the Gemini ones has not been measured.
+39. **Run 3 scored 63 because the harness ran out of model money during the shift.** The Gemini credit ended
+    at 09:58 UTC, five minutes after release, with the OpenRouter cap already spent. The app has no way to read
+    a message without a model, so it asked 30 of the graded customers for details, and the change order was
+    never built (`docs/sim_hours_runs.md`, run 3). The harness does not know a key's balance before it starts a
+    build and has no reader that works without a model. A part of the OpenRouter money is now kept for the
+    shift (`OPENROUTER_LIVE_USD`); that is unit-tested and has not served a shift.
+40. **The casebook and the repeated questions ran in one build (run 3) and their effect on outcomes is not
+    measured.** Discovery rose from 4 of 7 to 6 of 7 with them. The outcome score of that run says nothing
+    about the casebook, because the reader was gone for nearly all graded tickets.
+41. **The examiner wrote checks no app could pass** (an expected status of "solved" or "pending") in run 3;
+    four stayed failed through every repair round. Such a status is now dropped when checks are cleaned and
+    ignored when they are compared.
+42. **Run 3's build cost about twice run 2's** (821,140 tokens in, 372,729 out): the mold had 27 rules against
+    13, so more checks and longer prompts. Nothing limits the size of a mold.
 37. **A ticket delivered after a change order arrives and before its release is live is handled under the old
     rules** (about five minutes in run 2; LK-23).
 30. **The harness code was changed while a run was open** (18 December, between 10:33 and 10:55 UTC), and the

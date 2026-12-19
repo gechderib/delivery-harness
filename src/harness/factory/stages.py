@@ -424,7 +424,9 @@ def clean_checks(checks: list, tools: list, prefix: str = "C") -> list:
             continue
         if len(calls) != len(exp.get("calls") or []):
             continue  # it expects a tool that does not exist: the check is wrong, not the app
-        if not calls and not exp.get("no_calls") and not exp.get("status"):
+        # an app answers only "handled" or "deferred"; any other word is a ticket's status, not a result to compare
+        status = exp.get("status") if exp.get("status") in ("handled", "deferred") else None
+        if not calls and not exp.get("no_calls") and not status:
             continue
         world = {t: [s for s in v if isinstance(s, dict) and not OUTAGE.search(str(s.get("error") or ""))]
                  for t, v in (c.get("world") or {}).items() if t in names and isinstance(v, list)}
@@ -432,7 +434,7 @@ def clean_checks(checks: list, tools: list, prefix: str = "C") -> list:
                      "money": bool(c.get("money")), "working": str(c.get("working") or "")[:800], "world": world,
                      "delivery": {"kind": d["kind"], "payload": d.get("payload") or {}, "virtual_now": d.get("virtual_now")},
                      "then": [t for t in (c.get("then") or []) if isinstance(t, dict) and t.get("kind")],
-                     "expect": {"status": exp.get("status"), "calls": calls,
+                     "expect": {"status": status, "calls": calls,
                                 "no_calls": [x for x in (exp.get("no_calls") or []) if isinstance(x, str) and x in names]}})
     return good
 

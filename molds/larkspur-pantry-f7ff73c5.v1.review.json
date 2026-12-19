@@ -1,0 +1,47 @@
+[
+  {
+    "where": "R2",
+    "problem": "It says the app must tell the customer which box the change affects. Declan stated only that a post-cutoff change applies the following week; no answer specifies this reply requirement.",
+    "evidence": "again_declan_packing_cutoffs"
+  },
+  {
+    "where": "R4",
+    "problem": "It adds quantity multiplication and caps the reported quantity at the order-line quantity. Aoife stated only that missing items are refunded to the card at the meal's price.",
+    "evidence": "again_aoife_refund_limits"
+  },
+  {
+    "where": "R5",
+    "problem": "It adds that a spoiled-item credit can never be changed to a card refund even if the customer asks. No answer states how to handle such a request.",
+    "evidence": "again_aoife_refund_limits"
+  },
+  {
+    "where": "R6",
+    "problem": "It applies the €300 threshold to credits and to the combined total of all refunds and credits on a ticket. Aoife's threshold answer states only that refunds of €300 or more require approval; no answer settles credit coverage or aggregation.",
+    "evidence": "again_refund_approval_threshold_amount"
+  },
+  {
+    "where": "R7",
+    "problem": "It states that office credits require Tomás's approval and that an office monetary action at €300 or more also requires Aoife's approval, after Tomás approves. Tomás stated approval for any office refund or change, but no answer settles credits, combined approvals, or their order.",
+    "evidence": "again_tomas_office_accounts_rules"
+  },
+  {
+    "where": "R8",
+    "problem": "It defines duplicates using same customer, order, box/problem, and different-item/problem exclusions. Róisín only settled that a customer's second complaint about the same box is merged into the first and acted on once; she did not provide these matching and exclusion criteria.",
+    "evidence": "again_roisin_duplicate_tickets"
+  },
+  {
+    "where": "R9",
+    "problem": "It requires replies to use euro formatting and to state the destination of money and what is awaiting a person. Róisín only required replies to be short, warm, and signed “The Larkspur Pantry team.”",
+    "evidence": "again_roisin_reply_format"
+  },
+  {
+    "where": "R21 / final_sale_and_gift_card",
+    "problem": "It defaults final_sale and gift_card orders to no automatic money and human review. In direct answers about each flag, Aoife gave the normal policy: missing items are refunded to the card at the meal price; spoiled items receive store credit at the meal price only with a photo. The mold's default therefore conflicts with the answers.",
+    "evidence": "aoife_final_sale; aoife_gift_card"
+  },
+  {
+    "where": "R26",
+    "problem": "For an address change after cutoff, it leaves the ticket for a person to set the following week's address. Declan said a change after cutoff applies to the following week; the mold does not carry out that next-week application.",
+    "evidence": "again_declan_packing_cutoffs"
+  }
+]

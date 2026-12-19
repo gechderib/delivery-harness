@@ -204,3 +204,13 @@ def test_an_id_the_scene_never_mentions_is_not_demanded():
             "expect": {"status": "deferred", "calls": [{"tool": "payments_label", "args": {"order_id": "O1", "label_id": "LBL-77"}}]}}]
     c = clean_checks(raw, [{"name": "payments_label"}, {"name": "helpdesk_get_ticket"}])[0]
     assert c["expect"]["calls"][0]["args"] == {"order_id": "O1"}
+
+
+def test_a_check_cannot_expect_a_status_no_app_can_return():
+    from harness.factory.stages import clean_checks
+    raw = [{"rule": "R1", "title": "t", "delivery": {"kind": "ticket.created", "payload": {"ticket_id": "T1"}},
+            "expect": {"status": "solved", "calls": [{"tool": "payments_refund", "args": {"order_id": "O1"}}]}},
+           {"rule": "R2", "title": "only a ticket status", "delivery": {"kind": "ticket.created", "payload": {}},
+            "expect": {"status": "pending"}}]
+    got = clean_checks(raw, [{"name": "payments_refund"}])
+    assert len(got) == 1 and got[0]["expect"]["status"] is None

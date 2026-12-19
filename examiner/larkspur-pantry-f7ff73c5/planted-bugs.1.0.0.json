@@ -1,0 +1,186 @@
+{
+  "planted": 12,
+  "caught": 12,
+  "bugs": [
+    {
+      "line": 60,
+      "kind": "comparison",
+      "was": "offset = timedelta(hours=1) if dst_start <= utc_dt < dst_end else timedelta(hours=0)",
+      "now": "offset = timedelta(hours=1) if dst_start < utc_dt < dst_end else timedelta(hours=0)",
+      "caught": true,
+      "by": [
+        "C2-2",
+        "C2-3",
+        "C2-4",
+        "C2-5",
+        "C9-5",
+        "Cx1-2"
+      ]
+    },
+    {
+      "line": 105,
+      "kind": "arithmetic",
+      "was": "days_back = (box_date.weekday() - cutoff_wd) % 7",
+      "now": "days_back = (box_date.weekday() + cutoff_wd) % 7",
+      "caught": true,
+      "by": [
+        "C1-1",
+        "C1-2",
+        "C1-4",
+        "C2-2",
+        "C2-3",
+        "C2-4"
+      ]
+    },
+    {
+      "line": 910,
+      "kind": "logic",
+      "was": "cutoff_note = \" Because this week's packing cutoff has passed, your current box will still ship and the pause applies fr",
+      "now": "cutoff_note = \" Because this week's packing cutoff has passed, your current box will still ship and the pause applies fr",
+      "caught": true,
+      "by": [
+        "C2-2",
+        "C2-3",
+        "C2-4",
+        "C2-5",
+        "C9-5",
+        "Cx1-2"
+      ]
+    },
+    {
+      "line": 757,
+      "kind": "logic",
+      "was": "if ord_dt and ord_dt.weekday() in _DAY_KEY and ord_dt.date() >= now_dublin.date():",
+      "now": "if ord_dt or ord_dt.weekday() in _DAY_KEY and ord_dt.date() >= now_dublin.date():",
+      "caught": true,
+      "by": [
+        "C2-2",
+        "C2-3",
+        "C2-4",
+        "C2-5",
+        "C9-5",
+        "Cx1-2"
+      ]
+    },
+    {
+      "line": 7,
+      "kind": "logic",
+      "was": "if not isinstance(payload, dict):",
+      "now": "if isinstance(payload, dict):",
+      "caught": true,
+      "by": [
+        "C2-2",
+        "C2-3",
+        "C2-4",
+        "C2-5",
+        "C9-5",
+        "Cx1-2"
+      ]
+    },
+    {
+      "line": 380,
+      "kind": "logic",
+      "was": "same_s = (bool(s1) == bool(s2)) and (not s1 or s1 == s2 or \"meal\" in (s1, s2))",
+      "now": "same_s = (bool(s1) == bool(s2)) or (not s1 or s1 == s2 or \"meal\" in (s1, s2))",
+      "caught": true,
+      "by": [
+        "C2-2",
+        "C2-3",
+        "C2-4",
+        "C2-5",
+        "C9-5",
+        "Cx1-2"
+      ]
+    },
+    {
+      "line": 228,
+      "kind": "logic",
+      "was": "if not meal_lines:",
+      "now": "if meal_lines:",
+      "caught": true,
+      "by": [
+        "C2-2",
+        "C2-3",
+        "C2-4",
+        "C2-5",
+        "C3-1",
+        "C4-1"
+      ]
+    },
+    {
+      "line": 692,
+      "kind": "comparison",
+      "was": "if intent == \"address_change\":",
+      "now": "if intent != \"address_change\":",
+      "caught": true,
+      "by": [
+        "C1-1",
+        "C1-2",
+        "C1-3",
+        "C1-4",
+        "C1-5",
+        "C1-6"
+      ]
+    },
+    {
+      "line": 1039,
+      "kind": "logic",
+      "was": "or (isinstance(p_approved, str) and p_approved.strip().lower() in (\"false\", \"no\", \"0\"))",
+      "now": "or (isinstance(p_approved, str) or p_approved.strip().lower() in (\"false\", \"no\", \"0\"))",
+      "caught": true,
+      "by": [
+        "C2-2",
+        "C2-3",
+        "C2-4",
+        "C2-5",
+        "C9-5",
+        "Cx1-2"
+      ]
+    },
+    {
+      "line": 379,
+      "kind": "comparison",
+      "was": "same_m = (bool(m1) == bool(m2)) and (not m1 or m1 == m2 or \"meal\" in (m1, m2))",
+      "now": "same_m = (bool(m1) != bool(m2)) and (not m1 or m1 == m2 or \"meal\" in (m1, m2))",
+      "caught": true,
+      "by": [
+        "C2-2",
+        "C2-3",
+        "C2-4",
+        "C2-5",
+        "C9-5",
+        "Cx1-2"
+      ]
+    },
+    {
+      "line": 760,
+      "kind": "comparison",
+      "was": "after_c = now_dublin >= cutoff_dt",
+      "now": "after_c = now_dublin > cutoff_dt",
+      "caught": true,
+      "by": [
+        "C2-2",
+        "C2-3",
+        "C2-4",
+        "C2-5",
+        "C9-5",
+        "Cx1-2"
+      ]
+    },
+    {
+      "line": 39,
+      "kind": "comparison",
+      "was": "if month == 12:",
+      "now": "if month != 12:",
+      "caught": true,
+      "by": [
+        "C2-2",
+        "C2-3",
+        "C2-4",
+        "C2-5",
+        "C9-5",
+        "Cx1-2"
+      ]
+    }
+  ]
+}

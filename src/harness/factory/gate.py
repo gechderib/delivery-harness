@@ -88,6 +88,9 @@ class FixtureWorld:
         return copy.deepcopy(_answer(stub))
 
 
+RESULT_STATUSES = ("handled", "deferred")
+
+
 def _answer(stub: dict):
     return stub.get("response", stub.get("answer"))
 
@@ -307,7 +310,9 @@ async def run_check(av: AppVersion, check: dict, models=None, shapes: dict | Non
     out["did"] = ("ended '" + str(res.get("status")) + "' after: "
                   + ("; ".join(f"{c['tool']}({', '.join(f'{k}={json.dumps(v)[:40]}' for k, v in c['args'].items() if k not in ('text', 'body', 'reason', 'note'))})"
                                for c in world.calls[:8]) or "no action on the client's systems"))
-    if exp.get("status") and res.get("status") != exp["status"]:
+    # an app can only end "handled" or "deferred": any other expected status (a ticket's own status, say) is a
+    # slip of the examiner's, not something an app could ever satisfy, and is not held against it
+    if exp.get("status") in RESULT_STATUSES and res.get("status") != exp["status"]:
         return {**out, "miss": f"ended '{res.get('status')}' where '{exp['status']}' was expected",
                 "detail": json.dumps(world.calls)[:800]}
     for want in exp.get("calls") or []:
