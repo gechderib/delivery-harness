@@ -1,0 +1,11 @@
+{"at": "2026-12-18T11:19:20Z", "tool": "report_change_live", "ms": 3601, "ok": true}
+{"at": "2026-12-18T13:19:20Z", "tool": "report_change_live", "ms": 1061, "ok": true}
+{"at": "2026-12-19T15:39:23Z", "tool": "report_change_live", "ms": 1829, "ok": true}
+{"at": "2026-12-19T16:35:12Z", "tool": "report_change_live", "ms": 1680, "ok": true}
+{"at": "2026-12-19T18:01:35Z", "tool": "report_change_live", "ms": 7044, "ok": false, "code": "network", "error": "report_change_live: Server disconnected without sending a response."}
+{"at": "2026-12-19T18:02:09Z", "tool": "report_change_live", "ms": 33363, "ok": false, "code": "network", "error": "report_change_live: "}
+{"at": "2026-12-19T18:02:40Z", "tool": "report_change_live", "ms": 30453, "ok": false, "code": "network", "error": "report_change_live: "}
+{"at": "2026-12-19T18:03:13Z", "tool": "report_change_live", "ms": 30392, "ok": false, "code": "network", "error": "report_change_live: "}
+{"at": "2026-12-19T18:03:47Z", "tool": "report_change_live", "ms": 30368, "ok": false, "code": "network", "error": "report_change_live: "}
+{"at": "2026-12-19T18:04:25Z", "tool": "report_change_live", "ms": 30339, "ok": false, "code": "network", "error": "report_change_live: "}
+{"at": "2026-12-19T18:05:10Z", "tool": "report_change_live", "ms": 30535, "ok": false, "code": "network", "error": "report_change_live: "}

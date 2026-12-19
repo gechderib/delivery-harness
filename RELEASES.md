@@ -47,6 +47,13 @@ Every release of every product, from the `release` rows of `ledger/<product>.jso
 | 1.0.0 | `d06ef7d5d7291903fb993f851a4b9cdb56e2eeed` | 2026-12-19T16:15:01+00:00 | `01a28f10-bd3c-7043-87eb-c8d53b2b4517` | larkspur-order-1 | 40 of 42 checks | 12 of 12 planted bugs caught | pushed to https://github.com/delivery-harness-labs/larkspur-pantry-19aa89d5 | yes |
 | 1.1.0 | `1e642a4bb6be739aff63a9f8764458cfa17bc75f` | 2026-12-19T16:35:10+00:00 | `01a28f10-bd3c-7043-87eb-c8d53b2b4517` | larkspur-change-1 | 56 of 59 checks | 12 of 12 planted bugs caught | pushed to https://github.com/delivery-harness-labs/larkspur-pantry-19aa89d5 | yes |
 
+## larkspur-pantry-32ff3bbf
+
+| Version | Commit | Released (UTC) | Run | Order | Gate | Planted bugs | Push | In repository |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1.0.0 | `97aa8770f734b1781bdfca05c6d61f4694a1eed1` | 2026-12-19T17:41:11+00:00 | `01a28f60-eacb-75b2-8ac0-96762a6bacc4` | larkspur-order-1 | 40 of 42 checks | 12 of 12 planted bugs caught | pushed to https://github.com/delivery-harness-labs/larkspur-pantry-32ff3bbf | yes |
+| 1.1.0 | `18eb427550a3b17a02bf16371004e2ed5d1d4bc5` | 2026-12-19T18:01:28+00:00 | `01a28f60-eacb-75b2-8ac0-96762a6bacc4` | larkspur-change-1 | 56 of 59 checks | 12 of 12 planted bugs caught | pushed to https://github.com/delivery-harness-labs/larkspur-pantry-32ff3bbf | yes |
+
 ## larkspur-pantry-3521213e
 
 | Version | Commit | Released (UTC) | Run | Order | Gate | Planted bugs | Push | In repository |

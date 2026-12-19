@@ -49,6 +49,7 @@ Useful commands (none of them calls a model or Sim Hours):
 | `uv run python -m harness.ops.run_app --list` | Play one recorded situation against a built app and print what it did |
 | `uv run python -m harness.ops.records` | Rewrite RELEASES.md and RESULTS.md from the records |
 | `uv run python -m harness.ops.casebook <product> --debrief debrief.txt` | After a run: write the casebook (cases, what the app did, the client's verdicts) the next build of that order reads |
+| `uv run python -m harness.ops.calls` | After a run: write `records/calls/`, a slim copy of the log of calls to the client's services (time, tool, result, error; no customer data) that can be committed |
 | `uv run pytest -q` | The test suite (needs the Compose database on port 5433) |
 
 ## Coding harnesses and models registered

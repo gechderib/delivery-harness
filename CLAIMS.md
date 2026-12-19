@@ -160,7 +160,7 @@ We make no claim about a Sim Hours score in this file: scores are in Sim Hours' 
     live 15 minutes after the change order arrived; LK-23, LK-38 and LK-39 were served by 1.0.0 in between and
     marked wrong. Two repairs took seven of the minutes and the second passed fewer checks than the first.
 46. **Nothing limits how many calls to a client's services run at once.** In run 4, when Sim Hours came back
-    from an overloaded stretch, the waiting deliveries resumed together: 636 calls in one minute, 300 refused
+    from an overloaded stretch, the waiting deliveries resumed together: 742 calls in one minute (15:17 UTC), 340 refused
     with `429` and retried.
 47. **Run 4 lost 8 of its 11 wrong outcomes to a Sim Hours outage** (15:08 to 15:17 UTC, every
     `helpdesk_get_ticket` failing). A delivery gives up after 50 seconds of retries and answers "still
@@ -176,13 +176,37 @@ We make no claim about a Sim Hours score in this file: scores are in Sim Hours' 
     end of the run, every service call failing). 83 deliveries answered "still processing". The harness has no
     answer for a ticket it cannot read, as in gap 47.
 50. **The harness does not stop when a run ends.** In run 5 the relay ran about ten minutes after the run
-    closed and sent 1,260 more calls that all failed, 56 of them with "the run has ended". Nothing reads that
+    closed and sent 1,260 more calls that all failed, 60 of them with "the run has ended". Nothing reads that
     answer as a reason to stop; a person has to stop the relay.
-51. **Four wrong outcomes of run 5 are the app's own**: LK-5 and LK-6 (deferred for an office approval and
-    never finished), LK-12 and LK-19. The app is run 3's, taken as released at 40 of 42 checks; the cause of
-    each is not known, because the debrief gives only "wrong outcome".
+51. **Two wrong outcomes of runs 5 and 6 are the app's own**: LK-12 and LK-19. (LK-5 and LK-6, first listed
+    here, turned out to be the harness's fault: gap 57.) The app is run 3's, taken as released at 40 of 42
+    checks; the cause of each is not known, because the debrief gives only "wrong outcome".
 52. **Runs 4 and 5 both scored 87 with different misses**, so the score does not show that the reuse rules
     made the result better; they made the builds shorter and cheaper.
+53. **Run 6 was lost to a third Sim Hours outage** (services failing for about 38 of the shift's 56 minutes;
+    171 of 310 deliveries answered "still processing", 14 graded tickets never answered). It was started
+    without waiting for Sim Hours' all-clear. Gaps 46, 47 and 50 showed again in it and none was fixed at the time.
+54. **After run 6, two rules were added to the service client** (`world/client.py`): at most 16 calls to a
+    client's services are in flight at once, and once a service answers "the run has ended" the client sends
+    nothing more. They answer gaps 46 and 50. Both are unit-tested only (`tests/unit/test_world_client.py`)
+    and have not run against Sim Hours. In run 6 most calls after the end failed with an empty error and only
+    69 of 945 said the run had ended, so the second rule stops the calls only from the first such answer.
+55. **The log of calls to a client's services is in the repository only in a slim form.** `records/calls/` has
+    one line per call (time, tool, milliseconds, worked or not, error text), written by `harness.ops.calls`
+    from `records/world_log/`, which holds the arguments and answers with the client's customer data and is
+    kept out of git. Every count of calls and failures in `docs/sim_hours_runs.md` and in this file can be
+    recounted from `records/calls/larkspur-order-1-app.jsonl`; nothing in the repository proves the slim
+    copy matches the full log.
+57. **An approval event could be given to the product of an earlier run.** Sim Hours numbers approvals from
+    `ap_1` in every run, a product of the run before was still loaded when the relay started, and the event
+    went to the first loaded product that knew the id. It cost LK-5 and LK-6 in runs 5 and 6 (the leftover
+    product's three refused calls of run 6 are in `records/calls/restored-app.jsonl`, 17:43 UTC). The rule is
+    now: the product with a ticket still waiting on the id gets the event, newest product first
+    (`AppHost.undecided`, `Runtime.webhook`). Unit-tested only (`tests/unit/test_event_owner.py`); it has not
+    run against Sim Hours. A product of an earlier run is still loaded at start, and nothing unloads it.
+56. **Sim Hours' scores rest on copies of its debrief page.** `records/debriefs/` holds the page text of
+    Larkspur runs 3 to 6 as pasted. The debrief text of runs 1 and 2 was not kept; their figures in
+    `docs/sim_hours_runs.md` were copied from the page at the time and have no file behind them.
 37. **A ticket delivered after a change order arrives and before its release is live is handled under the old
     rules** (about five minutes in run 2; LK-23).
 30. **The harness code was changed while a run was open** (18 December, between 10:33 and 10:55 UTC), and the

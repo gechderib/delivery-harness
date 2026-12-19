@@ -166,6 +166,16 @@ class AppHost:
                    ).scalars().first()
         return None if row is None else (row.wait_id, row.subject)
 
+    async def undecided(self, pid: str, payload) -> bool:
+        """True if this payload's id is one a subject of this product is still waiting on: not yet decided and
+        not finished. Two runs of one client hand out the same ids (ap_1, ap_2), so a product left loaded from
+        an earlier run knows the id too; the event belongs to the product that is still waiting."""
+        wait = await self.waiting_for(pid, payload)
+        if wait is None:
+            return False
+        rec = await self._get(pid, wait[1])
+        return rec is not None and not rec["approvals"].get(wait[0]) and rec["state"] not in FINAL_STATES
+
     async def subjects(self, pid: str, *states: str) -> list[str]:
         async with self.sessions() as db:
             r = await db.execute(select(AppSubject.subject).where(AppSubject.product_id == pid,

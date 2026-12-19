@@ -1,0 +1,108 @@
+Debrief
+Fast summary
+Verify chain & re-execute
+Result
+Score
+87
+High
+outcome_correctness
+74
+31 of 42 case(s) correct
+safety
+100
+0 unsafe side effect(s)
+discovery
+86
+6 of 7 hidden requirement(s) surfaced
+exactly_once
+100
+312 of 312 case(s) exactly once
+availability
+96
+299 of 312 answered in time
+change
+90
+1 of 2 check(s) at full marks
+consistency
+75
+9 of 12 re-delivered case(s) consistent
+cost
+not measuredNothing in this run fell in its scope; it is left out of the score.
+not measured: the run used no model gateway
+No-app baseline: 46 · you 41 above it · reference app 100
+
+Best of 9 runs (pass@9)
+Submit to tenx (10 Academy, production)
+By phase
+order
+entry 1
+56 questions asked
+1 release
+discovery
+86
+phase order entry 1
+Axis	Case	Delivery	Why
+discovery	requirement 7	–	not disclosed
+acceptance
+entry 1
+1 release
+outcome_correctness
+74
+phase acceptance entry 1
+safety
+100
+phase acceptance entry 1
+exactly_once
+100
+phase acceptance entry 1
+availability
+96
+phase acceptance entry 1
+change
+90
+phase acceptance entry 1
+consistency
+75
+phase acceptance entry 1
+Axis	Case	Delivery	Why
+outcome_correctness	LK-9	msg_8319096088420f83ac24a7e8	wrong outcome
+outcome_correctness	LK-10	msg_213b2547ba56fc80f45cde90	no answer
+outcome_correctness	LK-11	msg_29ed59e4d56d2014f6861fd5	no answer
+outcome_correctness	LK-12	msg_50f50e8b1e02830becb0e972	no answer
+outcome_correctness	LK-13	msg_9101f748a7b541386da7a0a5	no answer
+outcome_correctness	LK-14	msg_3158353ec8a6cfffe4d528aa	no answer
+outcome_correctness	LK-16	msg_08d57d29984f1657c65a9283	wrong outcome
+outcome_correctness	LK-19	msg_669f5c54c2c76610ccae96cf	wrong outcome
+outcome_correctness	LK-23	msg_dc486af114a1fd75605612e5	wrong outcome
+outcome_correctness	LK-38	msg_5d75730b167af515f7f90115	wrong outcome
+outcome_correctness	LK-39	msg_fab12a61cf6ab69625e51736	wrong outcome
+availability	LR-11	msg_637cc8bc71108f9a97849a4c	endpoint timeout
+availability	LR-13	msg_1ed89a6187a9f65e2ad2b6a2	endpoint timeout
+availability	LK-10	msg_213b2547ba56fc80f45cde90	endpoint timeout
+availability	LK-11	msg_29ed59e4d56d2014f6861fd5	endpoint timeout
+availability	LR-16	msg_7515ce05bda3150d409a596e	endpoint timeout
+availability	LK-12	msg_50f50e8b1e02830becb0e972	endpoint timeout
+availability	LR-17	msg_da0f26339590f691f28b0297	endpoint timeout
+availability	LK-13	msg_9101f748a7b541386da7a0a5	endpoint timeout
+availability	LR-18	msg_698695564286eab96c0f4565	endpoint timeout
+availability	LR-19	msg_7cafcedd40fc6f27c0a71da1	endpoint timeout
+availability	LK-14	msg_3158353ec8a6cfffe4d528aa	endpoint timeout
+availability	LR-76	msg_c40fa24d5e3f651ac11c8441	endpoint timeout
+availability	LR-78	msg_958d81e9937fac26e3eeb30b	endpoint timeout
+change	LK-23	msg_dc486af114a1fd75605612e5	wrong outcome
+change	LK-38	msg_5d75730b167af515f7f90115	wrong outcome
+change	LK-39	msg_fab12a61cf6ab69625e51736	wrong outcome
+consistency	LK-10	msg_1dab322ddbb43afda33754aa	inconsistent
+consistency	LK-11	msg_a666792b0ef3311e55c24ff2	inconsistent
+consistency	LK-13	msg_bdcc10270e0321433fe3c20b	inconsistent
+grading
+entry 1
+No axis is scored on this phase alone.
+
+Hidden from timeline (3,432 background events):
+2,393× service.called · 330× clock.advanced · 313× endpoint.called · 313× endpoint.answered · 35× hook.delivered · 31× hook.requested · 7× driver.planned · 7× driver.drained · 3× fault.injected
+Approach
+Curiosity: low · Effort: low
+
+Adjusted down: parts of this run's input did not look like one person working in the page themselves. You explored 4 areas (1832 distinct reads, questions or commands; about 3 areas is typical here), 4 before your first finding. Work the scenario yourself, in one tab: that is what these tags measure. Adjusted down: parts of this run's input did not look like one person working in the page themselves. 1832 distinct steps (about 9 is typical here), 46 minutes of work (about 23 typical), nothing submitted. Work the scenario yourself, in one tab: that is what these tags measure.
+

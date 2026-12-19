@@ -333,10 +333,14 @@ class Runtime:
     async def webhook(self, body: dict) -> dict:
         """world -> app events (over relay: kind=webhook). approval.decided can arrive twice."""
         kind, data = body.get("type"), body.get("data") or {}
-        for pid, lv in list(self.live.items()):
-            if lv.app is not None and await self.host.waiting_for(pid, data):
-                r = await self._app_deliver(pid, lv, f"webhook:{kind}:{time.time_ns()}", str(kind), "", data)
-                return {"status": r.get("status"), "summary": r.get("summary")}
+        apps = [(pid, lv) for pid, lv in reversed(list(self.live.items())) if lv.app is not None]  # newest first
+        # The product still waiting on this id gets the event. Only when none is (a decision sent twice) does a
+        # product that already has its answer get it, and it changes nothing there.
+        for test in (self.host.undecided, self.host.waiting_for):
+            for pid, lv in apps:
+                if await test(pid, data):
+                    r = await self._app_deliver(pid, lv, f"webhook:{kind}:{time.time_ns()}", str(kind), "", data)
+                    return {"status": r.get("status"), "summary": r.get("summary")}
         if kind == "approval.decided":
             for pid, lv in list(self.live.items()):
                 try:

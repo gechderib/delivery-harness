@@ -193,3 +193,40 @@ async def test_raw_log_is_written_and_has_no_tokens(tmp_path):
     lines = [json.loads(x) for x in log.read_text().splitlines()]
     assert lines and lines[0]["tool"] == "helpdesk_get_ticket" and lines[0]["ok"] is True
     assert FACTORY not in log.read_text()
+
+
+# ---- a run that ended, and a backlog that resumes all at once -------------------------------------------------
+async def test_once_the_run_has_ended_no_more_calls_are_sent(monkeypatch):
+    from harness.world import mcp_client
+    sent = []
+
+    async def ended(self, tool, args=None):
+        sent.append(tool)
+        raise WorldError(f"{tool}: the run has ended")
+
+    c = await started(FakeWorld())
+    monkeypatch.setattr(mcp_client.McpClient, "call", ended)
+    for _ in range(3):
+        with pytest.raises(WorldError):
+            await c.call("helpdesk_get_ticket", {"ticket_id": "T1"})
+    assert sent == ["helpdesk_get_ticket"] and c.ended
+
+
+async def test_calls_in_flight_are_limited(monkeypatch):
+    import asyncio
+
+    from harness.world import mcp_client
+    now, peak = 0, 0
+
+    async def slow(self, tool, args=None):
+        nonlocal now, peak
+        now += 1
+        peak = max(peak, now)
+        await asyncio.sleep(0.01)
+        now -= 1
+        return {"ok": True}
+
+    c = await started(FakeWorld(), slots=4)
+    monkeypatch.setattr(mcp_client.McpClient, "call", slow)
+    await asyncio.gather(*(c.call("view") for _ in range(20)))
+    assert peak == 4

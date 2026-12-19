@@ -1,0 +1,200 @@
+{"at": "2026-12-16T08:14:58Z", "tool": "view", "ms": 5141, "ok": true}
+{"at": "2026-12-16T08:14:59Z", "tool": "ask_person", "ms": 369, "ok": false, "code": "persona_unknown", "error": "ask_person: ivy"}
+{"at": "2026-12-16T08:14:59Z", "tool": "ask_person", "ms": 248, "ok": false, "code": "persona_unknown", "error": "ask_person: tomas"}
+{"at": "2026-12-16T08:14:59Z", "tool": "ask_person", "ms": 307, "ok": false, "code": "persona_unknown", "error": "ask_person: tomas"}
+{"at": "2026-12-16T08:15:00Z", "tool": "ask_person", "ms": 386, "ok": false, "code": "persona_unknown", "error": "ask_person: rosa"}
+{"at": "2026-12-16T08:15:00Z", "tool": "ask_person", "ms": 239, "ok": false, "code": "persona_unknown", "error": "ask_person: rosa"}
+{"at": "2026-12-16T08:15:01Z", "tool": "ask_person", "ms": 1455, "ok": true}
+{"at": "2026-12-16T08:15:04Z", "tool": "ask_person", "ms": 2243, "ok": false, "code": "persona_unknown", "error": "ask_person: ivy"}
+{"at": "2026-12-16T08:15:07Z", "tool": "ask_person", "ms": 3338, "ok": false, "code": "persona_unknown", "error": "ask_person: ivy"}
+{"at": "2026-12-16T08:15:07Z", "tool": "ask_person", "ms": 220, "ok": false, "code": "persona_unknown", "error": "ask_person: ivy"}
+{"at": "2026-12-16T08:15:08Z", "tool": "ask_person", "ms": 1004, "ok": false, "code": "persona_unknown", "error": "ask_person: ivy"}
+{"at": "2026-12-16T08:15:10Z", "tool": "ask_person", "ms": 1668, "ok": false, "code": "persona_unknown", "error": "ask_person: ivy"}
+{"at": "2026-12-16T08:15:11Z", "tool": "ask_person", "ms": 770, "ok": false, "code": "persona_unknown", "error": "ask_person: ivy"}
+{"at": "2026-12-16T08:15:11Z", "tool": "ask_person", "ms": 610, "ok": false, "code": "persona_unknown", "error": "ask_person: ivy"}
+{"at": "2026-12-16T08:15:12Z", "tool": "ask_person", "ms": 995, "ok": false, "code": "persona_unknown", "error": "ask_person: tomas"}
+{"at": "2026-12-16T08:15:16Z", "tool": "ask_person", "ms": 3734, "ok": true}
+{"at": "2026-12-16T08:15:18Z", "tool": "ask_person", "ms": 2373, "ok": true}
+{"at": "2026-12-16T08:15:19Z", "tool": "ask_person", "ms": 387, "ok": false, "code": "persona_unknown", "error": "ask_person: ivy"}
+{"at": "2026-12-16T08:15:20Z", "tool": "ask_person", "ms": 757, "ok": false, "code": "persona_unknown", "error": "ask_person: ivy"}
+{"at": "2026-12-16T08:15:20Z", "tool": "ask_person", "ms": 368, "ok": false, "code": "persona_unknown", "error": "ask_person: rosa"}
+{"at": "2026-12-16T08:15:20Z", "tool": "ask_person", "ms": 455, "ok": false, "code": "persona_unknown", "error": "ask_person: ivy"}
+{"at": "2026-12-16T08:15:21Z", "tool": "policy_list", "ms": 166, "ok": false, "code": "unknown_tool", "error": "policy_list: no such tool"}
+{"at": "2026-12-16T08:15:21Z", "tool": "practice_reset", "ms": 373, "ok": true}
+{"at": "2026-12-16T08:15:21Z", "tool": "policy_list", "ms": 338, "ok": false, "code": "unknown_tool", "error": "policy_list: no such tool"}
+{"at": "2026-12-16T08:15:22Z", "tool": "mark_build_complete", "ms": 1042, "ok": true}
+{"at": "2026-12-16T08:48:02Z", "tool": "view", "ms": 4645, "ok": true}
+{"at": "2026-12-16T08:48:12Z", "tool": "ask_person", "ms": 10368, "ok": true}
+{"at": "2026-12-16T08:48:25Z", "tool": "ask_person", "ms": 12779, "ok": true}
+{"at": "2026-12-16T08:48:34Z", "tool": "ask_person", "ms": 8605, "ok": true}
+{"at": "2026-12-16T08:48:35Z", "tool": "policy_list", "ms": 1036, "ok": false, "code": "unknown_tool", "error": "policy_list: no such tool"}
+{"at": "2026-12-16T08:48:40Z", "tool": "practice_reset", "ms": 5231, "ok": true}
+{"at": "2026-12-16T08:48:41Z", "tool": "policy_list", "ms": 380, "ok": false, "code": "unknown_tool", "error": "policy_list: no such tool"}
+{"at": "2026-12-16T08:48:47Z", "tool": "mark_build_complete", "ms": 6765, "ok": true}
+{"at": "2026-12-16T09:12:17Z", "tool": "view", "ms": 2351, "ok": true}
+{"at": "2026-12-16T09:12:22Z", "tool": "ask_person", "ms": 5436, "ok": true}
+{"at": "2026-12-16T09:12:26Z", "tool": "ask_person", "ms": 3658, "ok": true}
+{"at": "2026-12-16T09:12:30Z", "tool": "ask_person", "ms": 4169, "ok": true}
+{"at": "2026-12-16T09:12:30Z", "tool": "policy_list", "ms": 324, "ok": false, "code": "unknown_tool", "error": "policy_list: no such tool"}
+{"at": "2026-12-16T09:12:31Z", "tool": "practice_reset", "ms": 426, "ok": true}
+{"at": "2026-12-16T09:12:31Z", "tool": "policy_list", "ms": 417, "ok": false, "code": "unknown_tool", "error": "policy_list: no such tool"}
+{"at": "2026-12-16T09:12:32Z", "tool": "mark_build_complete", "ms": 416, "ok": true}
+{"at": "2026-12-16T10:26:55Z", "tool": "view", "ms": 2572, "ok": true}
+{"at": "2026-12-16T10:27:01Z", "tool": "ask_person", "ms": 5799, "ok": true}
+{"at": "2026-12-16T10:27:07Z", "tool": "ask_person", "ms": 5458, "ok": true}
+{"at": "2026-12-16T10:27:12Z", "tool": "ask_person", "ms": 4885, "ok": true}
+{"at": "2026-12-16T10:27:15Z", "tool": "ask_person", "ms": 3172, "ok": true}
+{"at": "2026-12-16T10:27:21Z", "tool": "ask_person", "ms": 6064, "ok": true}
+{"at": "2026-12-16T10:27:24Z", "tool": "ask_person", "ms": 2772, "ok": true}
+{"at": "2026-12-16T10:27:27Z", "tool": "ask_person", "ms": 3110, "ok": true}
+{"at": "2026-12-16T10:27:33Z", "tool": "ask_person", "ms": 5716, "ok": true}
+{"at": "2026-12-16T10:27:33Z", "tool": "policy_list", "ms": 358, "ok": false, "code": "unknown_tool", "error": "policy_list: no such tool"}
+{"at": "2026-12-16T10:27:33Z", "tool": "practice_reset", "ms": 245, "ok": true}
+{"at": "2026-12-16T10:27:33Z", "tool": "policy_list", "ms": 178, "ok": false, "code": "unknown_tool", "error": "policy_list: no such tool"}
+{"at": "2026-12-16T10:27:34Z", "tool": "helpdesk_get_ticket", "ms": 325, "ok": true}
+{"at": "2026-12-16T10:27:34Z", "tool": "helpdesk_get_ticket", "ms": 326, "ok": false, "code": "ticket_unknown", "error": "helpdesk_get_ticket: ticket_unknown"}
+{"at": "2026-12-16T10:27:34Z", "tool": "helpdesk_get_ticket", "ms": 190, "ok": true}
+{"at": "2026-12-16T10:27:34Z", "tool": "helpdesk_get_ticket", "ms": 190, "ok": false, "code": "ticket_unknown", "error": "helpdesk_get_ticket: ticket_unknown"}
+{"at": "2026-12-16T10:27:34Z", "tool": "helpdesk_get_ticket", "ms": 188, "ok": true}
+{"at": "2026-12-16T10:27:34Z", "tool": "helpdesk_get_ticket", "ms": 189, "ok": false, "code": "ticket_unknown", "error": "helpdesk_get_ticket: ticket_unknown"}
+{"at": "2026-12-16T10:27:34Z", "tool": "helpdesk_get_ticket", "ms": 241, "ok": true}
+{"at": "2026-12-16T10:27:34Z", "tool": "helpdesk_get_ticket", "ms": 242, "ok": false, "code": "ticket_unknown", "error": "helpdesk_get_ticket: ticket_unknown"}
+{"at": "2026-12-16T10:27:35Z", "tool": "helpdesk_get_ticket", "ms": 340, "ok": true}
+{"at": "2026-12-16T10:27:35Z", "tool": "helpdesk_get_ticket", "ms": 341, "ok": false, "code": "ticket_unknown", "error": "helpdesk_get_ticket: ticket_unknown"}
+{"at": "2026-12-16T10:27:35Z", "tool": "helpdesk_get_ticket", "ms": 337, "ok": true}
+{"at": "2026-12-16T10:27:35Z", "tool": "helpdesk_get_ticket", "ms": 337, "ok": false, "code": "ticket_unknown", "error": "helpdesk_get_ticket: ticket_unknown"}
+{"at": "2026-12-16T10:27:37Z", "tool": "helpdesk_get_ticket", "ms": 1735, "ok": true}
+{"at": "2026-12-16T10:27:37Z", "tool": "helpdesk_get_ticket", "ms": 1736, "ok": false, "code": "ticket_unknown", "error": "helpdesk_get_ticket: ticket_unknown"}
+{"at": "2026-12-16T10:27:37Z", "tool": "helpdesk_get_ticket", "ms": 268, "ok": true}
+{"at": "2026-12-16T10:27:37Z", "tool": "helpdesk_get_ticket", "ms": 269, "ok": false, "code": "ticket_unknown", "error": "helpdesk_get_ticket: ticket_unknown"}
+{"at": "2026-12-16T10:27:37Z", "tool": "helpdesk_get_ticket", "ms": 316, "ok": true}
+{"at": "2026-12-16T10:27:37Z", "tool": "helpdesk_get_ticket", "ms": 316, "ok": false, "code": "ticket_unknown", "error": "helpdesk_get_ticket: ticket_unknown"}
+{"at": "2026-12-16T10:27:40Z", "tool": "helpdesk_get_ticket", "ms": 2408, "ok": true}
+{"at": "2026-12-16T10:27:40Z", "tool": "helpdesk_get_ticket", "ms": 2409, "ok": false, "code": "ticket_unknown", "error": "helpdesk_get_ticket: ticket_unknown"}
+{"at": "2026-12-16T10:27:40Z", "tool": "practice_reset", "ms": 181, "ok": true}
+{"at": "2026-12-16T10:27:40Z", "tool": "mark_build_complete", "ms": 268, "ok": true}
+{"at": "2026-12-16T11:42:22Z", "tool": "view", "ms": 3420, "ok": true}
+{"at": "2026-12-16T11:42:29Z", "tool": "ask_person", "ms": 7692, "ok": true}
+{"at": "2026-12-16T11:42:37Z", "tool": "ask_person", "ms": 7237, "ok": true}
+{"at": "2026-12-16T11:42:42Z", "tool": "ask_person", "ms": 4971, "ok": true}
+{"at": "2026-12-16T11:42:50Z", "tool": "ask_person", "ms": 8494, "ok": true}
+{"at": "2026-12-16T11:43:01Z", "tool": "ask_person", "ms": 10903, "ok": true}
+{"at": "2026-12-16T11:43:12Z", "tool": "ask_person", "ms": 11165, "ok": true}
+{"at": "2026-12-16T11:43:30Z", "tool": "ask_person", "ms": 17908, "ok": true}
+{"at": "2026-12-16T11:43:39Z", "tool": "ask_person", "ms": 8537, "ok": true}
+{"at": "2026-12-16T11:43:40Z", "tool": "policy_list", "ms": 942, "ok": false, "code": "unknown_tool", "error": "policy_list: no such tool"}
+{"at": "2026-12-16T11:43:41Z", "tool": "practice_reset", "ms": 1361, "ok": true}
+{"at": "2026-12-16T11:43:42Z", "tool": "policy_list", "ms": 1159, "ok": false, "code": "unknown_tool", "error": "policy_list: no such tool"}
+{"at": "2026-12-16T11:43:44Z", "tool": "helpdesk_get_ticket", "ms": 1298, "ok": true}
+{"at": "2026-12-16T11:43:44Z", "tool": "helpdesk_get_ticket", "ms": 1298, "ok": false, "code": "ticket_unknown", "error": "helpdesk_get_ticket: ticket_unknown"}
+{"at": "2026-12-16T11:43:45Z", "tool": "helpdesk_get_ticket", "ms": 1327, "ok": true}
+{"at": "2026-12-16T11:43:45Z", "tool": "helpdesk_get_ticket", "ms": 1328, "ok": false, "code": "ticket_unknown", "error": "helpdesk_get_ticket: ticket_unknown"}
+{"at": "2026-12-16T11:43:46Z", "tool": "helpdesk_get_ticket", "ms": 697, "ok": true}
+{"at": "2026-12-16T11:43:46Z", "tool": "helpdesk_get_ticket", "ms": 697, "ok": false, "code": "ticket_unknown", "error": "helpdesk_get_ticket: ticket_unknown"}
+{"at": "2026-12-16T11:43:47Z", "tool": "helpdesk_get_ticket", "ms": 1183, "ok": true}
+{"at": "2026-12-16T11:43:47Z", "tool": "helpdesk_get_ticket", "ms": 1183, "ok": false, "code": "ticket_unknown", "error": "helpdesk_get_ticket: ticket_unknown"}
+{"at": "2026-12-16T11:43:50Z", "tool": "helpdesk_get_ticket", "ms": 3153, "ok": true}
+{"at": "2026-12-16T11:43:50Z", "tool": "helpdesk_get_ticket", "ms": 3154, "ok": false, "code": "ticket_unknown", "error": "helpdesk_get_ticket: ticket_unknown"}
+{"at": "2026-12-16T11:43:51Z", "tool": "helpdesk_get_ticket", "ms": 1014, "ok": true}
+{"at": "2026-12-16T11:43:51Z", "tool": "helpdesk_get_ticket", "ms": 1014, "ok": false, "code": "ticket_unknown", "error": "helpdesk_get_ticket: ticket_unknown"}
+{"at": "2026-12-16T11:43:53Z", "tool": "helpdesk_get_ticket", "ms": 1851, "ok": true}
+{"at": "2026-12-16T11:43:53Z", "tool": "helpdesk_get_ticket", "ms": 1852, "ok": false, "code": "ticket_unknown", "error": "helpdesk_get_ticket: ticket_unknown"}
+{"at": "2026-12-16T11:43:54Z", "tool": "helpdesk_get_ticket", "ms": 856, "ok": true}
+{"at": "2026-12-16T11:43:54Z", "tool": "helpdesk_get_ticket", "ms": 856, "ok": false, "code": "ticket_unknown", "error": "helpdesk_get_ticket: ticket_unknown"}
+{"at": "2026-12-16T11:43:56Z", "tool": "helpdesk_get_ticket", "ms": 1923, "ok": true}
+{"at": "2026-12-16T11:43:56Z", "tool": "helpdesk_get_ticket", "ms": 1923, "ok": false, "code": "ticket_unknown", "error": "helpdesk_get_ticket: ticket_unknown"}
+{"at": "2026-12-16T11:43:58Z", "tool": "helpdesk_get_ticket", "ms": 2194, "ok": true}
+{"at": "2026-12-16T11:43:58Z", "tool": "helpdesk_get_ticket", "ms": 2201, "ok": false, "code": "ticket_unknown", "error": "helpdesk_get_ticket: ticket_unknown"}
+{"at": "2026-12-16T11:43:58Z", "tool": "practice_reset", "ms": 595, "ok": true}
+{"at": "2026-12-16T11:44:13Z", "tool": "mark_build_complete", "ms": 15008, "ok": true}
+{"at": "2026-12-17T15:19:04Z", "tool": "view", "ms": 869, "ok": true}
+{"at": "2026-12-17T15:19:06Z", "tool": "ask_person", "ms": 2084, "ok": true}
+{"at": "2026-12-17T15:19:08Z", "tool": "ask_person", "ms": 1859, "ok": true}
+{"at": "2026-12-17T15:19:10Z", "tool": "ask_person", "ms": 1678, "ok": true}
+{"at": "2026-12-17T15:19:14Z", "tool": "ask_person", "ms": 1592, "ok": true}
+{"at": "2026-12-17T15:19:16Z", "tool": "ask_person", "ms": 1865, "ok": true}
+{"at": "2026-12-17T15:19:18Z", "tool": "ask_person", "ms": 1680, "ok": true}
+{"at": "2026-12-17T15:19:19Z", "tool": "ask_person", "ms": 1613, "ok": true}
+{"at": "2026-12-17T15:19:21Z", "tool": "ask_person", "ms": 1612, "ok": true}
+{"at": "2026-12-17T15:19:26Z", "tool": "ask_person", "ms": 1900, "ok": true}
+{"at": "2026-12-17T15:19:28Z", "tool": "ask_person", "ms": 1723, "ok": true}
+{"at": "2026-12-17T15:19:31Z", "tool": "ask_person", "ms": 3453, "ok": true}
+{"at": "2026-12-17T15:19:33Z", "tool": "ask_person", "ms": 2152, "ok": true}
+{"at": "2026-12-17T15:19:39Z", "tool": "ask_person", "ms": 2333, "ok": true}
+{"at": "2026-12-17T15:19:41Z", "tool": "ask_person", "ms": 2010, "ok": true}
+{"at": "2026-12-17T15:19:44Z", "tool": "helpdesk_search", "ms": 213, "ok": true}
+{"at": "2026-12-17T15:19:45Z", "tool": "helpdesk_search", "ms": 233, "ok": true}
+{"at": "2026-12-17T15:19:47Z", "tool": "practice_reset", "ms": 248, "ok": true}
+{"at": "2026-12-17T15:20:43Z", "tool": "mark_build_complete", "ms": 205, "ok": true}
+{"at": "2026-12-17T15:34:58Z", "tool": "view", "ms": 1310, "ok": true}
+{"at": "2026-12-17T15:35:01Z", "tool": "ask_person", "ms": 2936, "ok": true}
+{"at": "2026-12-17T15:35:04Z", "tool": "ask_person", "ms": 3180, "ok": true}
+{"at": "2026-12-17T15:35:06Z", "tool": "ask_person", "ms": 1984, "ok": true}
+{"at": "2026-12-17T15:35:11Z", "tool": "ask_person", "ms": 2047, "ok": true}
+{"at": "2026-12-17T15:35:13Z", "tool": "ask_person", "ms": 1658, "ok": true}
+{"at": "2026-12-17T15:35:14Z", "tool": "ask_person", "ms": 1619, "ok": true}
+{"at": "2026-12-17T15:35:16Z", "tool": "ask_person", "ms": 1795, "ok": true}
+{"at": "2026-12-17T15:35:20Z", "tool": "ask_person", "ms": 1693, "ok": true}
+{"at": "2026-12-17T15:35:25Z", "tool": "ask_person", "ms": 1622, "ok": true}
+{"at": "2026-12-17T15:35:26Z", "tool": "ask_person", "ms": 1876, "ok": true}
+{"at": "2026-12-17T15:35:28Z", "tool": "ask_person", "ms": 2051, "ok": true}
+{"at": "2026-12-17T15:35:30Z", "tool": "ask_person", "ms": 2024, "ok": true}
+{"at": "2026-12-17T15:35:32Z", "tool": "helpdesk_search", "ms": 175, "ok": true}
+{"at": "2026-12-17T15:35:32Z", "tool": "helpdesk_get_ticket", "ms": 178, "ok": true}
+{"at": "2026-12-17T15:35:32Z", "tool": "helpdesk_get_ticket", "ms": 179, "ok": false, "code": "ticket_unknown", "error": "helpdesk_get_ticket: ticket_unknown"}
+{"at": "2026-12-17T15:35:32Z", "tool": "payments_get", "ms": 211, "ok": true}
+{"at": "2026-12-17T15:35:32Z", "tool": "payments_get", "ms": 211, "ok": false, "code": "order_unknown", "error": "payments_get: order_unknown"}
+{"at": "2026-12-17T15:35:32Z", "tool": "teamchat_get_approval", "ms": 181, "ok": true}
+{"at": "2026-12-17T15:35:32Z", "tool": "teamchat_get_approval", "ms": 182, "ok": false, "code": "approval_unknown", "error": "teamchat_get_approval: approval_unknown"}
+{"at": "2026-12-17T15:35:33Z", "tool": "helpdesk_search", "ms": 186, "ok": true}
+{"at": "2026-12-17T15:35:33Z", "tool": "helpdesk_search", "ms": 196, "ok": true}
+{"at": "2026-12-17T15:35:35Z", "tool": "helpdesk_merge", "ms": 207, "ok": true}
+{"at": "2026-12-17T15:35:35Z", "tool": "helpdesk_merge", "ms": 208, "ok": false, "code": "ticket_unknown", "error": "helpdesk_merge: ticket_unknown"}
+{"at": "2026-12-17T15:35:35Z", "tool": "helpdesk_reply", "ms": 176, "ok": true}
+{"at": "2026-12-17T15:35:35Z", "tool": "helpdesk_reply", "ms": 177, "ok": false, "code": "ticket_unknown", "error": "helpdesk_reply: ticket_unknown"}
+{"at": "2026-12-17T15:35:35Z", "tool": "helpdesk_set_status", "ms": 186, "ok": true}
+{"at": "2026-12-17T15:35:35Z", "tool": "helpdesk_set_status", "ms": 192, "ok": false, "code": "ticket_unknown", "error": "helpdesk_set_status: ticket_unknown"}
+{"at": "2026-12-17T15:35:35Z", "tool": "payments_issue_credit", "ms": 205, "ok": true}
+{"at": "2026-12-17T15:35:35Z", "tool": "payments_issue_credit", "ms": 205, "ok": false, "code": "order_unknown", "error": "payments_issue_credit: order_unknown"}
+{"at": "2026-12-17T15:35:36Z", "tool": "payments_refund", "ms": 202, "ok": true}
+{"at": "2026-12-17T15:35:36Z", "tool": "payments_refund", "ms": 203, "ok": false, "code": "order_unknown", "error": "payments_refund: order_unknown"}
+{"at": "2026-12-17T15:35:36Z", "tool": "teamchat_post", "ms": 189, "ok": true}
+{"at": "2026-12-17T15:35:36Z", "tool": "teamchat_post", "ms": 189, "ok": false, "code": "channel_unknown", "error": "teamchat_post: channel_unknown"}
+{"at": "2026-12-17T15:35:36Z", "tool": "practice_reset", "ms": 170, "ok": true}
+{"at": "2026-12-17T15:41:18Z", "tool": "mark_build_complete", "ms": 654, "ok": true}
+{"at": "2026-12-18T09:43:04Z", "tool": "view", "ms": 3495, "ok": true}
+{"at": "2026-12-18T09:43:07Z", "tool": "ask_person", "ms": 2177, "ok": true}
+{"at": "2026-12-18T09:43:09Z", "tool": "ask_person", "ms": 1826, "ok": true}
+{"at": "2026-12-18T09:43:15Z", "tool": "ask_person", "ms": 5887, "ok": true}
+{"at": "2026-12-18T09:43:21Z", "tool": "ask_person", "ms": 2791, "ok": true}
+{"at": "2026-12-18T09:43:51Z", "tool": "ask_person", "ms": 30009, "ok": false, "code": "network", "error": "ask_person: "}
+{"at": "2026-12-18T09:44:04Z", "tool": "ask_person", "ms": 12202, "ok": true}
+{"at": "2026-12-18T09:44:06Z", "tool": "ask_person", "ms": 2252, "ok": true}
+{"at": "2026-12-18T09:44:08Z", "tool": "ask_person", "ms": 1709, "ok": true}
+{"at": "2026-12-18T09:44:09Z", "tool": "ask_person", "ms": 1741, "ok": true}
+{"at": "2026-12-18T09:44:13Z", "tool": "ask_person", "ms": 3358, "ok": true}
+{"at": "2026-12-18T09:44:15Z", "tool": "ask_person", "ms": 2438, "ok": true}
+{"at": "2026-12-18T09:44:18Z", "tool": "helpdesk_search", "ms": 171, "ok": true}
+{"at": "2026-12-18T09:44:18Z", "tool": "payments_get", "ms": 178, "ok": true}
+{"at": "2026-12-18T09:44:18Z", "tool": "payments_get", "ms": 178, "ok": false, "code": "order_unknown", "error": "payments_get: order_unknown"}
+{"at": "2026-12-18T09:44:18Z", "tool": "helpdesk_search", "ms": 194, "ok": true}
+{"at": "2026-12-18T09:44:19Z", "tool": "practice_reset", "ms": 187, "ok": true}
+{"at": "2026-12-18T09:46:06Z", "tool": "mark_build_complete", "ms": 498, "ok": true}
+{"at": "2026-12-18T10:03:16Z", "tool": "view", "ms": 928, "ok": true}
+{"at": "2026-12-18T10:03:19Z", "tool": "ask_person", "ms": 2090, "ok": true}
+{"at": "2026-12-18T10:03:20Z", "tool": "ask_person", "ms": 1673, "ok": true}
+{"at": "2026-12-18T10:03:22Z", "tool": "ask_person", "ms": 1770, "ok": true}
+{"at": "2026-12-18T10:03:27Z", "tool": "ask_person", "ms": 1688, "ok": true}
+{"at": "2026-12-18T10:03:29Z", "tool": "ask_person", "ms": 2078, "ok": true}
+{"at": "2026-12-18T10:03:31Z", "tool": "ask_person", "ms": 1800, "ok": true}
+{"at": "2026-12-18T10:03:33Z", "tool": "ask_person", "ms": 1673, "ok": true}
+{"at": "2026-12-18T10:04:03Z", "tool": "ask_person", "ms": 30011, "ok": false, "code": "network", "error": "ask_person: "}
+{"at": "2026-12-18T10:04:20Z", "tool": "ask_person", "ms": 16312, "ok": true}
+{"at": "2026-12-18T10:04:25Z", "tool": "ask_person", "ms": 1696, "ok": true}
+{"at": "2026-12-18T10:04:27Z", "tool": "ask_person", "ms": 1928, "ok": true}
+{"at": "2026-12-18T10:04:29Z", "tool": "ask_person", "ms": 1788, "ok": true}
+{"at": "2026-12-18T10:04:31Z", "tool": "ask_person", "ms": 1801, "ok": true}
+{"at": "2026-12-18T10:04:37Z", "tool": "helpdesk_search", "ms": 208, "ok": true}
+{"at": "2026-12-18T10:04:38Z", "tool": "helpdesk_search", "ms": 182, "ok": true}
+{"at": "2026-12-18T10:04:39Z", "tool": "practice_reset", "ms": 173, "ok": true}
+{"at": "2026-12-18T10:06:44Z", "tool": "mark_build_complete", "ms": 512, "ok": true}

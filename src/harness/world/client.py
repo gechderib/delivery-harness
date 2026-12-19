@@ -113,7 +113,9 @@ class WorldClient(McpClient):
 
     def __init__(self, mcp_url: str, token: str, *, transport: httpx.AsyncBaseTransport | None = None,
                  retries: int = 3, backoff: float = 0.5, log_path: str | pathlib.Path | None = None,
-                 timeout: float = 30, transient_only: bool = False):
+                 timeout: float = 30, transient_only: bool = False, slots: int = 16):
+        self._slots = asyncio.Semaphore(slots)  # calls in flight at once; a backlog resuming must not flood a client
+        self.ended = False                      # set when the client's services say the run has ended
         self.transient_only = transient_only  # generated apps: retry outages only (see is_transient)
         if not is_real_world_url(mcp_url):
             raise WorldError(f"refusing to call a synthetic world url: {mcp_url!r}", code="synthetic_url")
@@ -133,15 +135,20 @@ class WorldClient(McpClient):
     async def call(self, tool: str, args: dict | None = None) -> dict:
         args = args or {}
         for attempt in range(self.retries + 1):
+            if self.ended:  # nobody is left to answer: say so at once and send nothing
+                raise WorldError(f"{tool}: the run has ended", code="run_ended")
             start = time.time()
             try:
-                await self.start()  # lazy: the live (app) token only works once the shift is open
-                raw = await super().call(tool, args)
+                async with self._slots:  # held for one try only, never across the wait before the next
+                    await self.start()  # lazy: the live (app) token only works once the shift is open
+                    raw = await super().call(tool, args)
                 self.calls += 1
                 self._record(tool, args, {"ok": True, "result": raw}, (time.time() - start) * 1000)  # raw, as sent
                 return unwrap(tool, raw)
             except (WorldError, httpx.HTTPError) as e:
                 err = e if isinstance(e, WorldError) else WorldError(f"{tool}: {e}", code="network")
+                if "run has ended" in str(err).lower() or (err.code or "").lower() == "run_ended":
+                    self.ended = True
                 self._record(tool, args, {"ok": False, "code": err.code, "error": str(err)},
                              (time.time() - start) * 1000)
                 again = is_transient(err) if self.transient_only else err.retryable
