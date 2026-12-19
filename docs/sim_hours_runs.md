@@ -58,9 +58,10 @@ from the harness's records (`ledger/`, `deliveries/`, `examiner/`, `molds/` for 
 - The build read 10 answer layouts of 8 tools from run 1's log of the live systems. The gate went 18/29, 20/29,
   20/26, 15/26 (repair undone), 22/26, 22/25, 24/25 and released 1.0.0 at 12:23 UTC with 12 of 12 planted bugs
   caught. Four checks were withdrawn by the referee along the way.
-- Of 251 deliveries the harness recorded, 26 ended handled and 225 deferred; 75 of the deferred are "still
-  processing" after 50 seconds of failed calls to the client's services. The 44 availability misses and the 5
-  "no answer" outcomes are in those periods.
+- Of 311 deliveries the harness recorded (12:24 to 14:09 UTC), 59 ended handled and 252 deferred; 99 of the
+  deferred are "still processing" after 50 seconds of failed calls to the client's services. The 44
+  availability misses and the 5 "no answer" outcomes are in those periods. 168 deliveries were served by 1.0.0
+  and 143 by 1.1.0.
 - The change order arrived at about 13:14 UTC and 1.1.0 was live at 13:19 UTC, at 19 of 22 checks, with 12 of
   12 planted bugs caught.
 - Outcomes the client marked wrong for what the app did, each traced in the casebook:

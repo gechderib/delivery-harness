@@ -112,7 +112,17 @@ class RelayWorker:
     async def run_forever(self, stop: asyncio.Event | None = None, pollers: int = 4) -> None:
         """Several polls at once (the guide allows 4) so one slow item never delays the next. Measured on real
         runs: with 4 polls an item reached us 0.1-0.4 s after it was sent, with 2 polls 1.2 s."""
-        await self.client.start()
+        wait = 5.0
+        while True:   # the first handshake can meet an outage: wait and try again instead of crashing the worker
+            try:
+                await self.client.start()
+                break
+            except (httpx.HTTPError, RelayError) as e:
+                if stop is not None and stop.is_set():
+                    return
+                log.warning("relay could not connect: %s %s (retry in %.0fs)", type(e).__name__, e, wait)
+                await asyncio.sleep(wait)
+                wait = min(wait * 2, 60)
         await asyncio.gather(*(self._poller(stop) for _ in range(pollers)))
         await self.drain()
 
