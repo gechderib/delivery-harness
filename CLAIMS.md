@@ -147,14 +147,29 @@ We make no claim about a Sim Hours score in this file: scores are in Sim Hours' 
     ignored when they are compared.
 42. **Run 3's build cost about twice run 2's** (821,140 tokens in, 372,729 out): the mold had 27 rules against
     13, so more checks and longer prompts. Nothing limits the size of a mold.
-43. **A repeat order starts from the last release, and this is only unit-tested.** When a client sends an order
-    the harness has already built and released, the new build copies that release's mold, checks and app and
-    runs the gate on them (`last_release` in `factory/pipeline.py`). The answers of the new run are recorded
-    and are not read into the mold, so a rule a person reveals only in that run is missed. It was added on
-    19 December after run 3, because a full build cost more than the model money left.
-44. **Routes to the Claude Code CLI (`claude:`) were added on 19 December and have answered two test calls.**
-    They use a subscription whose holder agreed to it, the CLI reports the tokens, and no cost is recorded. Each
-    call starts a process (3 to 8 seconds for a one-line answer), at most six at a time.
+43. **A repeat order starts from the last release; it has run once (run 4, score 87).** When a client sends an
+    order the harness has already built and released, the new build copies that release's mold, checks and app
+    and runs the gate on them (`last_release` in `factory/pipeline.py`; ledger of `larkspur-pantry-3521213e`,
+    stage `analyse`). The answers of the new run are recorded and are not read into the mold, so a rule a person
+    reveals only in that run is missed. Run 4's 87 is therefore the score of run 3's build with a working
+    reader, not of a build made in run 4.
+44. **Routes to the Claude Code CLI (`claude:`) ran one whole run (run 4).** They use a subscription whose
+    holder agreed to it, the CLI reports the tokens, and no cost is recorded for them, so `cost_usd` in run 4's
+    ledger is OpenRouter's part only ($0.11). The relay must run on the host for them.
+45. **A change order takes minutes, and tickets in that window get the old rules.** In run 4 release 1.1.0 was
+    live 15 minutes after the change order arrived; LK-23, LK-38 and LK-39 were served by 1.0.0 in between and
+    marked wrong. Two repairs took seven of the minutes and the second passed fewer checks than the first.
+46. **Nothing limits how many calls to a client's services run at once.** In run 4, when Sim Hours came back
+    from an overloaded stretch, the waiting deliveries resumed together: 636 calls in one minute, 300 refused
+    with `429` and retried.
+47. **Run 4 lost 8 of its 11 wrong outcomes to a Sim Hours outage** (15:08 to 15:17 UTC, every
+    `helpdesk_get_ticket` failing). A delivery gives up after 50 seconds of retries and answers "still
+    processing"; the harness has no way to answer in time when the ticket cannot be read.
+48. **A repeated change order starts from its earlier release, and a build taken from a release is released
+    without a repair when it meets the gate's threshold on the first pass** (`last_change` and `from_release` in
+    `factory/pipeline.py`). Both were added on 19 December after run 4 and are unit-tested only. They shorten
+    the window of gap 45; they do not close it, because the gate, the planted bugs and the hidden-instruction
+    probe still run before the release.
 37. **A ticket delivered after a change order arrives and before its release is live is handled under the old
     rules** (about five minutes in run 2; LK-23).
 30. **The harness code was changed while a run was open** (18 December, between 10:33 and 10:55 UTC), and the

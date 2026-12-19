@@ -419,6 +419,36 @@ def last_release(pid: str, order_id: str, settings, mold_dir, ledger_dir="ledger
     return best
 
 
+def last_change(pid: str, change_text: str, base: dict, settings, mold_dir, ledger_dir="ledger") -> dict | None:
+    """The newest released answer to the SAME change order on the SAME first rules, for the same client: its
+    mold, the checks in force at that release and its app. The change is then not written a second time."""
+    rules = lambda m: [(r.get("id"), r.get("text")) for r in m.get("rules") or []]  # noqa: E731
+    best = None
+    for path in pathlib.Path(mold_dir).glob(f"{pid.rsplit('-', 1)[0]}-*.v2.json"):
+        other = path.name[:-len(".v2.json")]
+        mold, first = _load(path), _load(pathlib.Path(mold_dir) / f"{other}.v1.json")
+        checks = _load(pathlib.Path(settings.examiner_dir) / other / "checks.1.1.0.in-force.json")
+        app = pathlib.Path(settings.workdir) / "products" / other / APP_FILE
+        if other == pid or not (mold and first and checks and app.exists()):
+            continue
+        if (mold.get("change_request") or "").strip() != (change_text or "").strip() or rules(first) != rules(base):
+            continue
+        if (pathlib.Path(mold_dir) / f"{other}.v3.json").exists():
+            continue    # a later change rewrote that app
+        at = ""
+        try:
+            for line in (pathlib.Path(ledger_dir) / f"{other}.jsonl").read_text().splitlines():
+                row = json.loads(line)
+                if row.get("stage") == "release" and row.get("version") == "1.1.0" and row.get("outcome") != "failed":
+                    at = row.get("at") or at
+        except (OSError, ValueError):
+            pass
+        source = app.read_text()
+        if at and not vet(source) and (best is None or at > best["at"]):
+            best = {"product": other, "at": at, "mold": mold, "checks": checks, "app": source}
+    return best
+
+
 class Build:
     """One version being built: its files, its commits, its gate record."""
 
@@ -430,6 +460,7 @@ class Build:
         self.dir = pathlib.Path(rt.settings.examiner_dir) / self.pid
         self.gate_log: list[dict] = []
         self.source, self.commit, self.av = "", None, None
+        self.from_release = ""   # the product whose release this build started from, if any
 
     def stage(self, name: str):
         return self.rt.ledger.stage(self.pid, name, run_id=self.order["run_id"], order_id=self.order["order_id"],
@@ -489,6 +520,14 @@ class Build:
             if report["passed"]:
                 break
             score = report["total"] - report["failed"]
+            if (self.from_release and round_ == 0 and s.gate_min_pass < 1 and report["total"]
+                    and not report.get("rejected") and score / report["total"] >= s.gate_min_pass):
+                # this app already passed the gate once, in the release it was taken from, and passes it again:
+                # a repair would only delay the release. The failing checks are listed in it as known gaps.
+                self.gate_log.append({"round": round_, "stopped": f"taken from release of {self.from_release} "
+                                      "and the threshold is met: no repair attempted"})
+                best = (score, self.source, report)
+                break
             if before_repair is not None and score <= before_repair and escalate(fixer_tier) != fixer_tier:
                 self.gate_log.append({"round": round_, "escalated": "fixer", "from": fixer_tier,
                                       "to": escalate(fixer_tier), "why": f"the repair passed {score} checks, "
@@ -789,6 +828,7 @@ async def run_new_product(rt, order_id: str) -> None:
                         f"(no record seen): {', '.join(x['tool'] for x in samples if x.get('assumed'))}")
 
     b = Build(rt, order, models, version, mold, tools, samples)
+    b.from_release = start["product"] if start else ""
     if reshaped and (b.dir / "checks.v1.json").exists():   # checks written before the layout was agreed
         (b.dir / "checks.v1.json").rename(b.dir / "checks.v1.before-shapes.json")
     await b.repo.init(f"{order['client_name']}: built by the Verified Delivery Harness")
@@ -862,6 +902,31 @@ async def run_change(rt, order_id: str) -> None:
     await rt.set_state(order_id, "building", "reading the change order into the mold")
     b = Build(rt, order, models, version, old, tools, samples)
     await b.repo.init()
+    start = last_change(pid, order["request_text"], old, rt.settings, rt.mold_dir) if getattr(
+        rt.settings, "reuse_last_release", True) else None
+    if start:   # the same change order on the same rules was built and released before: begin from that release
+        async with b.stage("analyse") as run:
+            mold = {**start["mold"], "product_id": pid, "built_from": start["product"]}
+            _dump(pathlib.Path(rt.mold_dir) / f"{pid}.v{mold['version']}.json", mold)
+            run.note = (f"started from release 1.1.0 of {start['product']} ({start['at']}), an earlier answer to this "
+                        f"same change order on the same rules: its mold, its {len(start['checks'])} checks and its "
+                        "app. Nothing was rewritten; the gate runs on them again")
+        b.mold, b.from_release = mold, start["product"]
+        issue = await b.repo.open_issue(f"Change order {order_id}: {version}",
+                                        f"{order['request_text']}\n\nTaken from release 1.1.0 of {start['product']}.\n\n"
+                                        f"Run {order['run_id']}.")
+        async with b.stage("implement") as run:
+            run.commit = await b.commit_source(start["app"], f"{version}: change order {order_id}, from release 1.1.0 "
+                                                             f"of {start['product']} {b._tag(issue)}")
+            run.note = f"the app of {start['product']} as released; nothing was rewritten"
+        await rt.set_state(order_id, "testing", "the gate on the earlier release of this change")
+        try:
+            checks, report = await b.gate_loop(start["checks"], issue)
+        except Held as e:   # the earlier release does not pass here: write the change as for a first time
+            log.warning("the earlier release of this change was held (%s); building the change from the order", e)
+            b = Build(rt, order, models, version, old, tools, samples)
+        else:
+            return await _finish_change(rt, b, order, ws, pid, version, mold, checks, report, issue)
     async with b.stage("analyse") as run:
         raw = await stages.change_mold(models, old, order["request_text"], order_id, order.get("virtual_now") or "")
         mold = finish_mold(raw, product_id=pid, version=old["version"] + 1, client=old["client"],
@@ -899,6 +964,11 @@ async def run_change(rt, order_id: str) -> None:
     await rt.set_state(order_id, "testing", "checks for the changed rules, then the gate")
     new_checks, _ = await asyncio.gather(examine(b, sorted(touched) or [r["id"] for r in mold["rules"]][:4], f"V{n}C"), implement())
     checks, report = await b.gate_loop(kept + new_checks, issue)
+    await _finish_change(rt, b, order, ws, pid, version, mold, checks, report, issue)
+
+
+async def _finish_change(rt, b, order, ws, pid, version, mold, checks, report, issue) -> None:
+    order_id = order["order_id"]
     _dump(b.dir / f"checks.{version}.in-force.json", checks)
 
     await rt.set_state(order_id, "deploying", "starting the new version beside the old one")

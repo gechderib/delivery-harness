@@ -47,4 +47,4 @@ in this repository, that is said, and no figure is claimed.
    and a first trial returned code cut off mid-line. Effect: no file of the failed trial was kept; in the kept
    ledgers no `analyse` or `implement` stage failed.
 7. **Routes to the Claude Code CLI (`claude:`) added** (19 December, after run 3). Reason: the Gemini credit and
-   the OpenRouter allowance were both spent. Effect: not measured; two test calls answered.
+   the OpenRouter allowance were both spent. Effect: run 4 (score 87) ran on them with OpenRouter for the reader; its ledger has 587,428 tokens in and 239,190 out for the change order and 159,652 in and 61,925 out for the first release.

@@ -86,6 +86,23 @@ Cost and time per stage, per accepted change and per delivery, from `ledger/` an
 | release | 1 | none | 0 | 0 | 0 | 0.0 | 0.00 |
 | **total** | 22 |  | 321 | 373,547 | 224,263 | 851.9 | 0.00 |
 
+### larkspur-pantry-3521213e
+
+| Stage | Runs | Models | Model calls | Tokens in | Tokens out | Seconds | Cost USD |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| discover | 1 | claude:sonnet | 2 | 16,160 | 3,681 | 117.5 | 0.00 |
+| analyse | 2 | claude:opus, or:anthropic/claude-haiku-5.5 | 13 | 21,817 | 17,924 | 114.0 | 0.00 |
+| implement | 2 | claude:opus, or:anthropic/claude-haiku-5.5 | 16 | 54,360 | 25,368 | 149.2 | 0.00 |
+| evaluate | 6 | or:anthropic/claude-haiku-5.5 | 325 | 260,311 | 74,387 | 171.0 | 0.06 |
+| repair | 3 | claude:sonnet, or:anthropic/claude-haiku-5.5 | 37 | 151,967 | 97,228 | 504.1 | 0.01 |
+| mutate | 2 | or:anthropic/claude-haiku-5.5 | 123 | 98,807 | 26,900 | 144.5 | 0.02 |
+| probe | 2 | or:anthropic/claude-haiku-5.5 | 47 | 36,372 | 11,321 | 63.4 | 0.01 |
+| release | 2 | none | 0 | 0 | 0 | 0.0 | 0.00 |
+| deploy | 2 | none | 0 | 0 | 0 | 12.8 | 0.00 |
+| examine | 1 | claude:sonnet, or:anthropic/claude-haiku-5.5 | 22 | 74,350 | 40,449 | 207.1 | 0.00 |
+| referee | 1 | claude:sonnet, or:anthropic/claude-haiku-5.5 | 7 | 32,936 | 3,857 | 32.9 | 0.00 |
+| **total** | 24 |  | 592 | 747,080 | 301,115 | 1516.5 | 0.11 |
+
 ### larkspur-pantry-aba345c4
 
 | Stage | Runs | Models | Model calls | Tokens in | Tokens out | Seconds | Cost USD |
@@ -140,7 +157,7 @@ Cost and time per stage, per accepted change and per delivery, from `ledger/` an
 | deploy | 1 | none | 0 | 0 | 0 | 6.4 | 0.00 |
 | **total** | 23 |  | 346 | 821,140 | 372,729 | 2198.6 | 1.26 |
 
-All products: 197 stage runs, 1896 model calls, 2,323,966 tokens in, 1,400,179 tokens out.
+All products: 221 stage runs, 2488 model calls, 3,071,046 tokens in, 1,701,294 tokens out.
 
 ## Per order and per accepted change
 
@@ -157,6 +174,8 @@ One line per order that reached a release. A change is an order after a product'
 | contract-check-shop-cac159bb | first build | check-order-1 | 1.0.0 | 0 | 35 | 30,117 | 28,550 | 101 |
 | contract-check-shop-cac159bb | change | check-change-1 | 1.1.0 | 0 | 34 | 20,005 | 11,885 | 41 |
 | halden-trail-e387b442 | first build | trial-order-1 | 1.0.0 | 6 | 321 | 373,547 | 224,263 | 803 |
+| larkspur-pantry-3521213e | first build | larkspur-order-1 | 1.0.0 | 1 | 142 | 159,652 | 61,925 | 406 |
+| larkspur-pantry-3521213e | change | larkspur-change-1 | 1.1.0 | 2 | 450 | 587,428 | 239,190 | 978 |
 | larkspur-pantry-aba345c4 | first build | larkspur-order-1 | 1.0.0 | 6 | 295 | 348,056 | 256,585 | 2350 |
 | larkspur-pantry-aba345c4 | change | larkspur-change-1 | 1.1.0 | 1 | 106 | 87,103 | 49,780 | 175 |
 | larkspur-pantry-c6dc915e | first build | larkspur-order-1 | 1.0.0 | 4 | 271 | 309,228 | 181,721 | 1211 |
@@ -182,6 +201,7 @@ From `deliveries/<product>.jsonl`. Seconds is the time the harness took to answe
 | halden-trail-5f55fd60 | 47 | deferred 46, handled 1 | 1.0.0: 24, 1.1.0: 23 | 1.60 | 23.98 | not recorded |
 | halden-trail-a7d9a723 | 47 | deferred 5, handled 42 | 1.0.0: 24, 1.1.0: 23 | 6.52 | 42.53 | not recorded |
 | halden-trail-e387b442 | 13 | deferred 1, handled 12 | 1.0.0: 13 | 0.83 | 0.98 | 0.77 calls, 475 tokens |
+| larkspur-pantry-3521213e | 311 | deferred 69, handled 242 | 1.0.0: 265, 1.1.0: 46 | 7.49 | 50.08 | 0.77 calls, 766 tokens |
 | larkspur-pantry-aba345c4 | 311 | deferred 309, handled 2 | 1.0.0: 161, 1.1.0: 150 | 3.46 | 50.02 | 0.95 calls, 334 tokens |
 | larkspur-pantry-c6dc915e | 311 | deferred 252, handled 59 | 1.0.0: 168, 1.1.0: 143 | 18.06 | 50.04 | 0.67 calls, 268 tokens |
 | larkspur-pantry-f7ff73c5 | 274 | deferred 92, handled 182 | 1.0.0: 274 | 5.73 | 50.04 | 0.07 calls, 42 tokens |
@@ -235,4 +255,4 @@ in this repository, that is said, and no figure is claimed.
    and a first trial returned code cut off mid-line. Effect: no file of the failed trial was kept; in the kept
    ledgers no `analyse` or `implement` stage failed.
 7. **Routes to the Claude Code CLI (`claude:`) added** (19 December, after run 3). Reason: the Gemini credit and
-   the OpenRouter allowance were both spent. Effect: not measured; two test calls answered.
+   the OpenRouter allowance were both spent. Effect: run 4 (score 87) ran on them with OpenRouter for the reader; its ledger has 587,428 tokens in and 239,190 out for the change order and 159,652 in and 61,925 out for the first release.

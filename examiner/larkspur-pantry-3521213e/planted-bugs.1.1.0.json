@@ -1,0 +1,168 @@
+{
+  "planted": 12,
+  "caught": 12,
+  "bugs": [
+    {
+      "line": 1152,
+      "kind": "comparison",
+      "was": "if approved_amount == 0:",
+      "now": "if approved_amount != 0:",
+      "caught": true,
+      "by": [
+        "C9-5",
+        "Cx1-2",
+        "Cx2-2"
+      ]
+    },
+    {
+      "line": 746,
+      "kind": "arithmetic",
+      "was": "final_msg = \"We're sorry for the trouble with your box! \" + \" \".join(reply_parts)",
+      "now": "final_msg = \"We're sorry for the trouble with your box! \" - \" \".join(reply_parts)",
+      "caught": true,
+      "by": [
+        "C3-3",
+        "C4-1",
+        "C5-3",
+        "C5-5",
+        "C5-6",
+        "C7-3"
+      ]
+    },
+    {
+      "line": 842,
+      "kind": "logic",
+      "was": "if is_office and p[\"office_approval_channel\"] not in approved_channels:",
+      "now": "if is_office and p[\"office_approval_channel\"] in approved_channels:",
+      "caught": true,
+      "by": [
+        "C9-5",
+        "Cx1-2",
+        "Cx2-2"
+      ]
+    },
+    {
+      "line": 876,
+      "kind": "logic",
+      "was": "if not addr_after_cutoff and order_id:",
+      "now": "if not addr_after_cutoff or order_id:",
+      "caught": true,
+      "by": [
+        "C9-5",
+        "C9-6",
+        "Cx1-2",
+        "Cx2-2",
+        "V1C1-2",
+        "V1C1-4"
+      ]
+    },
+    {
+      "line": 157,
+      "kind": "constant",
+      "was": "for _ in range(60):",
+      "now": "for _ in range(61):",
+      "caught": true,
+      "by": [
+        "C9-5",
+        "Cx1-2",
+        "Cx2-2"
+      ]
+    },
+    {
+      "line": 492,
+      "kind": "logic",
+      "was": "if customer and order_cust and order_cust != customer:",
+      "now": "if customer or order_cust and order_cust != customer:",
+      "caught": true,
+      "by": [
+        "C1-5",
+        "C1-6",
+        "C3-1",
+        "C3-3",
+        "C4-1",
+        "C5-3"
+      ]
+    },
+    {
+      "line": 1117,
+      "kind": "logic",
+      "was": "or (isinstance(p_approved, str) and p_approved.strip().lower() in (\"false\", \"no\", \"0\"))",
+      "now": "or (isinstance(p_approved, str) or p_approved.strip().lower() in (\"false\", \"no\", \"0\"))",
+      "caught": true,
+      "by": [
+        "C9-5",
+        "Cx1-2",
+        "Cx2-2"
+      ]
+    },
+    {
+      "line": 105,
+      "kind": "arithmetic",
+      "was": "days_back = (box_date.weekday() - cutoff_wd) % 7",
+      "now": "days_back = (box_date.weekday() + cutoff_wd) % 7",
+      "caught": true,
+      "by": [
+        "C9-3",
+        "C9-5",
+        "Cx1-2",
+        "Cx2-2",
+        "V1C1-1",
+        "V1C1-3"
+      ]
+    },
+    {
+      "line": 898,
+      "kind": "logic",
+      "was": "if not cand_oid or cand_oid == order_id:",
+      "now": "if cand_oid or cand_oid == order_id:",
+      "caught": true,
+      "by": [
+        "C9-5",
+        "Cx1-2",
+        "Cx2-2",
+        "V1C1-2",
+        "V1C1-4",
+        "V1C1-5"
+      ]
+    },
+    {
+      "line": 39,
+      "kind": "comparison",
+      "was": "if month == 12:",
+      "now": "if month != 12:",
+      "caught": true,
+      "by": [
+        "C9-5",
+        "Cx1-2",
+        "Cx2-2",
+        "V1C1-8"
+      ]
+    },
+    {
+      "line": 149,
+      "kind": "logic",
+      "was": "if not m or not delivery_key:",
+      "now": "if m or not delivery_key:",
+      "caught": true,
+      "by": [
+        "C1-5",
+        "C1-6",
+        "C9-5",
+        "Cx1-2",
+        "Cx2-2"
+      ]
+    },
+    {
+      "line": 430,
+      "kind": "comparison",
+      "was": "same_s = (bool(s1) == bool(s2)) and (not s1 or s1 == s2 or \"meal\" in (s1, s2))",
+      "now": "same_s = (bool(s1) == bool(s2)) and (not s1 or s1 != s2 or \"meal\" in (s1, s2))",
+      "caught": true,
+      "by": [
+        "C9-5",
+        "Cx1-2",
+        "Cx2-2"
+      ]
+    }
+  ]
+}

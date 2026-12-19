@@ -77,7 +77,9 @@ routes the relay runs on the host, `uv run python -m harness.door.relay`.
 
 An order the harness has already built and released for a client starts from that release (its mold, the checks
 in force and the app); the people are asked again, the whole gate runs again, and nothing is rewritten unless the
-gate fails. `REUSE_LAST_RELEASE=false` turns this off.
+gate fails. The same holds for a change order: when the same change text arrives for the same first rules, the
+build starts from the earlier release of that change. A build taken from a release is not repaired when it meets
+the gate's threshold on the first pass. `REUSE_LAST_RELEASE=false` turns all of this off.
 
 `describe` reports the harness name from `CODING_HARNESS` and the models of these routes. RESULTS.md has the
 routing table per agent and each routing change.
