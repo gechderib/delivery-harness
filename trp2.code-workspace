@@ -1,0 +1,13 @@
+{
+	"folders": [
+		{
+			"path": "."
+		},
+		{
+			"path": "../Operator_Agent"
+		}
+	],
+	"settings": {
+		"liveServer.settings.multiRootWorkspaceName": "Verified_Delivery_Harness"
+	}
+}
