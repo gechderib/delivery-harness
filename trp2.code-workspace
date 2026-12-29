@@ -5,6 +5,9 @@
 		},
 		{
 			"path": "../Operator_Agent"
+		},
+		{
+			"path": "../The_Credit_Desk"
 		}
 	],
 	"settings": {
